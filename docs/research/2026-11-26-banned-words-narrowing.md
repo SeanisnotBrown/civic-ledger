@@ -20,7 +20,9 @@ gets the original line-by-line check, unchanged, so a real hit is reported exact
 before (same file, same line, same word, same message). On the sample it went from about
 17 to 19 seconds down to about 1.6 to 1.9 seconds, about 9 to 11 times faster. Whether the
 same gain holds on the whole repo was measured on 2026-11-30 (table at the bottom): on the real
-test, about 31x faster at the median (about 1,300 s down to about 42 s).
+test, about 15x faster (the old check's first run, 645 s, before anyone used the desktop, against
+40.6-44.5 s for the new one). The median is about 31x, but it includes two old runs that overlapped
+desktop use (see the table's conditions).
 
 **What is still scanned.** Everything that was scanned before, nothing less:
 - `data/**` (every published record, including `statements/` and `absences/`),
@@ -126,9 +128,13 @@ were deliberately NOT run.
 
 ### Timing: before / after (measured 2026-11-30, full repo)
 
-Conditions: Windows 11, one process at a time, no full gate running anywhere (every
+Conditions: Windows 11, one timing job at a time, no full gate running anywhere (every
 `data/raw/gates.done` ended in `EXIT=0` when checked at start; no process listing was run, so
-that is the evidence), 2026-11-30 11:37-13:12 CT. Tree: this branch after merging origin/master
+that is the evidence), 2026-11-30 11:37-13:12 CT. **The desktop was not idle for the whole
+sequence:** Brave and NordVPN started at about 12:30 CT and someone was using the PC, with Windows
+Defender also active (copilot-observed, not measured). By the driver log, the old check was swapped
+in at 12:06:17 and old pytest run 1 ended at about 12:29, so run 1 is the only old pytest run
+before that began; old runs 2 and 3 overlapped it. Tree: this branch after merging origin/master
 `d1b6711be` (nightlies 11-28 and 11-29, data only); `site/dist` rebuilt 11:36 that day.
 "Before" = `ingest/checks/banned_words.py` from `origin/master`, swapped in temporarily and
 restored (never committed); "after" = this branch. Wall time per run, in seconds. Peak memory
@@ -143,10 +149,12 @@ was not measured (my probe returned 0; no figure is claimed).
 | Full pytest gate | not run (a ~33-48 min gate was out of scope for this turn) | not run |
 | Equivalence on the real repo: old vs new `find_hits()` identical | identical: both return `[]`, same result hash | identical (same hash in all 11 timed runs) |
 
-How to read it. The pytest rows are the reliable ones: the new check took 40.6-44.5 s on all
-three runs; the old one took 645 s once and about 1,300 s twice (the old check varies 2x run to
-run here), so the real test is about 15x faster against the old best run and about 31x against
-the old median. The direct `find_hits()` rows are noisy: the first new runs (170 s, 363 s data
+How to read it. The pytest rows are the reliable ones. The headline is about 15x: old run 1
+(645.3 s, the only old run before desktop use began) against the new 40.6-44.5 s. Old runs 2 and
+3 (1,309.4 / 1,299.9 s) overlapped desktop use; that 2x spread coincides with it (copilot-observed,
+not measured), so it is not shown to be a property of the old check. The about 31x figure is the
+median over all three old runs and includes those two overlapped runs, so treat it as an upper
+figure. The new check took 40.6-44.5 s on all three runs. The direct `find_hits()` rows are noisy: the first new runs (170 s, 363 s data
 only; 266 s with `site/dist`) and the cold first pass (690 s) were far slower than the later ones
 (14.6 s and 42.9 s), and the single old data-only run (104.6 s) beat two of them. Disk cache or
 antivirus on ~100,000 small files is the likely cause (not measured), so those rows show that

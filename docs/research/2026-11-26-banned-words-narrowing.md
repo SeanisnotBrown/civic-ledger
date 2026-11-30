@@ -19,7 +19,8 @@ plainly cannot, so it is cleared in one fast pass. Any file that might contain o
 gets the original line-by-line check, unchanged, so a real hit is reported exactly as
 before (same file, same line, same word, same message). On the sample it went from about
 17 to 19 seconds down to about 1.6 to 1.9 seconds, about 9 to 11 times faster. Whether the
-same gain holds on the whole repo is the separate timing turn (table below, still TBD).
+same gain holds on the whole repo was measured on 2026-11-30 (table at the bottom): on the real
+test, about 31x faster at the median (about 1,300 s down to about 42 s).
 
 **What is still scanned.** Everything that was scanned before, nothing less:
 - `data/**` (every published record, including `statements/` and `absences/`),
@@ -123,16 +124,41 @@ Targeted run: new file (95) + `test_banned_words_scope.py` + `test_bootstrap.py`
 full-repo test: 112 passed. `uv run ruff check .` clean. Full suite and the real-repo scan
 were deliberately NOT run.
 
-### Timing: before / after (TBD, separate later turn)
+### Timing: before / after (measured 2026-11-30, full repo)
 
-| Measurement | Before | After |
+Conditions: Windows 11, one process at a time, no full gate running anywhere (every
+`data/raw/gates.done` ended in `EXIT=0` when checked at start; no process listing was run, so
+that is the evidence), 2026-11-30 11:37-13:12 CT. Tree: this branch after merging origin/master
+`d1b6711be` (nightlies 11-28 and 11-29, data only); `site/dist` rebuilt 11:36 that day.
+"Before" = `ingest/checks/banned_words.py` from `origin/master`, swapped in temporarily and
+restored (never committed); "after" = this branch. Wall time per run, in seconds. Peak memory
+was not measured (my probe returned 0; no figure is claimed).
+
+| Measurement | Before (old) | After (new) |
 |---|---|---|
-| `find_hits()` on real repo, `data/` only | TBD | TBD |
-| `find_hits()` on real repo, with built `site/dist` | TBD | TBD |
-| `test_banned_words_passes_on_clean_repo` alone | TBD | TBD |
-| `test_bootstrap.py` whole file | TBD | TBD |
-| Full pytest gate | TBD | TBD |
-| Equivalence on the real repo: old vs new `find_hits()` identical | TBD | TBD |
+| `test_banned_words_passes_on_clean_repo` alone, 3 runs (pytest-reported seconds) | 645.3 / 1,309.4 / 1,299.9 | 42.4 / 40.6 / 44.5 |
+| `find_hits()` on real repo, with built `site/dist` | 627.7 (1 run) | 266.4 / 45.5 / 42.9 (3 runs); an untimed-for-the-table first pass on a cold cache took 690.2 |
+| `find_hits()` on real repo, `data/` + `site/src` only | 104.6 (1 run) | 169.6 / 362.8 / 14.6 (3 runs) |
+| `test_bootstrap.py` whole file | not run (the real-repo test above is its only slow part; the rest was not timed) | not run |
+| Full pytest gate | not run (a ~33-48 min gate was out of scope for this turn) | not run |
+| Equivalence on the real repo: old vs new `find_hits()` identical | identical: both return `[]`, same result hash | identical (same hash in all 11 timed runs) |
 
-Sample (this turn, 5,521 files / 75.6 MB, noisy because a gate was running): old 16.6-19.0 s,
+How to read it. The pytest rows are the reliable ones: the new check took 40.6-44.5 s on all
+three runs; the old one took 645 s once and about 1,300 s twice (the old check varies 2x run to
+run here), so the real test is about 15x faster against the old best run and about 31x against
+the old median. The direct `find_hits()` rows are noisy: the first new runs (170 s, 363 s data
+only; 266 s with `site/dist`) and the cold first pass (690 s) were far slower than the later ones
+(14.6 s and 42.9 s), and the single old data-only run (104.6 s) beat two of them. Disk cache or
+antivirus on ~100,000 small files is the likely cause (not measured), so those rows show that
+the new check can be disk-bound when the cache is cold, not a clean ratio. Old full-repo
+`find_hits()` was run once because a run costs 10-20 minutes.
+
+Side note, new code only, no old counterpart: the 95 new tests + `test_banned_words_scope.py` +
+all of `test_bootstrap.py` ran together (113 passed, `uv run ruff check .` clean) in 434.6 s on the
+same day; this is not the whole-file row above, which stays "not run".
+
+Equivalence caveat: the real repo has 0 hits, so "identical" there means both return an empty
+list. Hit-for-hit equivalence on planted words is what `tests/test_banned_words_narrow.py` covers.
+
+Sample (11-26, 5,521 files / 75.6 MB, noisy because a gate was running): old 16.6-19.0 s,
 new 1.6-1.9 s.

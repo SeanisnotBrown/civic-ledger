@@ -72,7 +72,7 @@ Each row is the owner's choice. A builder applies it; a builder does not reopen 
 | CI checks kept | Banned words; symmetry; grade-label guard; lint + full tests + build before push. |
 | Never-sell | **Promise withdrawn.** The privacy page describes what is collected and how it is used, nothing more. |
 | HUMAN-TASKS file | **Archived.** Live items moved to `STATUS.md`. |
-| Homepage order (2026-10-07) | **Intro -> In Congress -> the representative finder -> statistics.** The finder is one dropdown, states alphabetical by name. The intro's third line ("Find your representatives below.") is not shipped - it would point past the Congress band. |
+| Homepage order (2026-10-07) | **Intro -> In Congress -> the representative finder -> statistics.** The finder is one dropdown, states alphabetical by name. The intro's third line ("Find your representatives below.") is not shipped - it would point past the Congress band. **ORDER SUPERSEDED 2026-11-30 (ruling 3, below): the lookup is second, ahead of In Congress.** |
 | "In Congress" order (2026-10-07) | **One ranked list, consequence then contested** - not equal-weight buckets: (1) became law, (2) failed on the floor, (3) passed on a recorded roll call, closest tally first, (4) passed with no recorded vote, (5) placed on a calendar. Within a tier, newest first. Every key comes from the official record; **nothing is ordered by topic.** Shown to the reader on `/congress`. |
 | Timeline page size (2026-10-07) | **50 rows per page as the reader sees it**, carried as 50-row chunks inside 300-row URLs with page numbers running across the whole record. 50 rows per URL would be 23,259 member pages and 35,580 files, past the 20,000 free-plan limit; the owner chose this over moving to Workers Paid now. |
 | "In Congress" order, revised (2026-10-07, review 2) | **Recorded roll calls lead, then what became law.** (1) failed on a recorded roll call, (2) passed on a recorded roll call, closest tally first, (3) became law, (4) failed with no roll call in the record, (5) passed with no roll call in the record, (6) placed on a calendar. The owner gave the choice as "drop 'most consequential' from the copy OR put recorded roll-call votes above 'became law'" and left the pick to the builder; the builder picked the reorder, because a recorded vote is the only kind of action that puts members on the record by name. "Most consequential" is gone from the copy either way. Subject to the owner's reversal. |
@@ -90,6 +90,18 @@ Each row is the owner's choice. A builder applies it; a builder does not reopen 
 | Senate amendment sponsors are NOT published (2026-10-07) | A documented gap, not an omission. The Senate writes the amendment's designation into the question text itself ("On the Amendment S.Amdt. 316 to S.Con.Res. 7"), so the number is already on the row - but it names **no sponsor anywhere in its vote XML**. Publishing one would require a different congress.gov endpoint, which is new data and a separate decision. Until then Senate amendment rows name the amendment and not its sponsor, and nothing on the page implies the sponsor is unknown to the record. |
 | Q-K answered — the categorizer precision launch bar (2026-10-23) | **Ratified as proposed** (copilot for the owner, 2026-10-22), recorded in `thresholds.yaml` `categorizer_precision`: precision over the AI's calls, on a held-out hand-labeled set of at least 50 rows — stance 0.90 (for/against calls), topic 0.90, priority_signal 0.90 (positive calls), specificity 0.80; proposition not scored; every field reported by party, and a D/R gap over 10 points stops for owner review; after launch a rolling precision over the last 50 blind review labels, and a field below its bar stops newly categorized statements from entering the publishable export (already-approved ones stay up). Caveat: on 60 rows one error is ~1.7 points and a 0.90 estimate is roughly +/- 8 points. **Publishing still needs** the labeled 60 to clear the bar with the categorizer prompt in use, and archive capture (task 3). Enforced by `curation/review.py::publish_gate`. Every statement is still hand-approved by the owner. |
 | Phase 3 task 4-6 rulings (owner, 2026-10-23, on `docs/owner-questions-2026-10-23.md`) | (1) The categorizer's confidence word stays high / medium / low as written. (2) The prompt's topic hints stay. (3) **"Today I introduced a bill..." is NOT a priority signal**: only a pledge about the future (Q-J b) or explicit ranking language (Q-J a) counts; the bill already shows on the "do" side — `categorize_statement` v2. (4) The first-pass triage has NO precision bar; it is still reported. (5) The review log is git-ignored here PLUS backed up off-machine to a separate PRIVATE GitHub repo the owner creates; never committed to this public repo. (6) Reject asks why (takes no position / wrong member / broken text / other) — built after task 3 unblocks. (7) Stance mapping to the published record: for -> support, against -> oppose, mixed / none -> blank; specificity 1-3 carried unchanged. (8) The Q-B bar counts CURRENT-TERM approved statements only, the same window as the Q-J priorities. (9) No priorities list is shown until its wording (AES-14) is ratified; the honest empty state still shows. |
+| Phase 10 pulled forward (owner, 2026-11-30, ruling 1) | **Phase 10 (design pass) runs now, in parallel with Phase 3,** on a new branch `p10-design` cut from origin/master (`d1b6711be`), not from `p3-categorize-queue`. Rule 3 (one phase at a time) stays in force; this is a recorded exception, not a change to the rule. Phase 3 continues on its own branches. After the open Phase 3 preview branches merge to master, `p10-design` rebases onto master and absorbs the conflicts. **Nothing from `p10-design` merges to master without the owner's yes.** |
+| Design for the finished product (owner, 2026-11-30, ruling 2) | Phase 10 designs for the finished product, Phases 4 through 9 and 11 included: it builds the layout slots, navigation destinations, and component states those phases need, so the UI is not rebuilt when their data lands. **Every slot for an unbuilt phase is gated behind a single build-time feature flag, off by default. The public site shows only what is real today. No "Coming" labels on the live site.** Mechanism: §5 Phase 10. |
+| Homepage order, final (owner, 2026-11-30, ruling 3) | **§4.1 as written: welcoming intro first, member lookup second, then In Congress this week and next, then statistics.** The ratified headline (row "Homepage headline", above) stays. **AES-08 is rejected.** AES-09 is open for the builder to propose. Supersedes the order in the row "Homepage order (2026-10-07)". |
+| Hero evidence demo (owner, 2026-11-30, ruling 4) | The hero carries a **one-time animated evidence demo**: a public statement connecting to the named measure, the recorded vote, and the Consistency category on the five-category report card. **Until an owner-approved statement pairing exists, the demo uses a generic labeled illustration with no real names, quotes, votes, or scores.** |
+| The say-vs-do category keeps its name (owner, 2026-11-30, ruling 5) | **Consistency.** Not renamed. It is the headline category and the most prominent one on the member page and the report card. |
+| Primary navigation and Rankings (owner, 2026-11-30, ruling 6) | **Members, Congress, Rankings, Methodology.** Rankings is a new destination: filterable overall and per-category views with top and bottom performers, gated behind the flag until Phase 4 grades exist. Compare is reached from the member directory and member profiles, not from primary nav; the existing compare URL contract is preserved. The States tab stays hidden; `/ms` stays live and untouched as the first state. |
+| Member-page dot graph (owner, 2026-11-30, ruling 7) | Uses the party-majority rule already ratified in the row "Left/right dot graph". **No new definition.** |
+| Visual direction is picked, not mandated (owner, 2026-11-30, ruling 8) | The builder proposes **two or three directions before building anything.** One is ChatGPT's recommendation (warm neutral canvas, deep ink text, single accent, editorial/newsroom feel). The others draw on the opensecrets.org aesthetics-only reference and the Sol audit. The owner picks one. **No hex values, font families, or copy are mandated in this file**; they are the builder's proposal for the owner to approve, and the pick is recorded here when it is made. |
+| Mobile-first (owner, 2026-11-30, ruling 9) | The phone layout is the primary design; desktop is the wider version. Verify at **320, 390, 768, and 1440** px. |
+| Phase 10 increments (owner, 2026-11-30, ruling 10) | By page, in this order: **(a)** shared shell, nav, type scale, palette, and component library, built only as far as the homepage needs; **(b)** homepage; **(c)** member page and directory, including compare; **(d)** Congress, bills, roll calls, topics; **(e)** methodology, pairing, corrections, privacy, 404; **(f)** Rankings and the gated slots for Phases 4 through 9. Each increment ends with desktop and mobile screenshots of every changed page written to `docs/design/p10/<increment>/` and a `STATUS.md` update. **The owner approves from the screenshots before the next increment starts.** |
+| Phase 10 changes presentation only (owner, 2026-11-30, ruling 11) | Every existing build check stays green on `p10-design`: banned words, symmetry, classification, integrity, grade-label guard, source-link trace, file-count, feed ids, action rows, Playwright e2e with axe at 380px, and Lighthouse at or above 0.90. **No existing route, anchor, query parameter, feed, or data contract changes.** |
+| Outside review input (2026-11-30) | `docs/design/2026-11-30-gpt-ui-review.md` (ChatGPT, live site, with a draft implementation prompt) is input, not ratified. Where it conflicts with this file or the eleven rulings above, this file and the rulings win; each conflict is listed in §5 Phase 10. |
 
 ---
 
@@ -258,7 +270,7 @@ and gates CI on push; nothing is pushed.
 4. Categorizer prompt: topic (official vocabulary), stance (**for / against / mixed / none** — `none` = the statement takes no position on an identifiable policy; `mixed` = genuinely competing positions, NEVER "unclear"), **proposition** (what the stance is about; null when stance is `none`), specificity, priority signal (**defined by Q-J, ratified 2026-10-09 — §2; the prompt implements that definition rather than inventing one**), confidence word. **Every remaining field definition is ratified HERE, at this task** — the ai.yaml output schema written at task 1 is marked provisional and carries no authority. Reference input: `docs/research/2026-10-09-categorizer-model-review.md` (outside model review, NOT ratified; the owner approves each item at this task). **Prompt written with care, tested against a held-out hand-labeled set of at least 50 statements before use; record precision in `docs/data-contract.md`.**
 5. Review dashboard in the existing curation app: queue → AI suggestion + confidence → approve / edit / reject, one at a time. **A random 1 in 10 is shown BLIND** — no AI suggestion until the owner has entered his own label — so the review log yields a running precision number that owner judgment was not anchored to. Approved statements export to `data/statements/`.
 6. Member page: "Stated priorities" list from approved statements; statements in the activity timeline.
-7. **Aesthetics input this phase owns** — `docs/design/2026-10-08-sol-aesthetics-audit.md` (not ratified, owner approves before anything is applied): AES-14 (the stated-priorities panel and the "not collected yet" wording, as this phase is what fills them) and AES-29 (one action-row pattern, which statements join in the timeline).
+7. **Aesthetics input this phase owns** — `docs/design/2026-10-08-sol-aesthetics-audit.md` (not ratified, owner approves before anything is applied): AES-14 (the stated-priorities panel and the "not collected yet" wording, as this phase is what fills them) and AES-29 (one action-row pattern, which statements join in the timeline). *(Cross-reference, 2026-11-30: Phase 10 now runs beside this phase on `p10-design` and re-checks both items on its pages; see Phase 10. Ownership and the owner's approval here are unchanged.)*
 **Owner decisions, 2026-10-09 — collection window, filters, and spend.** The spec had no date range, no relevance
 filter and no spend cap; these six close that gap. Mechanical and operational, not evaluative: what counts as a
 good or poor statement is still ratified at task 4.
@@ -326,7 +338,7 @@ good or poor statement is still ratified at task 4.
 4. Member page: five cards, overall grade large, consistency verdict line, weight sliders (client-side; defaults from config; "reset to defaults").
 5. Methods page: one section per category with the formula and the ratified bars.
 6. Symmetry: every member graded by the same `formula_version` or listed in the exceptions with a mechanical reason.
-7. **Aesthetics input this phase owns** — `docs/design/2026-10-08-sol-aesthetics-audit.md` (not ratified, owner approves before anything is applied): AES-11 (phone rows expose the grade), AES-12 (quieter desktop table), AES-14 (the grade cards themselves, once they are no longer "not yet graded"), AES-15 (identity + grade as one header), AES-16 (fixed-width bars, not wrapping dots), AES-17 (member marker in the scatter), AES-24 (/methods section index, which gains five category sections here) and AES-30 (/compare identities beside measures).
+7. **Aesthetics input this phase owns** — `docs/design/2026-10-08-sol-aesthetics-audit.md` (not ratified, owner approves before anything is applied): AES-11 (phone rows expose the grade), AES-12 (quieter desktop table), AES-14 (the grade cards themselves, once they are no longer "not yet graded"), AES-15 (identity + grade as one header), AES-16 (fixed-width bars, not wrapping dots), AES-17 (member marker in the scatter), AES-24 (/methods section index, which gains five category sections here) and AES-30 (/compare identities beside measures). *(Cross-reference, 2026-11-30: Phase 10 now runs before this phase and takes up the layout half of these items on `p10-design`, with this phase's content in flag-gated slots; see Phase 10. This phase re-checks them once its grades exist.)*
 **Acceptance:** `uv run verify-recompute` reproduces every grade; `test:grade-labels`, symmetry, build, e2e green; owner reviews three member pages (one from each party and one independent) and says yes.
 **Out of scope:** trend charts over time (later), states.
 **Open questions:** Q-C (bars per category, asked in task 1).
@@ -340,7 +352,7 @@ good or poor statement is still ratified at task 4.
 3. Summary prompt: what it does · what else is bundled · plain language. Designed with care, versioned in `ai.yaml`, tested on 30 hand-checked bills. Output goes to the review dashboard; approved summaries export to `data/bills/`.
 4. Bill page: summary (labeled "AI summary, reviewed"), bundle list, stage tracker visual, what is left, odds.
 5. Homepage middle: AI summaries fill the Phase 2 slot; upcoming items from the floor schedule source if it verifies, otherwise from scheduled actions in the record.
-6. **Aesthetics input this phase owns** — `docs/design/2026-10-08-sol-aesthetics-audit.md` (not ratified, owner approves before anything is applied): AES-18 (bill title vs metadata), AES-19 (action timeline structure), AES-21 (roll call leads with the result), AES-23 (individual positions list), AES-26 (topic browsing structure), AES-27 (scannable rows and results) and AES-28 (/congress ordering explanation behind a disclosure).
+6. **Aesthetics input this phase owns** — `docs/design/2026-10-08-sol-aesthetics-audit.md` (not ratified, owner approves before anything is applied): AES-18 (bill title vs metadata), AES-19 (action timeline structure), AES-21 (roll call leads with the result), AES-23 (individual positions list), AES-26 (topic browsing structure), AES-27 (scannable rows and results) and AES-28 (/congress ordering explanation behind a disclosure). *(Cross-reference, 2026-11-30: Phase 10 now runs before this phase and takes up the layout half of these items on `p10-design`, with this phase's content in flag-gated slots; see Phase 10. This phase re-checks them once its summaries, tracker and odds exist.)*
 **Acceptance:** 100% of bills with a page have a reviewed summary or show "summary pending" (never an unreviewed one); build, links, e2e green; owner reads five summaries and says yes.
 **Out of scope:** statements, accounts.
 **Open questions:** Q-D (floor schedule source, verify before use).
@@ -387,30 +399,115 @@ good or poor statement is still ratified at task 4.
 **Out of scope:** everything else.
 **Open questions:** Q-G (scope of the method).
 
-### Phase 10 — Design pass
-**Goal:** the site looks like a well-made editorial or data-journalism site, on a phone first.
-**Mission tie:** simple, digestible, built for short attention spans.
-**Direction (builder's research, 2026-10-07; owner decides when this phase starts):**
-- Avoid: purple/indigo accents and purple-to-blue gradients (the current accent family); Inter as the only typeface (the current one); gradient headlines, glowing blobs; everything in rounded cards with soft shadows, cards in cards; three-column feature grids; emoji as icons; generic dashboard look.
-- Lean toward: editorial feel, strong typographic hierarchy; grade colors that do not overlap party red and blue; mobile-first; scroll-driven explanation for complex things.
-- Study: Our World in Data; The Pudding; GovTrack.us. The owner brings his own reference sites at this phase.
-- **Owner's visual reference (2026-10-07): opensecrets.org — AESTHETICS ONLY** (look and feel: color, type, spacing, visual weight). Do NOT take features, content, data, page structure, or subject focus from it. At this phase the builder studies it, lists the specific visual traits it would borrow, and gets the owner's approval before applying any. Not to be acted on before Phase 10.
-- **Outside audit input (2026-10-08): `docs/design/2026-10-08-sol-aesthetics-audit.md`** (GPT-6.1 Sol, live site at 1440px and 390px). Not ratified. At this phase the builder reviews each item below against the then-current site, proposes the concrete change, and gets the owner's approval before applying it. Items owned by Phases 3-5 are not repeated here; this phase re-checks only that they shipped.
-  - **Global system first** (decide palette and type before page work):
-    - AES-01 one type scale: page titles, section heads, metadata labels; small uppercase only for metadata.
-    - AES-02 fewer panels: filled containers only for the principal result, controls, and charts; supporting content uses spacing or dividers; no cards in cards.
-    - AES-03 **minus its lavender recommendation** (this phase drops purple): each color has one job: interaction, grade, party, outcome. Passed / failed / became law get distinct, labeled treatments.
-    - AES-04 meaningful secondary text (denominators, chart labels, captions) at readable size and contrast, especially on phones.
-    - AES-05 control system: primary, secondary, selected, and link treatments; ~44px phone tap targets (filter buttons measured 28px).
-    - AES-06 wordmark and active-nav state; an intentional phone header.
-    - AES-07 prose at 65-75 characters per line, wider region for tables and charts, one spacing scale.
-    - AES-31 one article template for /corrections, /privacy, /pairing.
-  - **Page items:**
-    - AES-10 Members explorer order (search and filters before the distribution chart). The chart's move to this page is ratified (Phase 2); only its position within the page is open.
-    - AES-13 histogram legibility on phones (same bins and scale).
-  - **Owner decision required, conflicts with ratified Phase 2:** AES-08 (re-compose the hero around the state picker) and AES-09 (demote the three entry-link cards) would change the homepage the owner approved 2026-10-07. Present them as options; change nothing without his yes.
-**Acceptance:** owner approves; Lighthouse ≥ 90; axe green.
-**Open questions:** Q-H (owner's reference sites).
+### Phase 10 — Design pass (pulled forward 2026-11-30; runs beside Phase 3)
+**Goal:** the site looks and reads like a well-made editorial or data-journalism site, on a phone first, and every page already has a place for what Phases 4–9 and 11 will add, so no page is rebuilt when their data lands.
+**Mission tie:** simple and digestible, verdict first, built for a phone screen and a short attention span (MISSION §6).
+**Authority:** the eleven owner rulings of 2026-11-30 (§2). This section applies them; a builder does not reopen them. Two inputs, neither ratified: `docs/design/2026-11-30-gpt-ui-review.md` (ChatGPT's review of the live site and its draft prompt) and `docs/design/2026-10-08-sol-aesthetics-audit.md` (AES-01 to AES-31).
+**Prompts:** one per increment in `docs/design/p10/prompts/`. A session runs exactly one.
+
+**Where it runs (ruling 1)**
+- Branch `p10-design`, cut from origin/master `d1b6711be`, checked out in its own worktree, `../Civic-Ledger-p10` (a sibling of the main checkout). A Phase 10 session works only there. It never switches, edits, or commits in another worktree or on a Phase 3 branch.
+- Phase 10 changes `site/`, `docs/design/p10/`, `STATUS.md`, `.github/workflows/ci.yml` (to add a check), and this file (to record an owner decision). It changes nothing under `data/`, `ingest/`, `curation/`, or `tests/`, and it does not change `docs/data-contract.md`.
+- Rebase: after the open Phase 3 preview branches merge to master, `p10-design` rebases onto master and absorbs the conflicts. That is its own session, started on the owner's word; no increment session rebases or merges. As of 2026-11-30 two unmerged branches touch the same site files: `p3-aes-14-29-preview` (`ActionRow`, `ActivityItem`, `VoteRow`, `Layout`, the member page) and `site-public-repo-claims-preview` (`/corrections`, `/privacy`).
+- Nothing from `p10-design` merges to master without the owner's yes.
+
+**The flag (ruling 2)**
+- One build-time switch: the environment variable `PUBLIC_FUTURE_SLOTS`. Set to `on`, the build includes the slots. Unset, or set to anything else, it does not. It is read in exactly one module, `site/src/lib/flags.ts`. It is never set in a workflow file, in `site/wrangler.jsonc`, or in a committed env file, so every deployed build is a flag-off build.
+- Every slot for an unbuilt phase is wrapped by that module and tagged with the phase that owns it (`data-future-slot="<phase number>"`). The phase that ships the feature finds its slots by that tag and removes the guard in the same commit as the feature (rule 0).
+- Flag off, the built site contains no slot markup, no gated page, no link to a gated page, and no label announcing a future feature. `npm run test:flag-off` (new in increment (a), added to CI) proves it against the built output, and fails on a flag-on build.
+- A flag-on build exists for screenshots and owner review only; it is never deployed. In it a slot shows real data where the data exists, and its no-data state otherwise. Filled states are shown on one flag-only preview page, with sample content plainly labeled as a sample and carrying no real member, bill, quote, vote, grade, or figure (the standard ruling 4 sets for the hero demo).
+- Wording inside a slot is a placeholder until the owning phase ratifies it (rules 1 and 5). Phase 10 authors no cutoff, weight, grade label, or odds figure.
+
+**Slots by phase** (layout position reserved, behind the flag, in the increment that owns the page; the component states that fill it are built in increment (f))
+
+| Phase | Slot | Page | Position | Filled |
+|---|---|---|---|---|
+| 4 | Overall grade, large; the Consistency verdict line in the §2 factual-count form; the five-category report card with Consistency the most prominent (ruling 5); weight sliders with reset to defaults; each card opening to its math | Member page | (c) | (f) |
+| 4 | Overall and per-category grades in rows and in compare | Directory, `/compare` | (c) | (f) |
+| 4 | One section per category: formula and ratified bars | `/methods` | (e) | (f) |
+| 4 | Rankings: overall and per-category, top and bottom performers, filterable (ruling 6) | New page | (a) nav item | (f) |
+| 5 | Summary labeled "AI summary, reviewed", or "summary pending"; what else is bundled in; stage tracker; what is left; odds labeled an estimate (§2, §4.6) | Bill page | (d) | (f) |
+| 5 | Summary on each row; upcoming items for "next week" (source is Q-D) | Homepage band, `/congress` | (b), (d) | (f) |
+| 6 | The fixed context sentence under a vote against a stated priority (§2 motive rule, §4.5); outreach entries with date sent and status; the logged result on an absence | Member page, timeline | (c) | (f) |
+| 7 | Account control in the header; sign-up, sign-in, reset, settings; follow a topic; follow a bill; **"Request a state" (§4.7), kept here as one more subscription** | Header, new pages, topic and bill pages | (a), (d) | (f) |
+| 8 | "My Tools": entry points and result layouts for the four tools in the §2 order | New page | (a) nav item | (f) |
+| 9 | A home for the fact-check method under Methodology (Phase 9 is proposal-first; only the place is reserved) | `/methods` | (e) | (f) |
+| 11 | States nav item. `/ms` and `/states` keep their URLs; no file under `site/src/pages/ms/` is edited | Header | (a) | (f) |
+
+The hero evidence demo (ruling 4) is the one exception to "filled in (f)": it is built whole in increment (b), because the hero cannot be approved without it. It depicts Consistency and the five-category card, which do not exist on the live site until Phases 4 and 6, so it sits behind the flag until the owner answers P10-Q1 (§7); releasing it is a one-line change.
+
+**Navigation (ruling 6)**
+- Primary navigation: **Members** (`/federal`), **Congress** (`/congress`), **Rankings**, **Methodology** (`/methods`). The wordmark is the link home; the Home tab goes. Flag off, Rankings is not built and the nav shows three items.
+- Compare is reached from the member directory and from member profiles. Its URL contract is unchanged: `/compare?m=<id>&m=<id>`, two to four members.
+- Bill, roll-call, and topic pages belong to Congress; member and compare pages belong to Members.
+- The header is designed once for the finished set (four primary items plus the Phase 7, 8 and 11 slots) so it does not change shape when they turn on.
+
+**Visual direction (ruling 8)**
+- Before any site code changes, increment (a) proposes two or three directions and stops for the owner's pick. Direction 1 is ChatGPT's recommendation: warm neutral canvas, deep ink text, a single accent, editorial/newsroom feel. The others draw on the owner's reference, opensecrets.org, and on the Sol audit.
+- opensecrets.org is **aesthetics only**: look and feel (color, type, spacing, visual weight). Nothing is taken from its features, content, data, page structure, or subject focus. The builder lists the specific visual traits it would borrow.
+- Each direction shows the same sample content at 390 and 1440 px, with its palette by job, its type choices and their licences, and its contrast figures. This file mandates no hex value, font family, or copy. The pick is recorded in §2 with its date before anything is built.
+- Carried from the builder's 2026-10-07 research and AES-03 as input (a direction that departs from one says so in its proposal): each color has one job (interaction, grade, party, outcome), with passed, failed, and became law given distinct, labeled treatments; grade colors do not overlap party red and blue; no purple or indigo accent and no purple-to-blue gradient; not Inter as the only typeface; no gradient headlines, glowing blobs, everything in rounded cards with soft shadows, cards inside cards, three-column feature grids, emoji as icons, or generic dashboard look; strong typographic hierarchy; scroll-driven explanation for complex things. Study: Our World in Data, The Pudding, GovTrack.us.
+- Fonts are self-hosted files under a licence that allows it; the site makes no third-party request.
+- Corrected here because the code is the fact: since the owner's 2026-10-08 request the live theme is a neutral graphite dark ground with a near-white accent and self-hosted Inter at weights 400 and 500 (`site/src/styles/global.css`). The purple accent the earlier text of this phase described is already gone.
+
+**Increments (ruling 10)**
+
+| | Prompt | Pages | AES items re-checked | Review defects fixed | Screenshots |
+|---|---|---|---|---|---|
+| (a) | `01-shell.md` | Shell, nav, type scale, palette, component library, only as far as the homepage needs. Also: the flag, the two new checks, the screenshot tool. Starts with the visual-direction proposal and stops for the pick. | AES-01, 02, 03 (minus its lavender recommendation), 04, 05, 06, 07 | — | `docs/design/p10/01-shell/` |
+| (b) | `02-homepage.md` | `/` | AES-08 (rejected; recorded, not built), AES-09 (builder proposes), AES-29 on the homepage rows | — | `docs/design/p10/02-homepage/` |
+| (c) | `03-members.md` | `/federal`, `/m/<id>/<page>`, `/compare` | AES-10, 11, 12, 13, 14, 15, 16, 17, 30; AES-29 on the member timeline | D1, D2, D3, D6 | `docs/design/p10/03-members/` |
+| (d) | `04-congress.md` | `/congress`, `/b/<bill>`, `/v/<roll>`, `/topics` and both topic page types | AES-18, 19, 20, 21, 22, 23, 26, 27, 28; AES-29 on `/congress` | D4, D5 | `docs/design/p10/04-congress/` |
+| (e) | `05-reference-pages.md` | `/methods`, `/pairing`, `/corrections`, `/privacy`, 404 | AES-24, 25, 31 | — | `docs/design/p10/05-reference-pages/` |
+| (f) | `06-rankings-and-slots.md` | Rankings; the component states for every slot above; the flag-only preview page | AES-01 to 07 on every gated surface; AES-14, 15, 30 in their filled states | — | `docs/design/p10/06-rankings-and-slots/` |
+
+Every increment:
+1. Starts only when `STATUS.md` records the owner's yes on the one before.
+2. Is mobile-first (ruling 9): the phone layout is designed first and desktop is the wider version of it. Verified at 320, 390, 768, and 1440 px: no sideways scroll, nothing clipped, tap targets usable.
+3. Changes presentation only (ruling 11). `npm run test:p10-contract` (new in increment (a)) compares the build with a baseline of routes, anchors, and feeds captured from the untouched `d1b6711be` build.
+4. Renders ratified words from where they already live and does not retype or reword them: the §2 rows, `data/config/thresholds.yaml`, `data/grades/`, `site/src/lib/motions.ts`, the SD-37 repeat note, the Q-B empty state, the homepage headline and intro.
+5. Treats new visible copy as a proposal: listed in the increment's README and approved by the owner from the screenshots (rule 1).
+6. Ends with every check in ruling 11 green on a flag-off build; before and after screenshots of every changed page at 390 and 1440 px, with a README index, in its folder; the `STATUS.md` Current-phase line updated; and a commit `P10: (<letter>) <what>`. Then it stops. The owner approves from the screenshots.
+
+**Defects from the 2026-11-30 review, folded in** (each reproduced on the live data before it is fixed)
+- **D1 — full state name search returns nothing; the abbreviation works** (c). The directory's search text holds the member's name and the two-letter state only (`site/src/pages/federal/index.astro`). Searching a full state name ("Mississippi") must return that state's members, and the abbreviation must keep working.
+- **D2 — adding a member to Compare clears the directory search** (c). Search text, filters, sort, and scroll position survive adding to and removing from Compare, and survive Back from a member page.
+- **D3 — two 97% attendance rates show different letter grades with no visible cutoff** (c). Real case: `/compare?m=E000235&m=T000193` (97.01, grade B; 96.75, grade C; the ratified B bar is 97). Wherever a letter sits beside a rate, the reader can see why: the rate at a precision that separates it from the bar, and the bar itself, read from `data/grades/`, never typed in. No bar moves and no grade changes.
+- **D4 — duplicate-looking timeline rows from two sources on a bill** (d). Real case: `/b/hconres93-119` (the Senate's row and the Library of Congress's row for the same step, worded differently). The ratified SD-37 rule folds only byte-identical rows, and its identity is shared with the feeds, so no rows are merged. The rows are presented so they read as two official records of one step (AES-19 date grouping, the source as a secondary label). Folding them is a rule change and is P10-Q5 (§7).
+- **D5 — the roll call leads with its roll number** (d; this is AES-21). The page leads with what the chamber decided and the tally; the roll number, session, and date become secondary.
+- **D6 — the mobile table hides the grade** (c; this is AES-11). On a phone the grade is visible in every directory row without sideways scrolling; the desktop table stays.
+
+The review's other observations fall under AES items already listed (search below the histogram is AES-10; the six ordering rules ahead of the first result is AES-28; the long list of names on a roll call is AES-23).
+
+**AES items.** None is ratified by this amendment. Each increment reviews its items against the then-current site, builds its proposal, and the owner approves from the screenshots. AES-08 is rejected (ruling 3). AES-09 is open for the builder to propose (ruling 3). AES-03 is taken minus its lavender recommendation. AES-20, 22, and 25 were assigned to no phase before; they go to (d), (d), and (e). The items §5 assigns to Phases 3–5 stay theirs; Phase 10 now runs first, so it takes up their layout on existing data, and those phases re-check them on their own data. AES-14 and AES-29 also have an unmerged preview awaiting the owner on `p3-aes-14-29-preview`; Phase 10 reads it as input and builds its own version in the chosen direction, and each README says where the two differ (P10-Q6, §7).
+
+**Where ChatGPT's draft conflicted with this file or the rulings, and what stands**
+1. "Honesty" as the category name → **Consistency** (ruling 5; §2 "Grade categories").
+2. Honesty defined as a statement conflicting with a vote "on the same measure" → Consistency keeps the §4.3 and Q-J definition: votes against stated priorities, net of compromises.
+3. "Coming", "Insufficient evidence", and "Unavailable" states on exposed upcoming destinations → nothing unbuilt is exposed; slots sit behind the flag (ruling 2).
+4. The evidence demo as its own homepage section → it sits in the hero, and the order is intro, lookup, In Congress, statistics (rulings 3 and 4).
+5. Member search "by name or state" on the first screen → §2 keeps the finder as one state dropdown; adding name search to the hero is P10-Q7 (§7).
+6. Homepage "stats and performers" with metric tiles and top and bottom lists → §2 keeps the 97% fact as the only homepage statistic; performers live on Rankings (ruling 6).
+7. "This week, Next week, Passed, Died" as the structure of the band and of `/congress`, with the current order "as an option" → the §2 ranked order (revised 2026-10-07) stays the order; upcoming items wait on Q-D in a Phase 5 slot.
+8. "Do not invent default weights or silently redistribute weight" → §2 already ratifies the default weights and the rescale-to-100 rule, and the page says so.
+9. "Pass/fail cutoffs" → this file has fixed A–F bars per category (§2, `thresholds.yaml`); no pass/fail exists.
+10. Its member page order, and "hover detail" on the categories → the §4.2 order stands; quick section links are a presentation proposal, and nothing is reachable by hover alone.
+11. Phase 6 context labeled a "documented explanation" or "relevant context", and "No response as of [date]" → the fixed factual sentence of the §2 motive rule, and "No response" recorded after 14 days (§4.5).
+12. A dot graph that distinguishes "observed alignment" from the Bipartisanship grade → the §2 party-majority rule, unchanged (ruling 7).
+13. One recommended palette and type, with an optional dark evidence panel → one of two or three directions the owner picks from (ruling 8).
+14. "Younger readers are a primary audience" → MISSION §2 names two audiences and picks neither over the other; no third is added.
+15. A Phase 3 "evidence view" and a Stated priorities section → Phase 3 owns statement display, its wording, and its gates (owner rulings 2026-10-23); Phase 10 restyles only what Phase 3 has shipped.
+16. "Reserve a separate States tab" and "build the shared state navigation and component structure" → the States tab stays hidden and `/ms` is untouched (ruling 6); Phase 11 is proposal-first. "Request a state" stays in the Phase 7 slot (§4.7).
+17. "Sign in" and "My Tools" reserved in the visible navigation → reserved behind the flag only.
+18. A fact-check method home with a "Coming" state → a gated place under Methodology; Phase 9 is proposal-first.
+19. A likelihood-of-passage "forecast" → §2: the historical rate by stage, labeled an estimate, in a Phase 5 slot.
+20. "Target WCAG 2.2 AA" as a requirement → a design aim; the gates are the existing axe run and Lighthouse at 0.90 (ruling 11).
+21. Hand-off screenshots of five pages → every changed page, every increment, at 390 and 1440 px, verified at four widths (rulings 9 and 10).
+22. One prompt for the whole pass → six increments, each approved before the next (ruling 10).
+
+**Acceptance:** all six increments approved by the owner from their screenshots; every §6 check green on a flag-off build of `p10-design` after its rebase onto master, including e2e with axe and Lighthouse ≥ 0.90; `test:flag-off` and `test:p10-contract` green; the owner's yes to merge.
+**Out of scope:** any feature of Phases 4–9 or 11 (no grade is computed, no AI text is written, no account, schedule source, or outreach is built); anything under `data/`, `ingest/`, or `curation/`; the alert email template (Q-E; it is not a site page); the PAC timeline and the bill diff viewer (§2 keeps them but §5 gives them no phase, so no slot is built); `/threat-model`, `/states`, and the `/ms` pages beyond inheriting the shared shell; Phase 3's statement wording, review gates, and `test:priorities` rules.
+**Open questions:** Q-H (answered in part: opensecrets.org, aesthetics only; the rest is the direction pick in increment (a)). P10-Q1 to P10-Q7 (§7); each prompt states the default it follows until the owner answers.
 
 ### Phase 11 — States
 **Goal:** a plan for adding states, starting from the Mississippi data already in the repo.
@@ -441,10 +538,17 @@ good or poor statement is still ratified at task 4.
 | Q-E | Alert email template wording | Phase 7 task 3 |
 | Q-F | Quiz question bank review | Phase 8 |
 | Q-G | Fact-check method scope | Phase 9 |
-| Q-H | Owner's reference sites for design | Phase 10 |
+| Q-H | Owner's reference sites for design | **Answered in part 2026-10-07 / 2026-11-30:** opensecrets.org, aesthetics only; the rest is the direction pick in Phase 10 increment (a) |
 | Q-I | Which states first | Phase 11 |
 | Q-J | What counts as a "stated priority" | **Answered 2026-10-09** (§2) |
 | Q-K | The precision launch bar — minimum measured categorizer precision before a categorized statement may publish | **Answered 2026-10-23** (§2) — ratified as proposed 2026-10-22, `thresholds.yaml` `categorizer_precision`. Publishing still needs the labeled 60 to clear it and archive.org keys. |
+| P10-Q1 | Is the hero evidence demo public now, as a labeled illustration, or held behind the flag until the features it depicts are live? Default until answered: held behind the flag (rule 0, ruling 2). | Phase 10 increment (b) public homepage |
+| P10-Q2 | Does "no Coming labels" remove today's four "Not yet graded" cards and the "four more categories are planned" sentences from the public member page, and the homepage link note "what is not graded yet"? Default: yes, they move behind the flag; statements about gaps in today's record (the Q-B empty state, committees) and the ratified `/privacy` text stay. | Phase 10 increment (c) |
+| P10-Q3 | One switch for every future slot, or one switch per phase? Default: one switch, each slot tagged with its phase. | Phase 10 increment (a) |
+| P10-Q4 | Do the `/ms` pages take the new shell and palette, or keep today's look? Default: they take the new shell; no `/ms` file is edited. | Phase 10 increment (a) |
+| P10-Q5 | A bill step recorded by two official sources in different words: keep both rows, grouped and labeled by source, or fold them into one? Default: keep both (folding changes the ratified SD-37 rule and would make the page differ from its feed). | Phase 10 increment (d) |
+| P10-Q6 | AES-14 and AES-29 have an unmerged preview on `p3-aes-14-29-preview`. Decide it first, or decide from Phase 10's screenshots? Default: Phase 10 reads it as input and the owner decides from Phase 10's screenshots. | Phase 10 increments (b), (c), (d) |
+| P10-Q7 | Does the homepage hero get a name search beside the state dropdown? Default: the state dropdown stays the one finder (§2); increment (b) shows a version with name search as an option to approve or reject. | Phase 10 increment (b) |
 
 A phase may say "blocked on Q-N" in `STATUS.md` if the owner wants to answer later.
 

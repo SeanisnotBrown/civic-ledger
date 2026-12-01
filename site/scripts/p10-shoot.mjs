@@ -19,6 +19,14 @@
 //   (Before each capture the page is scrolled to the bottom and back, and the viewport is
 //   set to the capture height, so rows drawn only when on screen are drawn.)
 //   --port     preview port (default: 4329)
+//   --settle   ms to wait after the scroll and before each capture, so a one-time
+//              animation (the homepage evidence demo, about 3 s) is in its finished
+//              frame when the picture is taken (default: 0)
+//   --demo-frames  comma list of ms (e.g. 300,1050,1800,3100): instead of whole pages,
+//              capture the homepage evidence demo alone at those points of its sequence.
+//              The demo is scrolled on screen (which starts it), every animation in it is
+//              paused and set to that time, then the figure is captured, so each frame is
+//              exact and repeatable. Files are <prefix>-demo-<ms>ms-<width>.png.
 //
 // The page instances are derived from the committed data the way site/e2e/fixtures.ts
 // derives them, so nobody is hand-picked and nothing rots. `derivePages()` is exported
@@ -176,6 +184,32 @@ function stopByPid(child) {
   } catch { /* already gone */ }
 }
 
+/** The homepage evidence demo at fixed points of its one-time sequence. */
+async function shootDemoFrames(page, base, outDir, prefix, w, frames) {
+  const out = [];
+  await page.goto(base + "/", { waitUntil: "networkidle" });
+  await page.evaluate(() => document.fonts.ready);
+  const demo = page.locator("[data-ev-demo]");
+  await demo.scrollIntoViewIfNeeded();
+  // The demo's own script sets data-ev="play" once it is on screen.
+  await page.waitForFunction(
+    () => document.querySelector("[data-ev-demo]")?.getAttribute("data-ev") === "play");
+  for (const t of frames) {
+    await demo.evaluate((el, ms) => {
+      for (const a of el.getAnimations({ subtree: true })) {
+        a.pause();
+        a.currentTime = ms; // measured from the animation's start, delay included
+      }
+    }, t);
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(null)))));
+    const file = path.join(outDir, `${prefix}-demo-${t}ms-${w}.png`);
+    await demo.screenshot({ path: file });
+    out.push(file);
+    console.log(`${path.relative(process.cwd(), file)}  (demo at ${t} ms)`);
+  }
+  return out;
+}
+
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   const dist = args.dist ?? "dist";
@@ -186,6 +220,10 @@ async function main() {
   const maxH = Number(args.max ?? 2400);
   const clipH = args.clip ? Number(args.clip) : null;
   const port = Number(args.port ?? 4329);
+  const settle = Number(args.settle ?? 0);
+  const demoFrames = args["demo-frames"]
+    ? args["demo-frames"].split(",").map(Number).filter((x) => Number.isFinite(x))
+    : null;
 
   if (!fs.existsSync(path.join(SITE, dist, "index.html"))) {
     throw new Error(`no build at site/${dist}`);
@@ -208,6 +246,11 @@ async function main() {
     for (const w of widths) {
       const ctx = await browser.newContext({ viewport: { width: w, height: 900 }, deviceScaleFactor: 1 });
       const page = await ctx.newPage();
+      if (demoFrames) {
+        written.push(...await shootDemoFrames(page, base, outDir, prefix, w, demoFrames));
+        await ctx.close();
+        continue;
+      }
       for (const p of pages) {
         await page.goto(base + p.url, { waitUntil: "networkidle" });
         await page.evaluate(() => document.fonts.ready);
@@ -228,6 +271,7 @@ async function main() {
         });
         await page.setViewportSize({ width: w, height: h });
         await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(null)))));
+        if (settle > 0) await page.waitForTimeout(settle);
         await page.screenshot({ path: file, clip: { x: 0, y: 0, width: w, height: h } });
         await page.setViewportSize({ width: w, height: 900 });
         written.push(file);

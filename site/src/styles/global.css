@@ -1125,8 +1125,11 @@
     [data-ev="ready"] .ev-lead::before {
       transform: scaleY(0);
     }
+    /* The ground fills smoothly; the number's color switches in one step at the
+       fill's midpoint (0.1 s into an ease-out 0.3 s), so it never fades gray on gray:
+       ink on the light half, canvas on the dark half, readable throughout. */
     [data-ev="play"] .ev-n {
-      animation: ev-fill 0.3s ease-out both;
+      animation: ev-fill 0.3s ease-out both, ev-num 0.1s steps(1, jump-end) both;
       animation-delay: calc(var(--ev-i) * 0.75s);
     }
     [data-ev="play"] .ev-step:not(:last-child)::before {
@@ -1141,10 +1144,16 @@
   @keyframes ev-fill {
     from {
       background-color: var(--color-canvas);
-      color: var(--color-ink);
     }
     to {
       background-color: var(--color-ink);
+    }
+  }
+  @keyframes ev-num {
+    from {
+      color: var(--color-ink);
+    }
+    to {
       color: var(--color-canvas);
     }
   }

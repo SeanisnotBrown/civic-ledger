@@ -111,6 +111,12 @@ jobs:
       - name: Lighthouse (mobile perf + a11y >= 90)
         working-directory: site
         run: npm run test:lighthouse
+      - name: Flag off (no future slot, gated route, or link to one in the deployed build — P10)
+        working-directory: site
+        run: npm run test:flag-off
+      - name: P10 contract (no baseline route, anchor, feed, or query parameter lost — P10 ruling 11)
+        working-directory: site
+        run: npm run test:p10-contract
       # Keep the Lighthouse reports. `lhci` prints only the category score, and
       # nothing on a pass, so without these a fix to a page that sits on the
       # ~0 margin (fact 2: `/` and `/m/A000055/1`) can only be judged pass/fail —

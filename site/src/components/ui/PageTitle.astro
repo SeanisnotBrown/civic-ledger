@@ -1,0 +1,12 @@
+---
+// Page title (AES-01): the one H1 on a page, in the serif title size, with an optional
+// metadata line above it and a lead paragraph below. Copy is passed in, never typed here.
+interface Props { kicker?: string; lead?: string; id?: string }
+const { kicker, lead, id } = Astro.props;
+---
+<div class="ui-pagetitle">
+  {kicker && <p class="ui-kicker">{kicker}</p>}
+  <h1 class="ui-title" id={id}><slot /></h1>
+  {lead && <p class="ui-lead">{lead}</p>}
+  <slot name="after" />
+</div>

@@ -109,6 +109,7 @@ Each row is the owner's choice. A builder applies it; a builder does not reopen 
 | P10-Q5 answered — one step, two official sources (owner, 2026-12-01) | **Keep both rows**, grouped under one date and each labeled with its source. No rule change: SD-37 still folds only byte-identical rows, and the page still matches its feed. |
 | P10-Q6 answered — the AES-14 / AES-29 preview (owner, 2026-12-01) | **Decided from Phase 10's screenshots.** `p3-aes-14-29-preview` is input only; Phase 10 builds its own version and says where it differs. |
 | P10-Q7 answered — homepage finder (owner, 2026-12-01) | **The state dropdown stays the one finder, as ratified.** Increment (b) also shows a version with a name search beside it, in screenshots only, for the owner to accept or reject. |
+| Visual direction picked (owner, 2026-12-01) | **Direction 1, Newsroom** (`docs/design/p10/01-shell/directions.md`, mock `docs/design/p10/01-shell/directions/1-newsroom/`): light warm canvas, deep ink text, serif headlines, one interaction accent. **Vote positions and outcomes carry no color:** yea / nay / present / not voting and passed / failed / became law are told apart by shape and label only, as all three mocks show (this replaces today's green yea and red nay). Picked by the owner through the copilot. The values live in `site/src/styles/global.css`, not in this file. |
 
 ---
 

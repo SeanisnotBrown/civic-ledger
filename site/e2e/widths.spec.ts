@@ -1,0 +1,85 @@
+import { test, expect } from "@playwright/test";
+import { PAGES } from "./fixtures";
+
+// P10 (ruling 9): no sideways scroll at 320, 390, 768 and 1440 px, and the header
+// holds on one row at every width. The page list starts with increment (a) and grows
+// with each increment: a page is added only when it passes at all four widths. Pages
+// not yet redesigned that overflow at 320 are recorded in that increment's README
+// (docs/design/p10/<increment>/README.md), not added here.
+const WIDTHS = [320, 390, 768, 1440];
+
+const memberHouse = PAGES.find((p) => p.startsWith("/m/"))!;
+const WIDTH_PAGES: string[] = [
+  "/",
+  "/congress",
+  "/methods",
+  "/corrections",
+  "/privacy",
+  "/pairing",
+  "/ms",
+  memberHouse,
+];
+
+for (const url of WIDTH_PAGES) {
+  for (const w of WIDTHS) {
+    test(`no sideways scroll at ${w}px: ${url}`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: 800 });
+      await page.goto(url);
+      const { scrollWidth, clientWidth } = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+      }));
+      // 1 px rounding slack, as in mobile.spec.ts.
+      expect(scrollWidth, `horizontal overflow on ${url} at ${w}px`).toBeLessThanOrEqual(clientWidth + 1);
+    });
+  }
+}
+
+// The header is designed once for the finished set (§5 Phase 10 "Navigation"): it never
+// wraps to a second row. One row is at most 72 px tall (the bar is 56 px on a phone,
+// 64 px from 900 px), and the wordmark and the menu or nav share one top edge.
+for (const w of WIDTHS) {
+  test(`header holds on one row at ${w}px`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: 800 });
+    await page.goto("/");
+    const bar = page.locator(".shell-bar");
+    const box = await bar.boundingBox();
+    expect(box, "header bar renders").not.toBeNull();
+    expect(box!.height, `header bar height at ${w}px`).toBeLessThanOrEqual(72);
+    expect(box!.width, `header bar fits the viewport at ${w}px`).toBeLessThanOrEqual(w);
+    // The wordmark is the link home; there is no Home tab.
+    await expect(page.locator("a.shell-wordmark")).toHaveAttribute("href", "/");
+    await expect(page.locator('nav[aria-label="Primary"] a', { hasText: /^Home$/ })).toHaveCount(0);
+  });
+}
+
+// Active state: bill, roll-call and topic pages light Congress; member and compare pages
+// light Members (P10 ruling 6). One aria-current per visible list.
+const ACTIVE: [string, string][] = [
+  ["/federal", "Members"],
+  [memberHouse, "Members"],
+  ["/compare", "Members"],
+  ["/congress", "Congress"],
+  [PAGES.find((p) => p.startsWith("/b/"))!, "Congress"],
+  [PAGES.find((p) => p.startsWith("/v/"))!, "Congress"],
+  ["/topics", "Congress"],
+  ["/methods", "Methodology"],
+];
+for (const [url, label] of ACTIVE) {
+  test(`nav lights ${label} on ${url}`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 800 });
+    await page.goto(url);
+    const current = page.locator('.shell-wide a[aria-current="page"]');
+    await expect(current).toHaveCount(1);
+    await expect(current).toHaveText(label);
+  });
+}
+
+// The phone menu is a native disclosure: it opens, and its links exist with JavaScript off.
+test("phone menu opens and lists the primary destinations", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto("/");
+  await page.locator(".shell-menu > summary").click();
+  const links = page.locator(".shell-drop a");
+  await expect(links).toHaveText(["Members", "Congress", "Methodology"]);
+});

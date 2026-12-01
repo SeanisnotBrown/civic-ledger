@@ -1,0 +1,29 @@
+---
+// A slot for a feature of an unbuilt phase (IMPLEMENTATIONv3.md §5 Phase 10, "The flag").
+// Renders its content ONLY in a flag-on build, stamped data-future-slot="<phase>" so the
+// phase that ships the feature can find it and remove the guard in the same commit.
+// In a flag-off build (the public one) it renders nothing at all.
+//
+//   <FutureSlot phase={7}>...account control...</FutureSlot>
+//   <FutureSlot phase={4} outline label="Overall grade" />   empty reserved outline
+import { showFutureSlot, type FuturePhase } from "../../lib/flags";
+
+interface Props {
+  phase: FuturePhase;
+  /** Render the empty dashed outline that marks a reserved place (no content). */
+  outline?: boolean;
+  /** Placeholder name for an outline; wording is a placeholder until the phase ratifies it. */
+  label?: string;
+  /** Inline element (for slots inside a header or a row). */
+  inline?: boolean;
+  class?: string;
+}
+const { phase, outline = false, label, inline = false, class: cls = "" } = Astro.props;
+const on = showFutureSlot(phase);
+const Tag = inline ? "span" : "div";
+---
+{on && (
+  <Tag data-future-slot={String(phase)} class:list={[outline && "ui-slot-outline", cls]}>
+    {outline ? <span class="ui-slot-label">{label}</span> : <slot />}
+  </Tag>
+)}

@@ -1,0 +1,9 @@
+---
+// Search field: a visible label and a 48 px search input. Extra attributes pass through.
+interface Props { id: string; label: string; placeholder?: string; [key: string]: unknown }
+const { id, label, placeholder, ...rest } = Astro.props;
+---
+<div class="ui-field">
+  <label class="ui-field-label" for={id}>{label}</label>
+  <input id={id} type="search" class="ui-search" placeholder={placeholder} autocomplete="off" {...rest} />
+</div>

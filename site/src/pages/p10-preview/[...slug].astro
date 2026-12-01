@@ -1,0 +1,105 @@
+---
+// /p10-preview: FLAG-ONLY review page for the Phase 10 component library (increment (a)
+// step 8). Every component the homepage needs, in each of its states, with sample
+// content that is plainly labeled a sample and names no real member, bill, quote, vote,
+// grade or figure (the ruling-4 standard). Never deployed: a flag-off build has no file
+// here (lib/flags.ts gatedPaths), and npm run test:flag-off fails if one appears.
+import Layout from "../../components/Layout.astro";
+import PageTitle from "../../components/ui/PageTitle.astro";
+import SectionHead from "../../components/ui/SectionHead.astro";
+import Prose from "../../components/ui/Prose.astro";
+import Button from "../../components/ui/Button.astro";
+import Select from "../../components/ui/Select.astro";
+import SearchField from "../../components/ui/SearchField.astro";
+import LinkRow from "../../components/ui/LinkRow.astro";
+import Stat from "../../components/ui/Stat.astro";
+import Section from "../../components/ui/Section.astro";
+import Divider from "../../components/ui/Divider.astro";
+import Disclosure from "../../components/ui/Disclosure.astro";
+import FutureSlot from "../../components/ui/FutureSlot.astro";
+import { gatedPaths } from "../../lib/flags";
+
+export function getStaticPaths() {
+  return gatedPaths();
+}
+---
+<Layout title="Component preview (sample content) — Civic Ledger">
+  <div>
+    <p class="ui-meta">Review page · sample content only · not part of the public site</p>
+    <PageTitle kicker="Page title · sample" lead="A lead paragraph sits under the title at the lead size. Every word on this page is sample text that names no real person, bill, vote or grade.">
+      Sample page title in the serif
+    </PageTitle>
+
+    <Section labelledby="pv-section">
+      <SectionHead id="pv-section" note="An optional one-line note under a section head, in the secondary text color.">Section head</SectionHead>
+      <Prose>
+        <p>This is the prose block. It holds a paragraph at about sixty-eight characters a line, which is a comfortable measure on a phone and on a wide screen. Body text is seventeen pixels with generous line spacing. <a href="/methods">A link inside prose</a> uses the interaction color and an underline, so it never depends on color alone.</p>
+        <p>A second paragraph shows the space between paragraphs. Tables and charts use the wider region of the page, outside this measure.</p>
+      </Prose>
+    </Section>
+
+    <Section labelledby="pv-controls">
+      <SectionHead id="pv-controls">Links and buttons</SectionHead>
+      <div class="flex flex-wrap items-center gap-3">
+        <Button variant="primary" href="#pv-controls">Primary</Button>
+        <Button variant="secondary">Secondary</Button>
+        <Button variant="secondary" pressed={true}>Selected</Button>
+        <Button variant="secondary" pressed={false}>Not selected</Button>
+        <Button variant="link" href="#pv-controls">Link treatment</Button>
+      </div>
+      <p class="ui-small mt-3">Every control is at least 44 pixels tall. Focus shows a 3 pixel ring in the interaction color.</p>
+    </Section>
+
+    <Section labelledby="pv-fields">
+      <SectionHead id="pv-fields">Select and search</SectionHead>
+      <div class="grid gap-5 md:grid-cols-2">
+        <Select id="pv-select" label="Sample select">
+          <option value="">Pick an option…</option>
+          <option>Option one</option>
+          <option>Option two</option>
+        </Select>
+        <SearchField id="pv-search" label="Sample search" placeholder="Type a name" />
+      </div>
+    </Section>
+
+    <Section labelledby="pv-linkrow">
+      <SectionHead id="pv-linkrow">Action row</SectionHead>
+      <LinkRow label="Sample entry links" links={[
+        { href: "#pv-linkrow", label: "First sample link", note: "A one-line note under the link" },
+        { href: "#pv-linkrow", label: "Second sample link", note: "Another short note" },
+        { href: "#pv-linkrow", label: "Third sample link", note: "A third short note" },
+      ]} />
+    </Section>
+
+    <Section labelledby="pv-stat">
+      <SectionHead id="pv-stat">Statistic block</SectionHead>
+      <Stat figure="00%" label="A sample statistic: the sentence says exactly what the figure counts." note="Sample source line: where the figure comes from and how it is computed." />
+    </Section>
+
+    <Section labelledby="pv-divider">
+      <SectionHead id="pv-divider">Dividers</SectionHead>
+      <p class="ui-small">A hairline divider:</p>
+      <Divider />
+      <p class="ui-small">The strong rule that opens a section:</p>
+      <Divider strong />
+    </Section>
+
+    <Section labelledby="pv-disclosure">
+      <SectionHead id="pv-disclosure">Disclosure</SectionHead>
+      <Disclosure summary="Sample question a reader might ask">
+        <p>The answer opens in place. It works with a keyboard and with JavaScript off.</p>
+      </Disclosure>
+      <Disclosure summary="A disclosure shown open" open>
+        <p>This one starts open.</p>
+      </Disclosure>
+    </Section>
+
+    <Section labelledby="pv-slot">
+      <SectionHead id="pv-slot" note="Marks a place kept for a later phase. Shown only in a flag-on build; the public site never shows it.">Reserved slot</SectionHead>
+      <div class="grid gap-3 md:grid-cols-2">
+        <FutureSlot phase={4} outline label="Reserved · sample" />
+        <FutureSlot phase={5} outline label="Reserved · sample" />
+      </div>
+    </Section>
+  </div>
+</Layout>

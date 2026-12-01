@@ -1,0 +1,18 @@
+---
+// The action row: a short row of entry links, each with an optional one-line note.
+// Stacked on a phone, three across from 768 px. Named LinkRow, not ActionRow:
+// components/ActionRow.astro is the bill-action timeline row, pinned by
+// `npm run test:action-rows`.
+interface Props { links: { href: string; label: string; note?: string }[]; label?: string }
+const { links, label } = Astro.props;
+---
+<ul class="ui-linkrow" aria-label={label}>
+  {links.map((l) => (
+    <li>
+      <a href={l.href}>
+        <span class="ui-linkrow-label">{l.label}</span>
+        {l.note && <span class="ui-linkrow-note">{l.note}</span>}
+      </a>
+    </li>
+  ))}
+</ul>

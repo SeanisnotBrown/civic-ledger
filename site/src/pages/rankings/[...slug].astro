@@ -1,0 +1,18 @@
+---
+// /rankings: FLAG-ONLY stub (P10 increment (a), ruling 6). The title in the shell and
+// nothing else; increment (f) builds the page, and Phase 4 grades fill it. A flag-off
+// build has no file here: getStaticPaths returns no path (lib/flags.ts gatedPaths).
+import Layout from "../../components/Layout.astro";
+import PageTitle from "../../components/ui/PageTitle.astro";
+import FutureSlot from "../../components/ui/FutureSlot.astro";
+import { gatedPaths } from "../../lib/flags";
+
+export function getStaticPaths() {
+  return gatedPaths();
+}
+---
+<Layout title="Rankings — Civic Ledger">
+  <FutureSlot phase={4}>
+    <PageTitle>Rankings</PageTitle>
+  </FutureSlot>
+</Layout>

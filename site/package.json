@@ -18,6 +18,9 @@
     "test:priorities": "node scripts/check-priorities.mjs",
     "test:senate-notice": "node scripts/check-senate-notice.mjs",
     "test:ms-date": "node scripts/check-ms-date.mjs",
+    "test:flag-off": "node scripts/check-flag-off.mjs",
+    "test:p10-contract": "node scripts/check-p10-contract.mjs",
+    "p10:shoot": "node scripts/p10-shoot.mjs",
     "test:e2e": "playwright test",
     "test:lighthouse": "lhci autorun"
   },

@@ -1,0 +1,12 @@
+---
+// Statistic block: one figure, the sentence that says what it counts, and a source or
+// method note. The figure and words are passed in; nothing is computed here.
+interface Props { figure: string; label: string; note?: string }
+const { figure, label, note } = Astro.props;
+---
+<p class="ui-stat">
+  <span class="ui-stat-figure">{figure}</span>
+  <span class="ui-stat-label">{label}</span>
+  {note && <span class="ui-stat-note">{note}</span>}
+  <slot />
+</p>

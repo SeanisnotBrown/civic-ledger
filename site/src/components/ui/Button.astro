@@ -1,0 +1,18 @@
+---
+// Link and button treatments (AES-05): primary, secondary, selected, link. 44 px tall.
+// With `href` it renders a link; without, a <button>. `pressed` renders the selected
+// state with aria-pressed, for toggles.
+interface Props {
+  variant?: "primary" | "secondary" | "link";
+  href?: string;
+  pressed?: boolean;
+  type?: "button" | "submit";
+  class?: string;
+  [key: string]: unknown;
+}
+const { variant = "secondary", href, pressed, type = "button", class: cls, ...rest } = Astro.props;
+const classes = ["ui-btn", `ui-btn-${variant}`, cls];
+---
+{href
+  ? <a href={href} class:list={classes} {...rest}><slot /></a>
+  : <button type={type} class:list={classes} aria-pressed={pressed === undefined ? undefined : String(pressed)} {...rest}><slot /></button>}

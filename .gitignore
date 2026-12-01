@@ -18,6 +18,8 @@ __pycache__/
 node_modules/
 dist/
 site/dist/
+# P10 flag-on build (PUBLIC_FUTURE_SLOTS=on): screenshots only, never deployed or committed
+site/dist-flag-on/
 .astro/
 
 # Playwright (e2e artifacts + downloaded browsers)

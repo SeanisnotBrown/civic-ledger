@@ -16,6 +16,8 @@
 //   --pages    a preset name (before | after | p10-preview | header) or a comma list of paths
 //   --max      max capture height in CSS px, so long pages stay small (default: 2400)
 //   --clip     capture only the first N px (e.g. the header alone); overrides --max
+//   (Before each capture the page is scrolled to the bottom and back, and the viewport is
+//   set to the capture height, so rows drawn only when on screen are drawn.)
 //   --port     preview port (default: 4329)
 //
 // The page instances are derived from the committed data the way site/e2e/fixtures.ts
@@ -212,7 +214,22 @@ async function main() {
         const full = await page.evaluate(() => document.documentElement.scrollHeight);
         const h = clipH ?? Math.min(full, maxH);
         const file = path.join(outDir, `${prefix}-${p.slug}-${w}.png`);
-        await page.screenshot({ path: file, fullPage: true, clip: { x: 0, y: 0, width: w, height: h } });
+        // Lazily drawn content (the /federal rows use `content-visibility: auto`, so
+        // Chromium skips painting any row that is off screen): scroll to the bottom and
+        // back so anything loaded on scroll has loaded, then make the viewport as tall as
+        // the capture, so every row inside it is on screen when the picture is taken.
+        await page.evaluate(async () => {
+          const step = Math.max(400, Math.floor(window.innerHeight * 0.9));
+          for (let y = 0; y < document.documentElement.scrollHeight; y += step) {
+            window.scrollTo(0, y);
+            await new Promise((r) => requestAnimationFrame(() => r(null)));
+          }
+          window.scrollTo(0, 0);
+        });
+        await page.setViewportSize({ width: w, height: h });
+        await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(null)))));
+        await page.screenshot({ path: file, clip: { x: 0, y: 0, width: w, height: h } });
+        await page.setViewportSize({ width: w, height: 900 });
         written.push(file);
         console.log(`${path.relative(process.cwd(), file)}  (${p.url}, ${h}px of ${full})`);
       }

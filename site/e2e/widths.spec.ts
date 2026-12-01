@@ -9,15 +9,12 @@ import { PAGES } from "./fixtures";
 const WIDTHS = [320, 390, 768, 1440];
 
 const memberHouse = PAGES.find((p) => p.startsWith("/m/"))!;
+// Every fixture page that passes at all four widths (increment (a), 2026-12-01). Not
+// here: "/compare" with two members overflows at 320 px (337 px wide, its two cards sit
+// side by side); recorded for increment (c) in docs/design/p10/01-shell/README.md.
 const WIDTH_PAGES: string[] = [
-  "/",
-  "/congress",
-  "/methods",
-  "/corrections",
-  "/privacy",
-  "/pairing",
-  "/ms",
-  memberHouse,
+  ...PAGES.filter((p) => p !== "/compare"),
+  "/p10-no-such-page", // the 404 page
 ];
 
 for (const url of WIDTH_PAGES) {

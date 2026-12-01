@@ -1,28 +1,36 @@
 ---
-// P2 homepage (IMPLEMENTATIONv3.md §4.1), restructured on the owner's second
-// review (2026-10-07):
+// Homepage (IMPLEMENTATIONv3.md §4.1). Order, final (owner, 2026-11-30, ruling 3):
 //
-//   1. A HERO that fills the first screen and carries the state picker inside
-//      it, so the first thing on the page is also the first thing to do.
-//   2. A row of entry links — look up a politician, how grades work, where the
-//      data comes from.
-//   3. In Congress: the top five, compact, with "See everything".
-//   4. One statistic, the 97% fact. The attendance distribution moved to
-//      /federal, where the members it describes are.
+//   1. A welcoming intro: the HEADLINE constant and the two Q-A paragraphs, verbatim.
+//      No statistics and no jargon above the lookup. AES-08 is rejected: the hero is
+//      not re-composed around the picker, and the picker stays below the intro text.
+//   2. The member lookup: one dropdown of states, ordered by NAME (§2). Then the
+//      entry links (AES-09 proposal: one prominent lookup link, two quiet ones). The
+//      evidence demo (ruling 4; public per P10-Q1) follows them on a phone and sits
+//      beside them from 1024 px.
+//   3. In Congress: the top five, compact, in the ratified order, with "See
+//      everything". Phase 5's summary line and upcoming items are reserved behind
+//      the flag.
+//   4. One statistic, the 97% fact, read from the manifest.
 //
 // HEADLINE: the H1 is a single constant below. The owner's Q-A sentence is the
-// default; swapping it is a one-string change, which is why it is not inlined.
+// support line; swapping the headline is a one-string change, which is why it is not
+// inlined.
 //
-// The picker is one dropdown over states ordered by NAME, and every delegation
-// is in the page so it works with JavaScript off (all of them show, as one
-// list). The script collapses them and reveals the picked one.
+// The picker is one dropdown over states ordered by NAME, and every delegation is in
+// the page so it works with JavaScript off (all of them show, as one list). The
+// script collapses them and reveals the picked one.
 import Layout from "../components/Layout.astro";
 import ActivityItem from "../components/ActivityItem.astro";
+import EvidenceDemo from "../components/home/EvidenceDemo.astro";
+import Select from "../components/ui/Select.astro";
+import FutureSlot from "../components/ui/FutureSlot.astro";
 import {
   getManifest, getDelegationsByState, getSenateOutage, recentChamberActivity,
 } from "../lib/data";
 import { formatDate, senateOutageLine } from "../lib/display";
 import { STATE_NAME } from "../lib/states";
+import { FUTURE_SLOTS_ON } from "../lib/flags";
 
 // The headline the owner picked (2026-10-07, option B): the Q-A sentence's own
 // core as an imperative, with the full Q-A sentence immediately beneath it as
@@ -41,7 +49,6 @@ const senateOutage = getSenateOutage();
 // lookup is a later phase). One picker, not 56 cards.
 const delegations = getDelegationsByState();
 const servingTotal = delegations.reduce((t, d) => t + d.senate.length + d.house.length, 0);
-const PARTY_HEX: Record<string, string> = { D: "#6f93e6", R: "#e0736b", I: "#c9b06a" };
 
 // In Congress: the last 14 days of floor-resolving actions, from data/events/, in
 // the owner's ratified order — recorded roll calls first, then what became law.
@@ -56,175 +63,174 @@ const sponsoredTotal = leg.sponsored_bills ?? 0;
 const neverVoted = leg.sponsored_without_rollcall ?? 0;
 const neverPct = sponsoredTotal ? Math.round((neverVoted / sponsoredTotal) * 100) : 0;
 
-// The entry links. Each target exists and is covered by test:links.
-const ENTRY_LINKS = [
-  // NOT servingTotal: /federal lists every member of the covered Congresses,
-  // which is more than the number currently holding a seat.
-  { href: "/federal", label: "Look up a politician",
-    note: "Every member of the covered Congresses, searchable and sortable" },
-  { href: "/methods#grades", label: "How grades work",
-    note: "The fixed cutoffs, and what is not graded yet" },
-  { href: "/methods#sources", label: "Where the data comes from",
-    note: "Congress's own record, source by source" },
-];
+// Review-build alternatives (P10-Q7 and the demo card's generic mark). Not phase
+// slots: they exist only for the owner to accept or reject from screenshots, and a
+// flag-off build never renders them.
+const REVIEW_ALTS = FUTURE_SLOTS_ON;
 ---
 <Layout
   title="Civic Ledger — what the people you vote for actually do"
   description="Find your senators and representatives, and see their record from the official account of Congress: the votes, the bills, the attendance."
 >
-  <!-- Hero: the headline, the support line, and the thing to do, on one screen.
-       min-h is in svh so a phone's dynamic toolbar cannot clip it, and it is a
-       MINIMUM — with JavaScript off the delegation list below the picker simply
-       makes the section taller. -->
-  <section class="flex min-h-[calc(100svh-13rem)] flex-col justify-center">
-    <div class="max-w-[62ch]">
-      <h1 class="text-[30px] font-medium leading-[1.15] tracking-[-0.025em] text-text sm:text-[38px]">
-        {HEADLINE}
-      </h1>
-      <p class="mt-5 text-[17px] leading-relaxed text-neutral-700">
-        Nobody should have to become an expert, or spend their life tracking
-        politicians, to know what the people they vote for actually do.
-      </p>
-      <p class="mt-3 text-[15px] leading-relaxed text-neutral-600">
-        So this site does the tracking. It is built from the official record — the
-        votes, the bills, the attendance — and it is the same record for every member
-        of every party.
-      </p>
-    </div>
-
-    <div class="mt-8 max-w-[760px] rounded-lg border border-line bg-surface p-5" data-reps>
-      <label for="state-pick" class="mb-1.5 block text-[11px] font-medium uppercase tracking-[0.06em] text-neutral-500">
-        Start with your state
-      </label>
-      <select id="state-pick" data-reps-select
-              class="w-full max-w-[340px] rounded-md border border-line bg-bg px-2.5 py-2 text-[14px] text-text">
-        <option value="">Pick a state…</option>
-        {delegations.map((d) => (
-          <option value={d.state}>{STATE_NAME[d.state] ?? d.state}</option>
-        ))}
-      </select>
-      <p class="mt-2 text-[12px] text-neutral-500">
-        {n(servingTotal)} members currently in office. Or
-        {" "}<a href="/federal" class="text-accent-300 underline decoration-accent-700 underline-offset-2 hover:text-text">search every member by name →</a>
-      </p>
-
-      <!-- With JavaScript off the panels must all show, which is what makes this page
-           usable without it. `global.css` hides them by default so the browser never
-           lays out 539 links to paint a headline; this restores them for the reader
-           who has no script to reveal one. `set:html` keeps Astro from treating the
-           nested <style> as one of the page's own style blocks. -->
-      <noscript set:html={"<style>[data-reps-panels] > [data-state] { display: block; }</style>"} />
-
-      <div class="mt-4" data-reps-panels>
-        {delegations.map((d) => (
-          <div data-state={d.state} class="mb-5 last:mb-0">
-            <h2 class="text-[13px] font-medium text-text">{STATE_NAME[d.state] ?? d.state}</h2>
-            {[{ label: "Senate", list: d.senate }, { label: "House", list: d.house }].map((grp) => (
-              grp.list.length > 0 && (
-                <>
-                  <h3 class="mt-2.5 text-[10px] font-medium uppercase tracking-[0.1em] text-neutral-500">{grp.label}</h3>
-                  <ul class="mt-1.5 grid gap-1 sm:grid-cols-2 lg:grid-cols-3">
-                    {grp.list.map((m) => (
-                      <li>
-                        <a href={`/m/${m.id}/1`}
-                           class="flex items-baseline gap-2 text-[13px] text-neutral-700 underline decoration-line underline-offset-2 hover:text-text">
-                          <span aria-hidden="true" class="inline-block h-2 w-2 shrink-0 rounded-full"
-                                style={`background:${PARTY_HEX[m.party]}`}></span>
-                          <span>{m.name}</span>
-                          <span class="text-[11px] text-neutral-500">
-                            {m.party}{m.district != null ? ` · District ${m.district}` : ""}
-                          </span>
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              )
-            ))}
-          </div>
-        ))}
-      </div>
-    </div>
-
-    <!-- Entry links: the three other ways in. -->
-    <ul class="mt-6 grid max-w-[760px] gap-2 sm:grid-cols-3">
-      {ENTRY_LINKS.map((l) => (
-        <li>
-          <a href={l.href}
-             class="block rounded-lg border border-line bg-surface px-4 py-3 transition-colors hover:border-accent-700">
-            <span class="block text-[13px] font-medium text-text">{l.label}</span>
-            <span class="mt-0.5 block text-[11px] leading-snug text-neutral-500">{l.note}</span>
-          </a>
-        </li>
-      ))}
-    </ul>
-  </section>
-
-  <!-- In Congress: the top five, one line of explanation, everything else on /congress. -->
-  {activity && (
-    <section class="mt-12" aria-labelledby="week-h">
-      <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 id="week-h" class="text-[20px] font-medium text-text">In Congress</h2>
-        <p class="text-[12px] text-neutral-500">
-          Official actions recorded {formatDate(activity.from)} – {formatDate(activity.to)}
+  <section class="home-hero" aria-labelledby="home-h">
+    <div class="home-main">
+      <!-- 1. Intro -->
+      <div data-home-part="intro">
+        <h1 id="home-h" class="ui-title">{HEADLINE}</h1>
+        <p class="ui-lead">
+          Nobody should have to become an expert, or spend their life tracking
+          politicians, to know what the people they vote for actually do.
+        </p>
+        <p class="home-lead2">
+          So this site does the tracking. It is built from the official record — the
+          votes, the bills, the attendance — and it is the same record for every member
+          of every party.
         </p>
       </div>
-      <p class="mt-2 max-w-[72ch] text-[13px] leading-relaxed text-neutral-600">
+
+      <!-- 2. Member lookup -->
+      <div class="home-finder" data-reps data-home-part="lookup">
+        <div class="home-finder-controls">
+          <Select id="state-pick" label="Start with your state" data-reps-select>
+            <option value="">Pick a state…</option>
+            {delegations.map((d) => (
+              <option value={d.state}>{STATE_NAME[d.state] ?? d.state}</option>
+            ))}
+          </Select>
+          {REVIEW_ALTS && (
+            <form action="/federal" method="get" class="ui-field" data-p10-alt="name-search">
+              <label class="ui-field-label" for="p10-alt-name">Or search by name</label>
+              <div class="home-namesearch-row">
+                <input id="p10-alt-name" name="q" type="search" class="ui-search"
+                       placeholder="A member's name" autocomplete="off" />
+                <button type="submit" class="ui-btn ui-btn-secondary">Search</button>
+              </div>
+            </form>
+          )}
+        </div>
+        <p class="home-serving">
+          {n(servingTotal)} members currently in office. Or
+          {" "}<a href="/federal" class="ui-link">search every member by name →</a>
+        </p>
+
+        <!-- With JavaScript off the panels must all show, which is what makes this page
+             usable without it. `global.css` hides them by default so the browser never
+             lays out 539 links to paint a headline; this restores them for the reader
+             who has no script to reveal one. `set:html` keeps Astro from treating the
+             nested <style> as one of the page's own style blocks. -->
+        <noscript set:html={"<style>[data-reps-panels] > [data-state] { display: block; }</style>"} />
+
+        <div class="home-reps-panels" data-reps-panels>
+          {delegations.map((d) => (
+            <div data-state={d.state} class="home-del">
+              <h2>{STATE_NAME[d.state] ?? d.state}</h2>
+              {[{ label: "Senate", list: d.senate }, { label: "House", list: d.house }].map((grp) => (
+                grp.list.length > 0 && (
+                  <>
+                    <h3>{grp.label}</h3>
+                    <ul>
+                      {grp.list.map((m) => (
+                        <li>
+                          <a href={`/m/${m.id}/1`}>
+                            <span aria-hidden="true" class={`home-party home-party-${m.party}`}></span>
+                            <span class="home-del-name">{m.name}</span>
+                            <span class="home-del-meta">
+                              {m.party}{m.district != null ? ` · District ${m.district}` : ""}
+                            </span>
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <!-- Entry links (AES-09 proposal): the lookup prominent, the two reference
+           pages as quiet text links. Targets unchanged; each is covered by test:links. -->
+      <nav class="home-entry" aria-label="Other ways in">
+        <a href="/federal" class="home-entry-lead">
+          <span class="home-entry-label">Look up a politician</span>
+          <span class="home-entry-note">Every member of the covered Congresses, searchable and sortable</span>
+        </a>
+        <ul class="home-entry-quiet">
+          <li>
+            <a href="/methods#grades" class="ui-link">How grades work</a>
+            <span aria-hidden="true"> · </span>The fixed cutoffs<FutureSlot phase={4} inline>, and what is not graded yet</FutureSlot>
+          </li>
+          <li>
+            <a href="/methods#sources" class="ui-link">Where the data comes from</a>
+            <span aria-hidden="true"> · </span>Congress's own record, source by source
+          </li>
+        </ul>
+      </nav>
+    </div>
+
+    <EvidenceDemo mark={REVIEW_ALTS} />
+  </section>
+
+  <!-- 3. In Congress: the top five, one line of explanation, everything else on /congress. -->
+  {activity && (
+    <section class="home-band" aria-labelledby="week-h" data-home-part="congress">
+      <div class="ui-section-head">
+        <h2 id="week-h">In Congress</h2>
+        <p>Official actions recorded {formatDate(activity.from)} – {formatDate(activity.to)}</p>
+      </div>
+      <p class="home-band-intro">
         Recorded votes first, then what became law — each line in the government's own words.
-        {" "}<a href="/congress" class="text-accent-300 underline decoration-accent-700 underline-offset-2 hover:text-text">How this is ordered</a>.
+        {" "}<a href="/congress" class="ui-link">How this is ordered</a>.
       </p>
 
       {activity.total === 0 ? (
-        <p class="mt-4 text-[13px] text-neutral-600">
+        <p class="home-band-intro" style="margin-top: var(--space-4)">
           No bill reached the floor in these {activity.days} days of the record.
         </p>
       ) : (
         <>
-          <ol class="mt-4 max-w-[80ch] rounded-lg border border-line bg-surface px-5">
+          <ol class="home-band-list">
             {activity.lead.map((row) => <ActivityItem row={row} compact />)}
           </ol>
-          <p class="mt-3 text-[13px]">
-            <a href="/congress"
-               class="text-accent-300 underline decoration-accent-700 underline-offset-2 hover:text-text">
+          <p class="home-band-more">
+            <a href="/congress" class="ui-link">
               See everything in this window — {n(activity.total)} actions →
             </a>
           </p>
         </>
       )}
+      <FutureSlot phase={5} outline label="Next week" class="home-band-slot" />
     </section>
   )}
 
-  <!-- The one statistic that stays here. -->
-  <section class="mt-12" aria-labelledby="stats-h">
+  <!-- 4. The one statistic that stays here. -->
+  <section class="home-stats" aria-labelledby="stats-h" data-home-part="stats">
     <h2 id="stats-h" class="sr-only">The numbers behind it</h2>
 
     {sponsoredTotal > 0 && (
-      <div class="rounded-lg border border-line bg-surface p-6 sm:p-8">
-        <div class="grid items-center gap-5 sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-8">
-          <span class="text-[56px] font-medium leading-none tabular-nums text-accent-300 sm:text-[80px]">{neverPct}%</span>
-          <div>
-            <h3 class="text-[19px] font-medium leading-snug text-text sm:text-[22px]">
-              of the bills members introduced never got a floor vote.
-            </h3>
-            <p class="mt-2 max-w-[60ch] text-[13px] leading-relaxed text-neutral-600">
-              {n(neverVoted)} of the {n(sponsoredTotal)} bills members of Congress sponsored in the
-              covered Congresses never reached a recorded roll-call vote — most died in committee
-              without one. Some bills still advance by voice vote or unanimous consent, which leave
-              no roll call, so this counts recorded floor votes —
-              {" "}<a href="/methods#floor-votes" class="text-accent-300 underline decoration-accent-700 underline-offset-2 hover:text-text">how this is counted</a>.
-            </p>
-          </div>
+      <div class="home-stat">
+        <span class="home-stat-figure">{neverPct}%</span>
+        <div>
+          <h3>of the bills members introduced never got a floor vote.</h3>
+          <p class="home-stat-note">
+            {n(neverVoted)} of the {n(sponsoredTotal)} bills members of Congress sponsored in the
+            covered Congresses never reached a recorded roll-call vote — most died in committee
+            without one. Some bills still advance by voice vote or unanimous consent, which leave
+            no roll call, so this counts recorded floor votes —
+            {" "}<a href="/methods#floor-votes" class="ui-link">how this is counted</a>.
+          </p>
         </div>
       </div>
     )}
 
-    <p class="mt-3.5 text-[12px] text-neutral-500">
+    <p class="home-meta">
       Dataset last updated {updated}. {n(c.rollcalls)} roll calls and {n(c.member_votes)} individual
       recorded votes across {n(c.bills)} bills —
-      {" "}<a href="/methods" class="text-accent-300 underline decoration-accent-700 underline-offset-2 hover:text-text">how every figure is produced</a>.
+      {" "}<a href="/methods" class="ui-link">how every figure is produced</a>.
     </p>
     {senateOutage && (
-      <p class="mt-1.5 text-[12px] text-neutral-500">{senateOutageLine(senateOutage)}</p>
+      <p class="home-meta">{senateOutageLine(senateOutage)}</p>
     )}
   </section>
 </Layout>

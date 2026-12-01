@@ -80,3 +80,32 @@ test("phone menu opens and lists the primary destinations", async ({ page }) => 
   const links = page.locator(".shell-drop a");
   await expect(links).toHaveText(["Members", "Congress", "Methodology"]);
 });
+
+// P10 (b): "/" is in WIDTH_PAGES above (page-level no sideways scroll). Its hero, the
+// evidence demo and the In Congress band must also hold at every width: each fits the
+// viewport and nothing inside the demo or the band is clipped sideways.
+for (const w of WIDTHS) {
+  test(`hero, demo and band fit the viewport at ${w}px`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: 900 });
+    await page.goto("/");
+    for (const sel of [".home-hero", "[data-ev-demo]", ".home-finder", ".home-entry", ".home-band", ".home-band-list", ".home-stat"]) {
+      const box = await page.locator(sel).first().boundingBox();
+      expect(box, `${sel} renders at ${w}px`).not.toBeNull();
+      expect(box!.x, `${sel} left edge at ${w}px`).toBeGreaterThanOrEqual(0);
+      expect(box!.x + box!.width, `${sel} right edge at ${w}px`).toBeLessThanOrEqual(w + 1);
+    }
+    // Nothing inside the demo or the band is clipped sideways.
+    const clipped = await page.evaluate(() => {
+      const bad: string[] = [];
+      for (const root of document.querySelectorAll("[data-ev-demo], .home-band-list")) {
+        for (const el of root.querySelectorAll<HTMLElement>("*")) {
+          if (el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflowX !== "visible") {
+            bad.push(el.className || el.tagName);
+          }
+        }
+      }
+      return bad;
+    });
+    expect(clipped).toEqual([]);
+  });
+}

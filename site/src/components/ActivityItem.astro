@@ -4,6 +4,13 @@
 // action text alone often does not say what was voted on. `tierLabel` is a factual
 // restatement of the action's own outcome and tally — never a characterisation.
 //
+// P10 (b), AES-29: one row pattern, in this order —
+//   1. status and date (the outcome mark is ink only, told apart by shape and its
+//      printed label: owner, 2026-12-01, "Visual direction picked"),
+//   2. the bill's title,
+//   3. the official action text, verbatim,
+//   4. the record links (the roll call behind a tally, then the bill).
+//
 // The bill link follows the SD-33 3(c) rule: /b/{id} only when that page exists
 // (the bill reached a recorded vote), otherwise the bill's own congress.gov page.
 //
@@ -12,36 +19,44 @@
 // nothing is clamped) and the policy area is dropped. Nothing is REMOVED in
 // compact mode -- the homepage says every line is the government's own action
 // text, so the action text is on the line either way. /congress is not compact.
+//
+// Phase 5 reserves a summary line on each row (§5 Phase 10, "Slots by phase"). It is
+// an empty outline in a flag-on build only; increment (f) fills it.
 import type { ActivityRow } from "../lib/data";
 import { formatDate, billLabel } from "../lib/display";
+import FutureSlot from "./ui/FutureSlot.astro";
 
 interface Props { row: ActivityRow; compact?: boolean }
 const { row, compact = false } = Astro.props as Props;
 const e = row.event;
 const href = e.has_page ? `/b/${e.bill_id}` : e.source_url;
-// Tiers 1-3 are the consequential end of the ratified order — the two recorded-vote
-// tiers and what became law. The accent marks them so the lead reads as the lead.
-const lead = row.tier <= 3;
+// Outcome shape by bucket: became law is filled, passed is outlined, failed is a
+// dashed outline, placed on a calendar has no box. Ink only, never a color.
+const SHAPE: Record<string, string> = {
+  became_law: "cl-outcome cl-outcome-law",
+  passed: "cl-outcome",
+  failed: "cl-outcome cl-outcome-failed",
+  calendared: "cl-outcome cl-outcome-cal",
+};
 ---
-<li class={`border-t border-line first:border-0 ${compact ? "py-2.5" : "py-3"}`}>
-  <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-    <span class={`rounded px-1.5 py-0.5 text-[11px] ${lead
-      ? "bg-accent/15 text-accent-300"
-      : "bg-surface text-neutral-600"}`}>{row.tierLabel}</span>
-    <span class="text-[12px] text-neutral-500">
-      <a href={href} rel={e.has_page ? undefined : "nofollow"}
-         class="underline decoration-line underline-offset-2 hover:text-text">{billLabel(e.bill_id)}</a>
-      <span aria-hidden="true"> · </span>
+<li class={`cl-act ${compact ? "cl-act-compact" : ""}`}>
+  <p class="cl-act-top">
+    <span class={SHAPE[row.bucket] ?? "cl-outcome"}>{row.tierLabel}</span>
+    <span class="cl-act-meta">
       <span class="tabular-nums">{formatDate(e.date)}</span>
       {!compact && e.policy_area && <><span aria-hidden="true"> · </span>{e.policy_area}</>}
     </span>
-  </div>
-  {row.title && <p class="mt-1.5 text-[13px] leading-snug text-text" data-clamp>{row.title}</p>}
-  <p class="mt-1 text-[12px] leading-relaxed text-neutral-600" data-clamp={compact ? true : undefined}>{e.text}</p>
+  </p>
+  {row.title && <p class="cl-act-title" data-clamp>{row.title}</p>}
+  <p class="cl-act-text" data-clamp={compact ? true : undefined}>{e.text}</p>
+  <FutureSlot phase={5} outline label="Summary" class="cl-act-slot" />
   {row.margin && (
-    <p class="mt-1 text-[11px] text-neutral-500">
+    <p class="cl-act-margin">
       {row.margin.sharePct}% of the yea/nay votes cast were on the winning side —
-      {" "}<a href={`/v/${row.margin.rollcallId}`} class="underline decoration-line underline-offset-2 hover:text-text">see the roll call</a>.
+      {" "}<a href={`/v/${row.margin.rollcallId}`} class="ui-link">see the roll call</a>.
     </p>
   )}
+  <p class="cl-act-links">
+    <a href={href} rel={e.has_page ? undefined : "nofollow"} class="ui-link">{billLabel(e.bill_id)}</a>
+  </p>
 </li>

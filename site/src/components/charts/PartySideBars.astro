@@ -1,18 +1,26 @@
 ---
-// AES-16 PROPOSAL (P10 increment (c)), shown in the review build only, beside the
-// current dot form, for the owner to choose between. Same rule, same four counts, same
-// percentages as PartySideGraph: the party-majority rule ratified in §2 (row "Left/right
-// dot graph"; ruling 7), computed in data.ts `placeVote`. No new definition.
+// The left/right vote graph (P2, §4.2 scroll 1), drawn as fixed-width bars (AES-16;
+// the owner chose bars over the wrapping dots on 2026-12-02, P10 increment (c)).
+// The rule is the one the owner ratified in §2 (row "Left/right dot graph"; ruling 7):
+// a vote is placed by WHICH PARTY'S MAJORITY the member sided with — with the
+// Democratic majority only, with the Republican majority only, with both, or against
+// both. Computed in data.ts `placeVote` from the roll call's own party totals and the
+// member's own position. No outside score, no model, and no single "lean" number — the
+// four counts are the whole result. No new definition.
 //
-// The difference is only the drawing: four bars of one fixed width on one shared scale
-// (0 to 100% of the placed votes), so a row's height never changes with its count. With
-// wrapping dots, a big count makes a taller row, and height becomes an accidental signal.
+// Four bars of one fixed width on one shared scale (0 to 100% of the placed votes), so
+// a row's height never changes with its count (with wrapping dots, a big count made a
+// taller row, and height became an accidental signal). The exact count and share are
+// printed beside each line, so nothing is rounded away.
 import type { PartySide, PartySideTally } from "../../lib/data";
 import { PARTY_SIDE_LABEL } from "../../lib/data";
 
 interface Props { tally: PartySideTally }
 const { tally } = Astro.props as Props;
 
+// Democratic majority only · both · Republican majority only, then "against both".
+// The party colours are the party tokens (AES-03: one job per colour); "with both" and
+// "against both" take no party colour, so they are ink and a lighter ink.
 const ORDER: { key: PartySide; color: string }[] = [
   { key: "d_only", color: "var(--color-party-d)" },
   { key: "both", color: "var(--color-ink)" },
@@ -26,19 +34,30 @@ const rows = ORDER.map((b) => ({
   ...b, label: PARTY_SIDE_LABEL[b.key], count: tally.counts[b.key], pct: share(tally.counts[b.key]),
 }));
 ---
-<ul class="psb">
-  {rows.map((r) => (
-    <li>
-      <div class="psb-top">
-        <span class="psb-l">{r.label}</span>
-        <span class="psb-n tabular-nums">{n(r.count)}{r.pct != null ? ` · ${r.pct}%` : ""}</span>
-      </div>
-      <div class="psb-track" role="img" aria-label={`${r.label}: ${n(r.count)} votes`}>
-        <span style={`width:${r.pct ?? 0}%;background:${r.color}`}></span>
-      </div>
-    </li>
-  ))}
-</ul>
+<div>
+  <ul class="psb" data-party-sides>
+    {rows.map((r) => (
+      <li data-side={r.key} data-count={r.count}>
+        <div class="psb-top">
+          <span class="psb-l">{r.label}</span>
+          <span class="psb-n tabular-nums">{n(r.count)}{r.pct != null ? ` · ${r.pct}%` : ""}</span>
+        </div>
+        <div class="psb-track" role="img" aria-label={`${r.label}: ${n(r.count)} votes`}>
+          <span style={`width:${r.pct ?? 0}%;background:${r.color}`}></span>
+        </div>
+      </li>
+    ))}
+  </ul>
+  <p class="psb-note">
+    The exact count is beside each line. A party's majority on
+    a roll call is whichever of yea or nay it cast more of; on a tie that party has no
+    majority to side with. {n(tally.placed)} of this member's recorded votes are placed
+    by the rule. The other {n(tally.unplaced)} are not: a “present” or absent position
+    takes no side, and some roll calls (a Speaker election, for instance) have no
+    yea/nay totals at all.
+    {" "}<a href="/methods#party-majority" class="ui-link">The full rule</a>.
+  </p>
+</div>
 
 <style>
   .psb { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); }
@@ -47,4 +66,5 @@ const rows = ORDER.map((b) => ({
   .psb-n { font-size: 13px; color: var(--color-ink-2); }
   .psb-track { margin-top: 6px; height: 10px; background: var(--color-track); }
   .psb-track > span { display: block; height: 10px; }
+  .psb-note { margin: var(--space-4) 0 0; max-width: 70ch; font-size: 13px; line-height: 1.6; color: var(--color-ink-2); }
 </style>

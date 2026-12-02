@@ -230,6 +230,35 @@ test.describe("member page: section links and the timeline row pattern", () => {
     await expect(row.locator(".tl-links a", { hasText: "Official record" })).toBeVisible();
   });
 
+  // AES-16, owner's choice 2026-12-02: the vote graph is four fixed-width bars. Same
+  // rule and counts as before: the four counts add up to the votes the note says are
+  // placed, each printed share is count / placed, and each bar is drawn to that share.
+  test("the vote graph is four bars whose counts add up to the placed votes", async ({ page }) => {
+    await page.goto(member);
+    const sec = page.locator('section[aria-labelledby="sides-h"]');
+    const rows = sec.locator("[data-party-sides] > li");
+    await expect(rows).toHaveCount(4);
+    expect(await rows.evaluateAll((li) => li.map((x) => (x as HTMLElement).dataset.side)))
+      .toEqual(["d_only", "both", "r_only", "neither"]);
+    const note = (await sec.locator(".psb-note").textContent())!.replace(/\s+/g, " ");
+    const placed = Number(/([\d,]+) of this member's recorded votes are placed by the rule/.exec(note)![1].replace(/,/g, ""));
+    let sum = 0;
+    for (let i = 0; i < 4; i++) {
+      const row = rows.nth(i);
+      const count = Number(await row.getAttribute("data-count"));
+      sum += count;
+      const shown = (await row.locator(".psb-n").textContent())!.trim();
+      const pct = Math.round((count / placed) * 1000) / 10;
+      expect(shown).toBe(`${count.toLocaleString("en-US")} · ${pct}%`);
+      const width = await row.locator(".psb-track > span").evaluate((el) => (el as HTMLElement).style.width);
+      expect(width).toBe(`${pct}%`);
+    }
+    expect(sum).toBe(placed);
+    await expect(sec.locator('a[href="/methods#party-majority"]')).toBeVisible();
+    await expect(sec.getByText(/One dot is/)).toHaveCount(0);
+    await expect(page.getByText(/Review build/)).toHaveCount(0);
+  });
+
   test("flag off, no planned-category copy and no reserved outline is on the page", async ({ page }) => {
     await page.goto(member);
     await expect(page.getByText("Not yet graded")).toHaveCount(0);

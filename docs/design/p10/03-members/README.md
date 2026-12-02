@@ -306,3 +306,48 @@ Nothing. Two notes on this machine:
 3. **The new wording above: approve as written, or change any line?**
    - Approve: it goes public when this increment merges.
    - Change: name the line and the words; it is a one-line edit each.
+
+## Owner answers, 2026-12-02
+
+Sean, about 15:15 CT, through the copilot:
+
+1. **Increment (c): YES.**
+2. **AES-14: this increment's layout.** The planned categories stay off the public page and
+   the priorities box stays open in place. The `p3-aes-14-29-preview` closed-bar layout is
+   not used.
+3. **Vote graph (AES-16): BARS.** The fixed-width bars replace the dots on the public site,
+   with the same counts, percentages and party-majority rule, and the
+   `/methods#party-majority` link stays.
+4. **New (c) wording: approved as written** (the list under "Every new or changed visible
+   string").
+
+What changed for the bars (commit `P10: (c) owner answers 2026-12-02, vote graph bars`):
+
+- `site/src/components/charts/PartySideBars.astro` is now the public graph on every member
+  page (flag off and on). It carries the explanatory note and "The full rule" link that
+  the dot graph had. The note drops only the dot-specific clause "One dot is 10 votes;";
+  it now begins "The exact count is beside each line." Every other word is unchanged.
+- `site/src/components/charts/PartySideGraph.astro` (the dots) is deleted: nothing else on
+  the site used it.
+- `site/src/pages/m/[member]/[page].astro`: the review-build side-by-side comparison and
+  its two labels ("Review build · today's form (dots)", "Review build · proposed form
+  (AES-16, fixed-width bars, same counts)") are removed, with the now-unused review
+  switch.
+- Test added to `site/e2e/members.spec.ts`: "the vote graph is four bars whose counts add
+  up to the placed votes". On the House member page it checks four bars in the order
+  Democratic majority only, both, Republican majority only, against both; each printed
+  count and share is `count · count/placed`; each bar is drawn to that share; the four
+  counts add up to the placed votes stated in the note; "The full rule" links to
+  `/methods#party-majority`; no "One dot is" and no "Review build" text. No existing
+  assertion changed. The bars now carry `data-party-sides`, `data-side` and `data-count`
+  hooks for the test.
+- Screenshots retaken (flag off, 390 and 1440 px): `after-m-A000055-1-*.png` (House) and
+  `after-m-A000382-1-*.png` (Senate). The review-build pictures `dot-graph-both-*.png`
+  and `flag-on-m-A000055-1-*.png` still show the two forms side by side, as the owner saw
+  them when choosing; they are kept as the record of the choice.
+- Not asked separately: the bill-action rows stay as built (bill label, no official
+  title).
+- Checks on the rebuilt flag-off site: ruff pass; banned-words OK; `test:links`,
+  `test:flag-off`, `test:p10-contract`, `test:grade-labels`, `test:metrics-sections` pass;
+  Playwright `members`, `widths`, `a11y` and `mobile` specs 165 passed; Lighthouse
+  `/m/A000055/1` performance 1.00, accessibility 1.00 (median of 3, local).

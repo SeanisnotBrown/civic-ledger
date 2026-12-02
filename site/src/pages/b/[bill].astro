@@ -1,6 +1,7 @@
 ---
 import Layout from "../../components/Layout.astro";
 import Badge from "../../components/Badge.astro";
+import FutureSlot from "../../components/ui/FutureSlot.astro";
 import {
   getPagedBills, getMember, getVotesForBill, getTopicByName, getTopicPath,
 } from "../../lib/data";
@@ -32,6 +33,20 @@ const actions = bill.actions ?? null;
 // guard is that the number and the note are both true only if they disagree.
 const rows = actions === null ? null : timelineRows(bill.id, actions);
 
+// P10 (d), AES-19 and D4: the timeline is grouped by date WITHOUT re-sorting. A row
+// starts a date group only when its date differs from the row above it, so the
+// record's order is untouched; the date prints once per group (a gutter on desktop,
+// above the action on a phone), and every row leads with the official source that
+// published it. That is the owner's ruling for one step recorded by two sources
+// (2026-12-01, P10-Q5): keep both rows, under one date, each labeled with its source.
+// The rows are not merged (SD-37 folds only byte-identical rows, in actions.ts).
+// Each later row in a group still carries its date for screen readers, so no row
+// loses a fact and no two rows' markup can become identical.
+const grouped = rows?.map((r, i) => ({
+  ...r,
+  starts: i === 0 || rows[i - 1].action.date !== r.action.date,
+})) ?? null;
+
 // Absolute, because the point of the affordance is a URL a reader pastes into a feed
 // client that is not this page. `Astro.site` is the canonical origin from astro.config.
 const feedUrl = new URL(`/b/${bill.id}/feed.xml`, Astro.site).href;
@@ -45,152 +60,165 @@ const subjectTopics = (bill.subjects ?? []).map((name) => ({
 }));
 ---
 <Layout title={`${billLabel(bill.id)} — Civic Ledger`}>
-  <nav class="text-xs text-neutral-500"><a href="/federal" class="underline">Members</a> / Bill</nav>
-  <p class="mt-1 text-sm font-medium text-neutral-500">{billLabel(bill.id)}</p>
-  <h1 class="mt-1 text-xl font-semibold tracking-tight">
-    {bill.title_official}<sup
-      class="ml-0.5 cursor-help text-neutral-400"
-      title="Official short title — titles are written by the bill's drafters, and may be promotional. It is not a description of the bill's effect."
-    >ⓘ</sup>
-  </h1>
+  <nav class="bp-crumb"><a href="/federal" class="ui-link">Members</a> / Bill</nav>
 
-  <dl class="mt-4 space-y-1 text-sm text-neutral-700">
-    {bill.policy_area && (
-      <div class="flex gap-2">
-        <dt class="text-neutral-500">Policy area:</dt>
-        <dd>
-          {policyTopic
-            ? <a href={getTopicPath(policyTopic)} class="underline hover:text-neutral-900">{bill.policy_area}</a>
-            : bill.policy_area}
-        </dd>
-      </div>
-    )}
-    {sponsor && (
-      <div class="flex gap-2">
-        <dt class="text-neutral-500">Sponsor:</dt>
-        <dd><a href={`/m/${sponsor.id}/1`} class="underline hover:text-neutral-900">{sponsor.name}</a></dd>
-      </div>
-    )}
-    <div class="flex gap-2">
-      <dt class="text-neutral-500">Latest action:</dt>
-      <dd>{bill.latest_action} <span class="text-neutral-400">({formatDate(bill.latest_action_date)})</span></dd>
+  <!-- AES-18: the bill's title carries the page; the bill number sits above it. -->
+  <header class="bp-head">
+    <p class="ui-kicker">{billLabel(bill.id)}</p>
+    <h1 class="ui-title bp-title">
+      {bill.title_official}<sup
+        class="bp-info"
+        title="Official short title — titles are written by the bill's drafters, and may be promotional. It is not a description of the bill's effect."
+      >ⓘ</sup>
+    </h1>
+
+    <div class="bp-latest">
+      <p class="bp-k">Latest action</p>
+      <p class="bp-latest-text">{bill.latest_action}</p>
+      <p class="bp-latest-date tabular-nums">{formatDate(bill.latest_action_date)}</p>
     </div>
-    {subjectTopics.length > 0 && (
-      <div class="flex gap-2">
-        <dt class="text-neutral-500">Subjects:</dt>
-        <dd class="flex flex-wrap gap-x-1.5 gap-y-1">
-          {subjectTopics.map((s, i) => (
-            <span>
-              {s.topic
-                ? <a href={getTopicPath(s.topic)} class="underline hover:text-neutral-900">{s.name}</a>
-                : s.name}{i < subjectTopics.length - 1 ? "," : ""}
-            </span>
-          ))}
-        </dd>
-      </div>
-    )}
-  </dl>
 
-  <div class="mt-3 text-sm">
-    <a href={bill.source_url} rel="nofollow" class="underline hover:text-neutral-800">Official record (congress.gov)</a>
-  </div>
+    <dl class="bp-meta">
+      {bill.policy_area && (
+        <div>
+          <dt>Policy area</dt>
+          <dd>
+            {policyTopic
+              ? <a href={getTopicPath(policyTopic)} class="ui-link">{bill.policy_area}</a>
+              : bill.policy_area}
+          </dd>
+        </div>
+      )}
+      {sponsor && (
+        <div>
+          <dt>Sponsor</dt>
+          <dd><a href={`/m/${sponsor.id}/1`} class="ui-link">{sponsor.name}</a></dd>
+        </div>
+      )}
+      {subjectTopics.length > 0 && (
+        <div>
+          <dt>Subjects</dt>
+          <dd class="bp-subjects">
+            {subjectTopics.map((s, i) => (
+              <span>
+                {s.topic
+                  ? <a href={getTopicPath(s.topic)} class="ui-link">{s.name}</a>
+                  : s.name}{i < subjectTopics.length - 1 ? "," : ""}
+              </span>
+            ))}
+          </dd>
+        </div>
+      )}
+    </dl>
+
+    <p class="bp-record">
+      <a href={bill.source_url} rel="nofollow" class="ui-link">Official record (congress.gov)</a>
+    </p>
+  </header>
+
+  <!-- Phase 5 and Phase 7 places (§5 Phase 10 "Slots by phase"): the bill page leads with
+       them once they exist, so they sit above the timeline. Flag-on outlines only. -->
+  <FutureSlot phase={5} outline label="Summary (AI summary, reviewed, or summary pending)" class="bp-slot bp-slot-lg" />
+  <FutureSlot phase={5} outline label="What else is bundled in" class="bp-slot" />
+  <FutureSlot phase={5} outline label="Stage tracker" class="bp-slot" />
+  <FutureSlot phase={5} outline label="What is left before it becomes law" class="bp-slot" />
+  <FutureSlot phase={5} outline label="Odds of passage (an estimate)" class="bp-slot" />
+  <FutureSlot phase={7} outline label="Follow this bill" class="bp-slot" />
 
   {bill.cbo_estimates.length > 0 && (
-    <section class="mt-6">
-      <h2 class="text-sm font-semibold uppercase tracking-wide text-neutral-500">
-        Congressional Budget Office estimates
-      </h2>
-      <ul class="mt-1 space-y-1 text-sm">
+    <section class="bp-sec">
+      <h2 class="bp-h2">Congressional Budget Office estimates</h2>
+      <ul class="bp-cbo">
         {bill.cbo_estimates.map((c) => (
           <li>
-            <a href={c.url} rel="nofollow" class="underline hover:text-neutral-800">{c.title}</a>
-            <span class="text-neutral-400"> — {formatDate(c.date)}</span>
+            <a href={c.url} rel="nofollow" class="ui-link">{c.title}</a>
+            <span class="bp-quiet"> — {formatDate(c.date)}</span>
           </li>
         ))}
       </ul>
     </section>
   )}
 
-  <section class="mt-8">
-    <h2 class="text-sm font-semibold uppercase tracking-wide text-neutral-500">
-      Action timeline
-    </h2>
+  <section class="bp-sec">
+    <h2 class="bp-h2">Action timeline</h2>
     {actions === null ? (
-      <p class="mt-1 text-sm text-neutral-600">
+      <p class="bp-p">
         The official action timeline for this bill has not been collected yet. The full
         record is on
-        <a href={bill.source_url} rel="nofollow" class="underline hover:text-neutral-800">congress.gov</a>.
+        <a href={bill.source_url} rel="nofollow" class="ui-link">congress.gov</a>.
       </p>
     ) : actions.length === 0 ? (
-      <p class="mt-1 text-sm text-neutral-600">
+      <p class="bp-p">
         No actions appear on the official record for this bill.
       </p>
     ) : (
       <>
-        <p class="mt-1 text-xs text-neutral-500">
+        <p class="bp-note">
           {actions.length === 1 ? "1 action" : `${actions.length} actions`}, most recent
           first. Each line is the text published by the chamber or the Library of
           Congress, shown word for word.
         </p>
-        <ol class="mt-2 divide-y divide-neutral-100">
-          {rows!.map(({ action: a, listed }) => (
+        {/* The <ol> and each <li> keep their exact classes: scripts/check-action-rows.mjs
+            finds the timeline and its rows by them (SD-37 render guard). */}
+        <ol class="mt-2 divide-y divide-neutral-100 bt-list">
+          {grouped!.map(({ action: a, listed, starts }) => (
             <li class="py-2 text-sm">
-              <div class="flex flex-wrap items-baseline gap-x-2">
-                <span class="tabular-nums text-neutral-500">{formatDate(a.date)}</span>
-                {/* The record's own clock time, verbatim, on the 44% of rows that carry
-                    one. Not decoration: the chamber can take the same procedural step
-                    more than once in a day (hr4820-118 resolved into Committee of the
-                    Whole three times on 2023-11-07), and those rows are identical in
-                    every other field. Without the time they render as one line repeated,
-                    which reads as a duplicate and is not one. Display only — the stored
-                    order is still the government's, never re-sorted on this field. */}
-                {a.time && <span class="tabular-nums text-xs text-neutral-400">{a.time}</span>}
-                <span class="text-xs text-neutral-400">{a.type}</span>
-                {a.action_code && <span class="text-xs text-neutral-400">code {a.action_code}</span>}
+              <div class={starts ? "bt-item bt-start" : "bt-item"}>
+                {starts
+                  ? <p class="bt-date tabular-nums">{formatDate(a.date)}</p>
+                  : <p class="bt-date bt-date-same"><span class="sr-only">{formatDate(a.date)}</span></p>}
+                <div class="bt-body">
+                  <p class="bt-src">
+                    <span class="bt-src-name">{a.source_system}</span>
+                    {/* The record's own clock time, verbatim, on the 44% of rows that carry
+                        one. Not decoration: the chamber can take the same procedural step
+                        more than once in a day (hr4820-118 resolved into Committee of the
+                        Whole three times on 2023-11-07), and those rows are identical in
+                        every other field. Without the time they render as one line repeated,
+                        which reads as a duplicate and is not one. Display only — the stored
+                        order is still the government's, never re-sorted on this field. */}
+                    {a.time && <span class="bt-time tabular-nums">{a.time}</span>}
+                  </p>
+                  <p class="bt-text">{actionText(a)}</p>
+                  {repeatNote(listed) && (
+                    <p class="bt-repeat">{repeatNote(listed)}</p>
+                  )}
+                  {a.committees && a.committees.length > 0 && (
+                    <p class="bt-sub">{a.committees.join(" · ")}</p>
+                  )}
+                  <p class="bt-sub">
+                    {a.type}
+                    {a.action_code && <> · code {a.action_code}</>}
+                    {a.rollcall_id && (
+                      <>
+                        {" · "}
+                        <a href={`/v/${a.rollcall_id}`} class="ui-link">recorded vote</a>
+                      </>
+                    )}
+                  </p>
+                </div>
               </div>
-              <p class="mt-0.5 text-neutral-700">{actionText(a)}</p>
-              {repeatNote(listed) && (
-                <p class="mt-0.5 text-xs text-neutral-500">{repeatNote(listed)}</p>
-              )}
-              {a.committees && a.committees.length > 0 && (
-                <p class="mt-0.5 text-xs text-neutral-500">{a.committees.join(" · ")}</p>
-              )}
-              <p class="mt-0.5 text-xs text-neutral-400">
-                Source: {a.source_system}
-                {a.rollcall_id && (
-                  <>
-                    {" · "}
-                    <a href={`/v/${a.rollcall_id}`} class="underline hover:text-neutral-700">
-                      recorded vote
-                    </a>
-                  </>
-                )}
-              </p>
             </li>
           ))}
         </ol>
-        <p class="mt-2 text-xs text-neutral-500">
+        <p class="bp-note">
           Every action above is published by the government; this page adds nothing to it.
           The full record, including anything added since the last data update, is on
-          <a href={bill.source_url} rel="nofollow" class="underline hover:text-neutral-700">congress.gov</a>.
+          <a href={bill.source_url} rel="nofollow" class="ui-link">congress.gov</a>.
         </p>
       </>
     )}
   </section>
 
-  <section class="mt-8">
-    <h2 class="text-sm font-semibold uppercase tracking-wide text-neutral-500">
-      Track this bill
-    </h2>
-    <p class="mt-1 text-sm text-neutral-600">
+  <section class="bp-sec">
+    <h2 class="bp-h2">Track this bill</h2>
+    <p class="bp-p">
       This bill has a feed. Paste the address into any feed reader to get each new
       official action as it is published. No account.
     </p>
-    <!-- AES-20: on a phone the address took a share of one cramped row and clipped.
-         `order-first basis-full` gives it its own full-width row there and the link
-         and Copy button wrap together beneath it; at sm the single row returns. -->
-    <div class="mt-2 flex flex-wrap items-center gap-2 text-sm">
-      <a href={`/b/${bill.id}/feed.xml`} class="underline hover:text-neutral-800">Open the feed</a>
+    <!-- AES-20: the address has its own full-width row on every screen; the link and the
+         Copy button sit together beneath it. -->
+    <div class="bp-feed">
       <label class="sr-only" for="feed-url">Feed address for this bill</label>
       <input
         id="feed-url"
@@ -198,14 +226,17 @@ const subjectTopics = (bill.subjects ?? []).map((name) => ({
         readonly
         value={feedUrl}
         data-feed-url
-        class="order-first min-w-0 basis-full rounded border border-neutral-700 bg-transparent px-2 py-1 font-mono text-xs text-neutral-400 sm:order-none sm:basis-auto sm:flex-1"
+        class="bp-feed-url"
       />
-      <button
-        type="button"
-        data-copy-feed
-        hidden
-        class="rounded border border-neutral-700 px-2 py-1 text-xs text-neutral-300 hover:text-neutral-100"
-      >Copy</button>
+      <div class="bp-feed-actions">
+        <a href={`/b/${bill.id}/feed.xml`} class="ui-btn ui-btn-secondary">Open the feed</a>
+        <button
+          type="button"
+          data-copy-feed
+          hidden
+          class="ui-btn ui-btn-secondary"
+        >Copy</button>
+      </div>
     </div>
   </section>
 
@@ -228,26 +259,101 @@ const subjectTopics = (bill.subjects ?? []).map((name) => ({
     })();
   </script>
 
-  <section class="mt-8">
-    <h2 class="text-sm font-semibold uppercase tracking-wide text-neutral-500">
-      Recorded votes on this measure
-    </h2>
+  <section class="bp-sec">
+    <h2 class="bp-h2">Recorded votes on this measure</h2>
     {rolls.length === 0 ? (
-      <p class="mt-1 text-sm text-neutral-600">No recorded roll-call votes in the covered Congresses.</p>
+      <p class="bp-p">No recorded roll-call votes in the covered Congresses.</p>
     ) : (
-      <ul class="mt-2 divide-y divide-neutral-100">
+      <ul class="bp-rolls">
         {rolls.map((rc) => (
-          <li class="flex flex-wrap items-baseline gap-x-2 py-2 text-sm">
-            <a href={`/v/${rc.id}`} class="underline hover:text-neutral-800">
-              {rc.chamber === "house" ? "House" : "Senate"} Roll #{rc.number}
-            </a>
-            <Badge voteClass={rc.vote_class} />
-            <span class="text-xs text-neutral-500">{formatDate(rc.date)} · {rc.result}</span>
+          <li class="bp-roll">
+            <p class="bp-roll-top">
+              <Badge voteClass={rc.vote_class} />
+              <span class="bp-quiet tabular-nums">{formatDate(rc.date)}</span>
+            </p>
+            <p class="bp-roll-result">{rc.result}</p>
+            <p class="bp-roll-link">
+              <a href={`/v/${rc.id}`} class="ui-link">
+                {rc.chamber === "house" ? "House" : "Senate"} Roll #{rc.number}
+              </a>
+            </p>
           </li>
         ))}
       </ul>
     )}
   </section>
 
-  <p class="mt-8 text-xs text-neutral-400">Coverage: the {ordinal(118)}–{119}th Congresses.</p>
+  <p class="bp-coverage">Coverage: the {ordinal(118)}–{119}th Congresses.</p>
 </Layout>
+
+<style is:global>
+  /* P10 (d) bill page. Global, prefixed bp- and bt-: scoped styles would stamp an
+     attribute on every <li>, and scripts/check-action-rows.mjs matches the bare
+     `<li class="py-2 text-sm">`. */
+  .bp-crumb { font-size: var(--text-meta); color: var(--color-ink-2); }
+  .bp-head { margin-top: var(--space-4); }
+  .bp-title { max-width: 30ch; overflow-wrap: anywhere; }
+  .bp-info { margin-left: 2px; font: 400 14px/1 var(--font-sans); color: var(--color-ink-2); cursor: help; }
+
+  /* The latest action is its own row, not one label among the metadata. */
+  .bp-latest { margin-top: var(--space-5); border-left: 3px solid var(--color-ink); padding-left: var(--space-3); max-width: var(--measure); }
+  .bp-k { margin: 0; font: 500 var(--text-meta) / 1.3 var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-ink-2); }
+  .bp-latest-text { margin: var(--space-1) 0 0; font-size: 16px; line-height: 1.55; color: var(--color-ink); }
+  .bp-latest-date { margin: var(--space-1) 0 0; font-size: var(--text-meta); color: var(--color-ink-2); }
+
+  /* Quieter metadata: labels above values on a phone, a label column from 768 px. */
+  .bp-meta { margin: var(--space-5) 0 0; display: grid; gap: var(--space-3); max-width: var(--measure); }
+  .bp-meta > div { display: grid; gap: 2px; }
+  .bp-meta dt { font-size: var(--text-meta); color: var(--color-ink-2); }
+  .bp-meta dd { margin: 0; font-size: var(--text-small); line-height: 1.6; color: var(--color-ink); }
+  @media (min-width: 768px) {
+    .bp-meta > div { grid-template-columns: 8rem minmax(0, 1fr); gap: var(--space-3); align-items: baseline; }
+  }
+  .bp-subjects { display: flex; flex-wrap: wrap; gap: 2px 6px; }
+  .bp-record { margin: var(--space-4) 0 0; font-size: var(--text-small); }
+
+  .bp-slot { margin-top: var(--space-3); }
+  .bp-slot-lg { margin-top: var(--space-5); min-height: 96px; }
+
+  .bp-sec { margin-top: var(--space-7); }
+  .bp-h2 { margin: 0; border-top: 2px solid var(--color-ink); padding-top: var(--space-3); font: 600 var(--text-section) / 1.2 var(--font-serif); letter-spacing: -0.01em; color: var(--color-ink); }
+  .bp-p { margin: var(--space-3) 0 0; max-width: var(--measure); font-size: 15px; line-height: 1.6; color: var(--color-ink); }
+  .bp-note { margin: var(--space-3) 0 0; max-width: var(--measure); font-size: var(--text-meta); line-height: 1.5; color: var(--color-ink-2); }
+  .bp-quiet { font-size: var(--text-meta); color: var(--color-ink-2); }
+  .bp-cbo { margin: var(--space-3) 0 0; padding: 0; list-style: none; display: grid; gap: var(--space-2); font-size: var(--text-small); }
+
+  /* AES-19: the timeline, grouped by date in the record's own order. The rule falls
+     between date groups only; rows inside a group sit close together. */
+  .bt-list { margin-top: var(--space-4); }
+  .bt-list > li { padding: 0; border: 0; }
+  .bt-item { display: grid; gap: var(--space-1); padding: var(--space-2) 0; }
+  .bt-start { border-top: 1px solid var(--color-rule); padding-top: var(--space-4); }
+  .bt-list > li:first-child .bt-start { border-top: 0; padding-top: var(--space-2); }
+  .bt-date { margin: 0; font: 600 var(--text-small) / 1.4 var(--font-sans); color: var(--color-ink); }
+  /* Later rows in a group keep their date for screen readers only; on a phone the
+     wrapper steps out of the grid so it takes no space. */
+  .bt-date-same { display: contents; }
+  @media (min-width: 768px) {
+    .bt-item { grid-template-columns: 9.5rem minmax(0, 1fr); gap: var(--space-4); }
+    .bt-date-same { display: block; }
+  }
+  .bt-body { min-width: 0; max-width: var(--measure); }
+  .bt-src { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); font-size: var(--text-meta); color: var(--color-ink-2); }
+  .bt-src-name { font-weight: 600; letter-spacing: 0.02em; color: var(--color-ink); }
+  .bt-time { color: var(--color-ink-2); }
+  .bt-text { margin: 2px 0 0; font-size: 15px; line-height: 1.55; color: var(--color-ink); overflow-wrap: anywhere; }
+  .bt-repeat { margin: var(--space-1) 0 0; font-size: var(--text-meta); color: var(--color-ink); }
+  .bt-sub { margin: 2px 0 0; font-size: 12px; line-height: 1.5; color: var(--color-ink-2); }
+
+  /* AES-20: the feed address at full width, the two controls beneath it. */
+  .bp-feed { margin-top: var(--space-3); max-width: 640px; display: grid; gap: var(--space-2); }
+  .bp-feed-url { width: 100%; min-width: 0; min-height: 44px; padding: 0 var(--space-3); border: 1px solid var(--color-rule-strong); border-radius: 4px; background: var(--color-raised); font: 13px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--color-ink); }
+  .bp-feed-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+  .bp-rolls { margin: var(--space-3) 0 0; padding: 0; list-style: none; max-width: var(--measure); }
+  .bp-roll { padding: var(--space-3) 0; border-bottom: 1px solid var(--color-rule); }
+  .bp-roll-top { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+  .bp-roll-result { margin: var(--space-1) 0 0; font-size: 15px; font-weight: 600; color: var(--color-ink); }
+  .bp-roll-link { margin: var(--space-1) 0 0; font-size: var(--text-small); }
+  .bp-coverage { margin-top: var(--space-6); font-size: var(--text-meta); color: var(--color-ink-2); }
+</style>

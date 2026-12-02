@@ -16,6 +16,7 @@ import Layout from "./Layout.astro";
 import { getTopicBills, getTopicPath, votedBillIds } from "../lib/data";
 import type { Topic, Bill } from "../lib/data";
 import { formatDate, billLabel } from "../lib/display";
+import FutureSlot from "./ui/FutureSlot.astro";
 
 // The most recent N bills render; the count above the list always states the true
 // total. Capped because membership grows without bound as the activity backfill lands
@@ -44,79 +45,105 @@ const VOCAB_NOTE: Record<Topic["vocabulary"], string> = {
     "A legislative subject term is one of any number the Congressional Research Service assigns to a bill.",
 };
 const n = (x: number) => x.toLocaleString("en-US");
+// P10 (d), AES-27: on each row the bill's title is primary (and is the row's first link,
+// to its /b/ page or its congress.gov record under the rule above); the bill number and
+// the date are secondary; the latest action reads at a set measure. Phase 7's "follow
+// this topic" place is reserved behind the flag (an outline only).
 ---
 <Layout
   title={`${topic.name} — Topics — Civic Ledger`}
   description={`Bills the government classified under "${topic.name}".`}
 >
-  <nav class="text-xs text-neutral-500">
-    <a href="/federal" class="underline">Members</a> /
-    <a href="/topics" class="underline">Topics</a> / {VOCAB_LABEL[topic.vocabulary]}
+  <nav class="tpp-crumb">
+    <a href="/federal" class="ui-link">Members</a> /
+    <a href="/topics" class="ui-link">Topics</a> / {VOCAB_LABEL[topic.vocabulary]}
   </nav>
-  <p class="mt-1 text-sm font-medium text-neutral-500">{VOCAB_LABEL[topic.vocabulary]}</p>
-  <h1 class="mt-1 text-xl font-semibold tracking-tight">{topic.name}</h1>
-  <p class="mt-2 max-w-[70ch] text-sm text-neutral-600">
+  <p class="ui-kicker tpp-kicker">{VOCAB_LABEL[topic.vocabulary]}</p>
+  <h1 class="ui-title tpp-title">{topic.name}</h1>
+  <p class="tpp-lead">
     {VOCAB_NOTE[topic.vocabulary]} The term is the government&apos;s own wording, shown word
     for word; this site did not write it or choose it.
   </p>
 
-  <p class="mt-4 text-sm text-neutral-700">
+  <p class="tpp-count">
     {n(topic.bill_count)} {topic.bill_count === 1 ? "bill" : "bills"} carry this term in the
     covered Congresses.
   </p>
 
-  <p class="mt-3 text-sm">
-    <a href={`${basePath}/feed.xml`} class="underline hover:text-neutral-800">
+  <p class="tpp-feed">
+    <a href={`${basePath}/feed.xml`} class="ui-link">
       Follow this topic by feed
     </a>
-    <span class="text-neutral-500"> — new official actions on these bills, no account needed.</span>
+    <span class="tpp-quiet"> — new official actions on these bills, no account needed.</span>
   </p>
+  <FutureSlot phase={7} outline label="Follow this topic" class="tpp-slot" />
 
-  <section class="mt-8">
-    <h2 class="text-sm font-semibold uppercase tracking-wide text-neutral-500">
-      Bills, most recent action first
-    </h2>
+  <section class="tpp-sec">
+    <h2 class="tpp-h2">Bills, most recent action first</h2>
     {allBills.length > bills.length && (
-      <p class="mt-1 text-xs text-neutral-500">
+      <p class="tpp-note">
         Showing the {n(bills.length)} with the most recent action, of {n(allBills.length)}.
       </p>
     )}
     {bills.length === 0 ? (
-      <p class="mt-1 text-sm text-neutral-600">No bills are on record under this term yet.</p>
+      <p class="tpp-p">No bills are on record under this term yet.</p>
     ) : (
-      <ul class="mt-2 divide-y divide-neutral-100">
+      <ul class="tpp-list">
         {bills.map((b) => (
           /* data-bill-id is not decoration: `npm run test:links` reads it to check the
              SD-33 3(c) link rule on every rendered row — a bill with a page must link
              to its page, one without must cite its own congress.gov record. Without a
              machine-readable id per row the check can only spot a wrong link, not a
              missing source link. */
-          <li class="py-2 text-sm" data-bill-id={b.id}>
-            <div class="flex flex-wrap items-baseline gap-x-2">
+          <li class="tpp-row" data-bill-id={b.id}>
+            <p class="tpp-row-title">
               {voted.has(b.id) ? (
-                <a href={`/b/${b.id}`} class="font-medium underline hover:text-neutral-900">
-                  {billLabel(b.id)}
-                </a>
+                <a href={`/b/${b.id}`} class="tpp-a">{b.title_official}</a>
               ) : (
-                <a href={b.source_url} rel="nofollow" class="font-medium underline hover:text-neutral-900">
-                  {billLabel(b.id)}
-                </a>
+                <a href={b.source_url} rel="nofollow" class="tpp-a">{b.title_official}</a>
               )}
-              <span class="text-xs text-neutral-500">{formatDate(b.latest_action_date)}</span>
+            </p>
+            <p class="tpp-row-meta">
+              <span class="tpp-label">{billLabel(b.id)}</span>
+              <span class="tabular-nums">{formatDate(b.latest_action_date)}</span>
               {!voted.has(b.id) && (
-                <span class="text-xs text-neutral-400">on congress.gov — no recorded vote yet</span>
+                <span>on congress.gov — no recorded vote yet</span>
               )}
-            </div>
-            <p class="mt-0.5 text-neutral-700">{b.title_official}</p>
-            <p class="mt-0.5 text-xs text-neutral-500">{b.latest_action}</p>
+            </p>
+            <p class="tpp-row-text">{b.latest_action}</p>
           </li>
         ))}
       </ul>
     )}
   </section>
 
-  <p class="mt-8 text-xs text-neutral-400">
+  <p class="tpp-foot">
     A bill gets a page here once it reaches a recorded vote; until then its official record
     on congress.gov is the link. Every bill in the covered Congresses is tracked either way.
   </p>
 </Layout>
+
+<style is:global>
+  /* P10 (d) topic pages, prefixed tpp-. */
+  .tpp-crumb { font-size: var(--text-meta); color: var(--color-ink-2); }
+  .tpp-kicker { margin-top: var(--space-4); }
+  .tpp-title { max-width: 30ch; overflow-wrap: anywhere; }
+  .tpp-lead { margin: var(--space-3) 0 0; max-width: var(--measure); font-size: 16px; line-height: 1.6; color: var(--color-ink); }
+  .tpp-count { margin: var(--space-4) 0 0; font-size: var(--text-small); font-weight: 600; color: var(--color-ink); }
+  .tpp-feed { margin: var(--space-2) 0 0; max-width: var(--measure); font-size: var(--text-small); line-height: 1.55; }
+  .tpp-quiet { color: var(--color-ink-2); }
+  .tpp-slot { margin-top: var(--space-4); max-width: 480px; }
+  .tpp-sec { margin-top: var(--space-7); }
+  .tpp-h2 { margin: 0; border-top: 2px solid var(--color-ink); padding-top: var(--space-3); font: 600 var(--text-section) / 1.2 var(--font-serif); letter-spacing: -0.01em; color: var(--color-ink); }
+  .tpp-note { margin: var(--space-2) 0 0; font-size: var(--text-meta); color: var(--color-ink-2); }
+  .tpp-p { margin: var(--space-3) 0 0; font-size: 15px; color: var(--color-ink-2); }
+  .tpp-list { margin: var(--space-3) 0 0; padding: 0; list-style: none; max-width: 760px; }
+  .tpp-row { padding: var(--space-4) 0; border-bottom: 1px solid var(--color-rule); }
+  .tpp-row-title { margin: 0; font: 600 16px/1.45 var(--font-sans); overflow-wrap: anywhere; }
+  .tpp-a { color: var(--color-ink); text-decoration: underline; text-decoration-color: var(--color-rule-strong); text-underline-offset: 3px; }
+  .tpp-a:hover { color: var(--color-interact); text-decoration-color: currentColor; }
+  .tpp-row-meta { margin: var(--space-1) 0 0; display: flex; flex-wrap: wrap; gap: 2px var(--space-3); font-size: var(--text-meta); color: var(--color-ink-2); }
+  .tpp-label { font-weight: 600; color: var(--color-ink); }
+  .tpp-row-text { margin: var(--space-1) 0 0; max-width: var(--measure); font-size: var(--text-small); line-height: 1.55; color: var(--color-ink-2); }
+  .tpp-foot { margin-top: var(--space-6); max-width: var(--measure); font-size: var(--text-meta); line-height: 1.55; color: var(--color-ink-2); }
+</style>

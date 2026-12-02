@@ -11,8 +11,15 @@
 // Both lists render in the committed file's own slug order: it is already
 // deterministic, and sorting by display name here would make the page's bytes depend
 // on the build machine's collation.
+//
+// P10 (d), AES-26: a search over both lists (in the page, no page per search: the
+// file-count limit), a clear split between the two vocabularies, and an alphabet jump
+// for the subject terms. The letter groups are cut in ONE pass over the committed
+// order (which runs A to Z by first letter); nothing is re-sorted. The government's
+// labels are shown exactly.
 import Layout from "../../components/Layout.astro";
 import { getTopicsIndex, getTopicsOf, getTopicPath } from "../../lib/data";
+import type { Topic } from "../../lib/data";
 
 const idx = getTopicsIndex();
 // Read through getTopicsOf/getTopicPath rather than building "/topics/" + slug here:
@@ -21,68 +28,169 @@ const idx = getTopicsIndex();
 const policyAreas = getTopicsOf("policy_area");
 const subjects = getTopicsOf("subject");
 const n = (x: number) => x.toLocaleString("en-US");
+
+// Consecutive runs of the same first letter, in the committed order.
+const letterOf = (t: Topic) => t.name.charAt(0).toUpperCase();
+const groups: { letter: string; topics: Topic[] }[] = [];
+for (const t of subjects) {
+  const l = letterOf(t);
+  const last = groups[groups.length - 1];
+  if (last && last.letter === l) last.topics.push(t);
+  else groups.push({ letter: l, topics: [t] });
+}
+const letterId = (l: string) => `subjects-${/[A-Z]/.test(l) ? l.toLowerCase() : "other"}`;
 ---
 <Layout
   title="Topics — Civic Ledger"
   description="Every policy area and legislative subject term the government assigns to bills in the covered Congresses."
 >
-  <nav class="text-xs text-neutral-500"><a href="/federal" class="underline">Members</a> / Topics</nav>
-  <h1 class="mt-1 text-xl font-semibold tracking-tight">Topics</h1>
-  <p class="mt-2 max-w-[70ch] text-sm text-neutral-600">
+  <nav class="tp-crumb"><a href="/federal" class="ui-link">Members</a> / Topics</nav>
+  <h1 class="ui-title tp-title">Topics</h1>
+  <p class="tp-lead">
     These are the government's own classifications, shown word for word. The Congressional
-    Research Service assigns each bill one <strong class="font-medium">policy area</strong> and
-    any number of <strong class="font-medium">legislative subject terms</strong>; this site
+    Research Service assigns each bill one <strong>policy area</strong> and
+    any number of <strong>legislative subject terms</strong>; this site
     adds nothing to that list and renames nothing in it. Every topic has a feed, so you can
     follow one without an account.
   </p>
-  <p class="mt-2 text-xs text-neutral-500">
+  <p class="tp-meta">
     {n(idx.counts.policy_areas)} policy areas and {n(idx.counts.subjects)} subject terms
     across {n(idx.counts.bills)} bills with a classification on record. The number of terms
     grows as the government applies new ones — it is not a fixed list.
   </p>
 
   {policyAreas.length === 0 ? (
-    <p class="mt-8 text-sm text-neutral-600">
+    <p class="tp-empty">
       No topics have been built yet for this dataset.
     </p>
   ) : (
     <>
-      <section class="mt-8">
-        <h2 class="text-sm font-semibold uppercase tracking-wide text-neutral-500">
-          Policy areas
-        </h2>
-        <p class="mt-1 text-xs text-neutral-500">One per bill, assigned by the CRS.</p>
-        <ul class="mt-2 grid gap-x-8 gap-y-1 sm:grid-cols-2">
+      <!-- The search appears only with JavaScript; without it both full lists are below. -->
+      <div class="tp-find" data-tp-find hidden>
+        <div class="ui-field">
+          <label class="ui-field-label" for="tp-q">Search topics</label>
+          <input id="tp-q" type="search" class="ui-search" placeholder="e.g. Health, Firearms, Veterans" autocomplete="off" />
+        </div>
+        <p class="tp-count" aria-live="polite" data-tp-count></p>
+      </div>
+
+      <nav class="tp-split" aria-label="The two lists">
+        <a href="#policy-areas" class="tp-split-a">Policy areas <span class="tp-badge tabular-nums">{n(policyAreas.length)}</span></a>
+        <a href="#subject-terms" class="tp-split-a">Legislative subject terms <span class="tp-badge tabular-nums">{n(subjects.length)}</span></a>
+      </nav>
+
+      <section class="tp-sec" aria-labelledby="policy-areas" data-tp-sec>
+        <h2 id="policy-areas" class="tp-h2">Policy areas</h2>
+        <p class="tp-note">One per bill, assigned by the CRS.</p>
+        <ul class="tp-list tp-list-pa">
           {policyAreas.map((t) => (
-            <li class="flex items-baseline justify-between gap-3 border-b border-neutral-100 py-1 text-sm">
-              <a href={getTopicPath(t)} class="underline hover:text-neutral-900">{t.name}</a>
-              <span class="shrink-0 tabular-nums text-xs text-neutral-500">{n(t.bill_count)}</span>
+            <li class="tp-item" data-tp-name={t.name.toLowerCase()}>
+              <a href={getTopicPath(t)} class="tp-a">{t.name}</a>
+              <span class="tp-badge tabular-nums" title="Bills with this term">{n(t.bill_count)}</span>
             </li>
           ))}
         </ul>
       </section>
 
-      <section class="mt-10">
-        <h2 class="text-sm font-semibold uppercase tracking-wide text-neutral-500">
-          Legislative subject terms
-        </h2>
-        <p class="mt-1 text-xs text-neutral-500">
+      <section class="tp-sec" aria-labelledby="subject-terms" data-tp-sec>
+        <h2 id="subject-terms" class="tp-h2">Legislative subject terms</h2>
+        <p class="tp-note">
           Any number per bill. {n(idx.counts.subjects)} terms appear on the bills collected
           so far.
         </p>
-        <ul class="mt-2 grid gap-x-8 gap-y-1 sm:grid-cols-2">
-          {subjects.map((t) => (
-            <li class="flex items-baseline justify-between gap-3 border-b border-neutral-100 py-1 text-sm">
-              <a href={getTopicPath(t)} class="underline hover:text-neutral-900">{t.name}</a>
-              <span class="shrink-0 tabular-nums text-xs text-neutral-500">{n(t.bill_count)}</span>
-            </li>
-          ))}
-        </ul>
+        <nav class="tp-letters" aria-label="Subject terms by first letter">
+          {groups.map((g) => <a href={`#${letterId(g.letter)}`} class="tp-letter">{g.letter}</a>)}
+        </nav>
+        {groups.map((g) => (
+          <div class="tp-group" data-tp-group>
+            <h3 id={letterId(g.letter)} class="tp-h3">{g.letter}</h3>
+            <ul class="tp-list">
+              {g.topics.map((t) => (
+                <li class="tp-item" data-tp-name={t.name.toLowerCase()}>
+                  <a href={getTopicPath(t)} class="tp-a">{t.name}</a>
+                  <span class="tp-badge tabular-nums" title="Bills with this term">{n(t.bill_count)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </section>
+      <p class="tp-none" data-tp-none hidden>No topic matches that search.</p>
     </>
   )}
 
-  <p class="mt-10 text-xs text-neutral-400">
-    <a href="/feed.xml" class="underline hover:text-neutral-300">Feed of all floor activity</a>
+  <p class="tp-feed">
+    <a href="/feed.xml" class="ui-link">Feed of all floor activity</a>
   </p>
+
+  <script is:inline>
+    // AES-26, progressive enhancement: filter the terms already in the page.
+    (function () {
+      var box = document.querySelector("[data-tp-find]");
+      if (!box) return;
+      var q = document.getElementById("tp-q");
+      var count = box.querySelector("[data-tp-count]");
+      var none = document.querySelector("[data-tp-none]");
+      var items = Array.prototype.slice.call(document.querySelectorAll("[data-tp-name]"));
+      var groups = Array.prototype.slice.call(document.querySelectorAll("[data-tp-group]"));
+      var secs = Array.prototype.slice.call(document.querySelectorAll("[data-tp-sec]"));
+      var letters = document.querySelector(".tp-letters");
+      box.hidden = false;
+      q.addEventListener("input", function () {
+        var text = q.value.trim().toLowerCase();
+        var shown = 0;
+        for (var i = 0; i < items.length; i++) {
+          var ok = !text || items[i].getAttribute("data-tp-name").indexOf(text) !== -1;
+          items[i].hidden = !ok;
+          if (ok) shown++;
+        }
+        for (var g = 0; g < groups.length; g++) {
+          groups[g].hidden = !groups[g].querySelector("li:not([hidden])");
+        }
+        for (var s = 0; s < secs.length; s++) {
+          secs[s].hidden = !secs[s].querySelector("li:not([hidden])");
+        }
+        if (letters) letters.hidden = Boolean(text);
+        none.hidden = shown !== 0;
+        count.textContent = text ? shown + " of " + items.length + " topics" : "";
+      });
+    })();
+  </script>
 </Layout>
+
+<style is:global>
+  /* P10 (d) /topics, prefixed tp-. */
+  .tp-crumb { font-size: var(--text-meta); color: var(--color-ink-2); }
+  .tp-title { margin-top: var(--space-3); }
+  .tp-lead { margin: var(--space-3) 0 0; max-width: var(--measure); font-size: 16px; line-height: 1.6; color: var(--color-ink); }
+  .tp-lead strong { font-weight: 600; }
+  .tp-meta { margin: var(--space-2) 0 0; max-width: var(--measure); font-size: var(--text-small); line-height: 1.55; color: var(--color-ink-2); }
+  .tp-empty { margin-top: var(--space-6); font-size: 15px; color: var(--color-ink-2); }
+  .tp-find { margin-top: var(--space-5); max-width: 480px; }
+  .tp-find[hidden] { display: none; }
+  .tp-count { margin: var(--space-2) 0 0; min-height: 1.2em; font-size: var(--text-meta); color: var(--color-ink-2); }
+
+  .tp-split { margin-top: var(--space-4); display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .tp-split-a { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; padding: 0 var(--space-3); border: 1px solid var(--color-rule-strong); border-radius: 4px; font-size: var(--text-small); color: var(--color-ink); text-decoration: none; }
+  .tp-split-a:hover { border-color: var(--color-interact); color: var(--color-interact); }
+
+  .tp-sec { margin-top: var(--space-7); }
+  .tp-sec[hidden], .tp-group[hidden], .tp-item[hidden], .tp-letters[hidden], .tp-none[hidden] { display: none; }
+  .tp-h2 { margin: 0; border-top: 2px solid var(--color-ink); padding-top: var(--space-3); font: 600 var(--text-section) / 1.2 var(--font-serif); letter-spacing: -0.01em; color: var(--color-ink); scroll-margin-top: var(--space-4); }
+  .tp-note { margin: var(--space-2) 0 0; font-size: var(--text-small); color: var(--color-ink-2); }
+  .tp-letters { margin-top: var(--space-4); display: flex; flex-wrap: wrap; gap: 4px; }
+  .tp-letter { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; min-height: 40px; border: 1px solid var(--color-rule); border-radius: 4px; font: 600 15px/1 var(--font-sans); color: var(--color-interact); text-decoration: none; }
+  .tp-letter:hover { border-color: var(--color-interact); background: var(--color-interact-tint); }
+  .tp-group { margin-top: var(--space-5); }
+  .tp-h3 { margin: 0; font: 600 20px/1.2 var(--font-serif); color: var(--color-ink); scroll-margin-top: var(--space-4); }
+
+  /* AES-27: padded rows with an aligned count badge. */
+  .tp-list { margin: var(--space-2) 0 0; padding: 0; list-style: none; display: grid; column-gap: var(--space-6); }
+  @media (min-width: 768px) { .tp-list { grid-template-columns: 1fr 1fr; } }
+  .tp-item { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 44px; padding: var(--space-1) 0; border-bottom: 1px solid var(--color-rule); }
+  .tp-a { font-size: 15px; line-height: 1.4; color: var(--color-ink); text-decoration: underline; text-decoration-color: var(--color-rule-strong); text-underline-offset: 3px; }
+  .tp-a:hover { color: var(--color-interact); text-decoration-color: currentColor; }
+  .tp-badge { flex: none; min-width: 2.75rem; padding: 2px 8px; border-radius: 999px; background: var(--color-illus); text-align: center; font-size: 12px; color: var(--color-ink-2); }
+  .tp-none { margin-top: var(--space-5); font-size: 15px; color: var(--color-ink-2); }
+  .tp-feed { margin-top: var(--space-7); font-size: var(--text-small); }
+</style>

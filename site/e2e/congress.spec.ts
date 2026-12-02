@@ -1,0 +1,210 @@
+import { test, expect } from "@playwright/test";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { PAGES, senateRoll } from "./fixtures";
+
+// P10 increment (d): the roll call leads with its result (D5 / AES-21), a member can be
+// found by name on a roll call (AES-23), a step recorded by two official sources reads
+// as two labeled rows under one date (D4, owner ruling P10-Q5), and topic search
+// (AES-26). Reproduction steps for D4 and D5 are in docs/design/p10/04-congress/README.md.
+
+const DATA = fileURLToPath(new URL("../../data/", import.meta.url));
+const readVote = (id: string) =>
+  JSON.parse(fs.readFileSync(path.join(DATA, "votes", `${id}.json`), "utf-8"));
+const memberName = (id: string): string | null => {
+  const p = path.join(DATA, "members", `${id}.json`);
+  return fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, "utf-8")).name : null;
+};
+
+const ROLLS = [PAGES.find((p) => p.startsWith("/v/"))!.slice(3), senateRoll()];
+
+test.describe("D5: a roll call leads with what the chamber decided", () => {
+  for (const id of ROLLS) {
+    test(`the result and tally come first on ${id}`, async ({ page }) => {
+      const rc = readVote(id).rollcall;
+      await page.goto(`/v/${id}`);
+      const h1 = page.locator("h1");
+      // A regex is matched against the raw text, so allow the template's leading
+      // whitespace; the result must still be the first words of the heading.
+      await expect(h1).toHaveText(new RegExp(`^\\s*${rc.result.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`));
+      if ((rc.totals.yea ?? 0) + (rc.totals.nay ?? 0) > 0) {
+        await expect(h1).toContainText(
+          `${(rc.totals.yea ?? 0).toLocaleString("en-US")} yea to ${(rc.totals.nay ?? 0).toLocaleString("en-US")} nay`,
+        );
+      }
+      // The roll number is still on the page, but not the heading.
+      await expect(h1).not.toContainText("Roll #");
+      await expect(page.locator(".ui-kicker").first()).toContainText(`Roll #${rc.number}`);
+      // The result is above the chart, and the question sits with it.
+      const order = await page.evaluate(() => {
+        const at = (sel: string) => {
+          const el = document.querySelector(sel);
+          return el ? el.getBoundingClientRect().top + window.scrollY : null;
+        };
+        return { h1: at("h1"), question: at(".rp-question"), chart: at("#rp-split-h") };
+      });
+      expect(order.h1!).toBeLessThan(order.question!);
+      if (order.chart != null) expect(order.question!).toBeLessThan(order.chart);
+      await expect(page.locator(".rp-question")).toHaveText(rc.question);
+      if (rc.bill_id) await expect(page.locator(`.rp-head a[href="/b/${rc.bill_id}"]`)).toBeVisible();
+    });
+  }
+});
+
+test.describe("AES-23: find a member on a roll call", () => {
+  const id = ROLLS[0];
+  const vote = readVote(id);
+
+  test("typing a member's name narrows the list to them", async ({ page }) => {
+    const pick = vote.member_votes.find((mv: any) => memberName(mv.member_id));
+    const name = memberName(pick.member_id)!;
+    await page.goto(`/v/${id}`);
+    await page.locator("#rp-q").fill(name);
+    const shown = page.locator("[data-rp-list] > li:visible");
+    await expect(shown.first()).toBeVisible();
+    expect(await shown.count()).toBeLessThan(vote.member_votes.length);
+    await expect(page.locator(`[data-rp-list] a[href="/m/${pick.member_id}/1"]`)).toBeVisible();
+    for (const t of await shown.locator(".rp-name").allTextContents()) {
+      expect(t.toLowerCase()).toContain(name.toLowerCase());
+    }
+  });
+
+  test("a state's full name finds that state's members", async ({ page }) => {
+    // The field says "Name or state": the full name must work, not only the code.
+    const member = (mid: string) => {
+      const p = path.join(DATA, "members", `${mid}.json`);
+      return fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, "utf-8")) : null;
+    };
+    const ms = vote.member_votes.map((mv: any) => member(mv.member_id)).filter(Boolean);
+    const inMs = ms.filter((m: any) => m.state === "MS");
+    test.skip(inMs.length === 0, "no Mississippi member on this roll");
+    await page.goto(`/v/${id}`);
+    await page.locator("#rp-q").fill("Mississippi");
+    await expect(page.locator("[data-rp-list] > li:visible")).toHaveCount(inMs.length);
+    for (const m of inMs) {
+      await expect(page.locator(`[data-rp-list] a[href="/m/${m.id}/1"]`)).toBeVisible();
+    }
+  });
+
+  test("the position filter keeps Present and Not voting apart from Nay", async ({ page }) => {
+    await page.goto(`/v/${id}`);
+    for (const pos of ["nay", "not_voting"]) {
+      const expected = vote.member_votes.filter((mv: any) => mv.position === pos).length;
+      if (expected === 0) continue;
+      await page.locator("#rp-pos").selectOption(pos);
+      await expect(page.locator("[data-rp-list] > li:visible")).toHaveCount(expected);
+      const positions = await page.locator("[data-rp-list] > li:visible").evaluateAll(
+        (li) => [...new Set(li.map((x) => x.getAttribute("data-pos")))]);
+      expect(positions).toEqual([pos]);
+    }
+  });
+
+  test("with JavaScript off every name is in the page and the controls are hidden", async ({ browser }) => {
+    const ctx = await browser.newContext({ javaScriptEnabled: false });
+    const page = await ctx.newPage();
+    await page.goto(`/v/${id}`);
+    await expect(page.locator("[data-rp-list] > li")).toHaveCount(vote.member_votes.length);
+    await expect(page.locator("#rp-q")).toBeHidden();
+    await ctx.close();
+  });
+});
+
+test.describe("D4: one step recorded by two official sources", () => {
+  const BILL = "hconres93-119";
+  const file = path.join(DATA, "bills", `${BILL}.json`);
+  const bill = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf-8")) : null;
+
+  test(`/b/${BILL} shows each source's row once, labeled, under one date`, async ({ page }) => {
+    test.skip(!bill?.actions?.length, `${BILL} has no collected timeline in this dataset`);
+    await page.goto(`/b/${BILL}`);
+    const section = page.locator("section", { hasText: "Action timeline" }).first();
+    const rows = section.locator("ol > li");
+    await expect(rows).toHaveCount(bill.actions.length);
+    // Each stored action is one row, in the record's order, led by its own source.
+    for (let i = 0; i < bill.actions.length; i++) {
+      const a = bill.actions[i];
+      await expect(rows.nth(i).locator(".bt-src-name")).toHaveText(a.source_system);
+      await expect(rows.nth(i).locator(".bt-text")).toContainText(a.text);
+    }
+    // The date prints once per run of same-date rows (no re-sort, so a run is only
+    // neighbours), and every row still carries its date for a screen reader.
+    let runs = 0;
+    for (let i = 0; i < bill.actions.length; i++) {
+      if (i === 0 || bill.actions[i - 1].date !== bill.actions[i].date) runs++;
+    }
+    await expect(section.locator(".bt-start")).toHaveCount(runs);
+    await expect(section.locator(".bt-date")).toHaveCount(bill.actions.length);
+    // The real case: the Senate's row and the Library of Congress's row for the same
+    // day sit in one group, each labeled with its source.
+    const day = bill.actions.find((a: any, i: number) =>
+      bill.actions.some((b: any, j: number) => j !== i && b.date === a.date && b.source_system !== a.source_system));
+    if (day) {
+      const sameDay = bill.actions.filter((a: any) => a.date === day.date);
+      const sources = new Set(sameDay.map((a: any) => a.source_system));
+      expect(sources.size).toBeGreaterThan(1);
+      const firstIdx = bill.actions.findIndex((a: any) => a.date === day.date);
+      await expect(rows.nth(firstIdx).locator(".bt-start")).toHaveCount(1);
+      for (let k = 1; k < sameDay.length; k++) {
+        await expect(rows.nth(firstIdx + k).locator(".bt-start")).toHaveCount(0);
+      }
+    }
+  });
+
+  test("on a phone the feed address is full width with the buttons beneath it", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.goto(`/b/${BILL}`);
+    const input = await page.locator("[data-feed-url]").boundingBox();
+    const open = await page.getByRole("link", { name: "Open the feed" }).boundingBox();
+    const wrap = await page.locator(".bp-feed").boundingBox();
+    expect(input!.width).toBeGreaterThanOrEqual(wrap!.width - 1);
+    expect(open!.y).toBeGreaterThan(input!.y + input!.height - 1);
+  });
+});
+
+test.describe("AES-28: /congress keeps the window and count in view", () => {
+  test("the order explanation is closed by default, its six rules inside", async ({ page }) => {
+    await page.goto("/congress");
+    await expect(page.locator(".cg-window")).toBeVisible();
+    const det = page.locator("details.cg-order");
+    await expect(det).not.toHaveAttribute("open", "");
+    await expect(det.locator("summary")).toHaveText("How this list is ordered");
+    await expect(det.locator("li")).toHaveCount(6);
+    await det.locator("summary").click();
+    await expect(det.locator("li").first()).toBeVisible();
+  });
+});
+
+test.describe("AES-26: topic search and the alphabet jump", () => {
+  test("search narrows both lists to matching terms", async ({ page }) => {
+    await page.goto("/topics");
+    await page.locator("#tp-q").fill("health");
+    const shown = page.locator("[data-tp-name]:visible");
+    expect(await shown.count()).toBeGreaterThan(0);
+    for (const name of await shown.evaluateAll((li) => li.map((x) => x.getAttribute("data-tp-name")))) {
+      expect(name).toContain("health");
+    }
+    await expect(page.locator('a[href="/topics/policy-area/health"]')).toBeVisible();
+    await page.locator("#tp-q").fill("zzzz-no-such-term");
+    await expect(page.getByText("No topic matches that search.")).toBeVisible();
+  });
+
+  test("a letter jumps to that letter's subject terms", async ({ page }) => {
+    await page.goto("/topics");
+    await page.locator('.tp-letters a[href="#subjects-v"]').click();
+    await expect(page).toHaveURL(/#subjects-v$/);
+    const first = page.locator("#subjects-v + ul a").first();
+    await expect(first).toBeVisible();
+    expect((await first.textContent())!.trim().charAt(0).toUpperCase()).toBe("V");
+  });
+
+  test("with JavaScript off both full lists are in the page", async ({ browser }) => {
+    const ctx = await browser.newContext({ javaScriptEnabled: false });
+    const page = await ctx.newPage();
+    await page.goto("/topics");
+    const idx = JSON.parse(fs.readFileSync(path.join(DATA, "topics", "index.json"), "utf-8"));
+    await expect(page.locator("[data-tp-name]")).toHaveCount(idx.policy_areas.length + idx.subjects.length);
+    await expect(page.locator("#tp-q")).toBeHidden();
+    await ctx.close();
+  });
+});

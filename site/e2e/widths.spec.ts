@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { PAGES, compareIds } from "./fixtures";
+import { PAGES, compareIds, senateRoll } from "./fixtures";
 
 // P10 (ruling 9): no sideways scroll at 320, 390, 768 and 1440 px, and the header
 // holds on one row at every width. The page list starts with increment (a) and grows
@@ -16,6 +16,10 @@ const { a: cmpA, b: cmpB } = compareIds();
 const WIDTH_PAGES: string[] = [
   ...PAGES,
   `/compare?m=${cmpA}&m=${cmpB}`,
+  // P10 (d), 2026-12-02: the D4 bill and a Senate roll call. /congress, /topics, both
+  // topic pages, the fixture bill and the fixture roll call are already in PAGES.
+  "/b/hconres93-119",
+  `/v/${senateRoll()}`,
   "/p10-no-such-page", // the 404 page
 ];
 

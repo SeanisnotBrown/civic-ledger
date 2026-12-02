@@ -233,3 +233,15 @@ export function gradeBoundaryPair(): {
   }
   return null;
 }
+
+/** P10 (d): a Senate roll call with a bill and a yea/nay tally (the first in file
+ *  order), for the widths spec and the screenshots. Derived, so it never rots. */
+export function senateRoll(): string {
+  const dir = path.join(DATA, "votes");
+  for (const f of fs.readdirSync(dir).filter((x) => x.startsWith("s-") && x.endsWith(".json")).sort()) {
+    const v = JSON.parse(fs.readFileSync(path.join(dir, f), "utf-8"));
+    const t = v.rollcall.totals ?? {};
+    if (v.rollcall.bill_id && (t.yea ?? 0) > 0 && (t.nay ?? 0) > 0 && v.member_votes.length > 0) return v.rollcall.id;
+  }
+  throw new Error("no Senate roll call with a bill and a yea/nay tally");
+}

@@ -558,40 +558,6 @@
     "title": null
    }
   ],
-  "A000383": [
-   {
-    "committee_id": "SSHR",
-    "name": "Senate Committee on Health, Education, Labor, and Pensions",
-    "parent_name": null,
-    "rank": 12,
-    "source_url": "http://www.help.senate.gov/",
-    "title": null
-   },
-   {
-    "committee_id": "SLIA",
-    "name": "Senate Committee on Indian Affairs",
-    "parent_name": null,
-    "rank": 6,
-    "source_url": "http://www.indian.senate.gov/",
-    "title": null
-   },
-   {
-    "committee_id": "SSHR11",
-    "name": "Employment and Workplace Safety",
-    "parent_name": "Senate Committee on Health, Education, Labor, and Pensions",
-    "rank": 7,
-    "source_url": "http://www.help.senate.gov/",
-    "title": null
-   },
-   {
-    "committee_id": "SSHR12",
-    "name": "Primary Health and Retirement Security",
-    "parent_name": "Senate Committee on Health, Education, Labor, and Pensions",
-    "rank": 9,
-    "source_url": "http://www.help.senate.gov/",
-    "title": null
-   }
-  ],
   "B000490": [
    {
     "committee_id": "HSAP",
@@ -4937,7 +4903,7 @@
     "committee_id": "SSHR11",
     "name": "Employment and Workplace Safety",
     "parent_name": "Senate Committee on Health, Education, Labor, and Pensions",
-    "rank": 8,
+    "rank": 7,
     "source_url": "http://www.help.senate.gov/",
     "title": "Ex Officio"
    },
@@ -4945,7 +4911,7 @@
     "committee_id": "SSHR12",
     "name": "Primary Health and Retirement Security",
     "parent_name": "Senate Committee on Health, Education, Labor, and Pensions",
-    "rank": 10,
+    "rank": 9,
     "source_url": "http://www.help.senate.gov/",
     "title": "Ex Officio"
    }
@@ -32419,6 +32385,6 @@
    }
   ]
  },
- "seat_count": 3919,
+ "seat_count": 3915,
  "source_url": "https://github.com/unitedstates/congress-legislators"
 }

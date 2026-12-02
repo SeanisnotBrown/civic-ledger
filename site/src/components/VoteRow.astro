@@ -7,6 +7,7 @@ import type { Position, RollCall, Absence } from "../lib/data";
 import Badge from "./Badge.astro";
 import { POSITION_LABEL, formatDate, billLabel } from "../lib/display";
 import { motionMeaning, positionEffect } from "../lib/motions";
+import FutureSlot from "./ui/FutureSlot.astro";
 
 // `filterTopic` is set on the member activity page so its Type / Policy area selects
 // can hide the row; it is absent everywhere else and then renders nothing.
@@ -14,11 +15,14 @@ import { motionMeaning, positionEffect } from "../lib/motions";
 // text alone is often procedural ("On motion to suspend the rules and pass the bill"),
 // which says nothing about WHAT was voted on — the title is the answer, so the member
 // timeline always passes it.
+// `slotContext` / `slotAbsence` mark the ONE row on a page where the Phase 6 places are
+// shown as outlines in a flag-on build (§5 Phase 10 "Slots by phase"); off, nothing.
 interface Props {
   rollcall: RollCall; position: Position; absence?: Absence;
   filterTopic?: string; billTitle?: string | null;
+  slotContext?: boolean; slotAbsence?: boolean;
 }
-const { rollcall: rc, position, absence, filterTopic, billTitle } = Astro.props;
+const { rollcall: rc, position, absence, filterTopic, billTitle, slotContext = false, slotAbsence = false } = Astro.props;
 const notVoting = position === "not_voting";
 
 // What a Yea and a Nay on THIS motion did, from the fixed table in lib/motions.ts.
@@ -48,49 +52,62 @@ const didWhat = positionEffect(rc.question, position, billTitle);
 // two different answers to one question, so it is kept in the data and used only
 // as a fallback.
 const amendment = rc.amendment_sponsor ?? rc.amendment_number ?? null;
+
+// P10 (c), AES-29: one row pattern for the member timeline, in this order --
+//   1. status and date (the position mark is ink only, told apart by shape and its
+//      printed label: owner, 2026-12-01, "Visual direction picked"),
+//   2. the title (the measure's official title),
+//   3. the official text (the chamber's question, verbatim), then the ratified lines
+//      under it (amendment, what this member did, what the vote decided, the absence),
+//   4. the record links (the bill, the roll call, the official record).
+const POS_SHAPE: Record<Position, string> = {
+  yea: "tl-pos tl-pos-yea", nay: "tl-pos tl-pos-nay",
+  present: "tl-pos tl-pos-present", not_voting: "tl-pos tl-pos-nv",
+};
 ---
-<li class="border-b border-neutral-100 py-3" data-kind="vote" data-topic={filterTopic ?? ""}>
-  <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-    <span class="font-semibold">{POSITION_LABEL[position]}</span>
+<li class="tl-row" data-kind="vote" data-topic={filterTopic ?? ""}>
+  <p class="tl-top">
+    <span class={POS_SHAPE[position]}>{POSITION_LABEL[position]}</span>
     <Badge voteClass={rc.vote_class} />
-    <span class="text-xs text-neutral-500">
-      {formatDate(rc.date)} · Roll <a href={`/v/${rc.id}`} class="underline hover:text-neutral-800">#{rc.number}</a>
-    </span>
-  </div>
-  {billTitle && <p class="mt-1 text-sm leading-snug text-text" data-clamp>{billTitle}</p>}
-  <p class="mt-1 text-sm text-neutral-800">{rc.question}</p>
+    <span class="tl-date tabular-nums">{formatDate(rc.date)}</span>
+  </p>
+  {billTitle && <p class="tl-title" data-clamp>{billTitle}</p>}
+  <p class="tl-text">{rc.question}</p>
   {amendment && (
-    <p class="mt-1 text-xs text-neutral-600">
-      <span class="text-neutral-500">Amendment:</span> {amendment}
+    <p class="tl-note">
+      <span class="tl-k">Amendment:</span> {amendment}
     </p>
   )}
   {didWhat && (
-    <p class="mt-1 text-sm font-medium text-text">{didWhat}</p>
+    <p class="tl-did">{didWhat}</p>
   )}
   {motion && motion.meaning && (
-    <p class="mt-1 max-w-[70ch] text-xs leading-relaxed text-neutral-600">
-      <span class="text-neutral-500">What this vote decided:</span> {motion.meaning}{" "}
-      <a href="/methods#motions" class="underline decoration-line underline-offset-2 hover:text-neutral-800">how these are written</a>
+    <p class="tl-note tl-measure">
+      <span class="tl-k">What this vote decided:</span> {motion.meaning}{" "}
+      <a href="/methods#motions" class="ui-link">how these are written</a>
     </p>
   )}
-  <div class="mt-1 flex flex-wrap gap-x-3 text-xs text-neutral-500">
-    {rc.bill_id && (
-      <a href={`/b/${rc.bill_id}`} class="underline hover:text-neutral-800">{billLabel(rc.bill_id)}</a>
-    )}
-    <a href={rc.source_url} rel="nofollow" class="underline hover:text-neutral-800">Official record</a>
-  </div>
   {notVoting && (
-    <p class="mt-1 text-xs text-neutral-600">
+    <p class="tl-note">
       {absence?.stated_reason
         ? (
           <>
             <span class="italic">“{absence.stated_reason}”</span>
             {absence.stated_reason_source && (
-              <>{" "}<a href={absence.stated_reason_source} class="underline hover:text-neutral-800">Congressional Record</a></>
+              <>{" "}<a href={absence.stated_reason_source} class="ui-link">Congressional Record</a></>
             )}
           </>
         )
         : <span>No explanation on record.</span>}
     </p>
   )}
+  {slotAbsence && <FutureSlot phase={6} outline label="Logged result on this absence" class="tl-slot" />}
+  {slotContext && <FutureSlot phase={6} outline label="Context sentence" class="tl-slot" />}
+  <p class="tl-links">
+    {rc.bill_id && (
+      <a href={`/b/${rc.bill_id}`} class="ui-link">{billLabel(rc.bill_id)}</a>
+    )}
+    <a href={`/v/${rc.id}`} class="ui-link">Roll #{rc.number}</a>
+    <a href={rc.source_url} rel="nofollow" class="ui-link">Official record</a>
+  </p>
 </li>

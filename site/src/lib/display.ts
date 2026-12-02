@@ -105,6 +105,47 @@ export function msBillLabel(billId: string): string {
   return `${m[1].toUpperCase()} ${m[2]}`;
 }
 
+/** One ratified grade bar: the letter and the lowest value that earns it. Read from
+ *  data/grades/<category>.json (`bands`), never typed in. */
+export interface GradeBar { grade: string; min: number }
+
+function gradeAt(value: number, bars: GradeBar[]): string | null {
+  let best: GradeBar | null = null;
+  for (const b of bars) if (value >= b.min && (!best || b.min > best.min)) best = b;
+  return best ? best.grade : null;
+}
+
+/**
+ * D3 (P10 increment (c)): the ONE display rule for a rate printed beside its grade letter
+ * (member header, /federal rows, /compare). A rate rounded to a whole number can land on
+ * the other side of a bar: 96.75 is a C (the B bar is 97) but prints as "97%", the same
+ * as a B at 97.01. So the rate is printed with the FEWEST decimals (0 to 3) whose rounded
+ * value still falls in the same grade as the real value. Nothing is regraded and no bar
+ * moves: this only decides how many digits are shown.
+ */
+export function rateBesideGrade(value: number, bars: GradeBar[]): string {
+  const grade = gradeAt(value, bars);
+  for (let d = 0; d <= 3; d++) {
+    const shown = Number(value.toFixed(d));
+    if (gradeAt(shown, bars) === grade) return `${value.toFixed(d)}%`;
+  }
+  return `${value}%`;
+}
+
+/**
+ * D3: the range of one grade, from the ratified bars: "97% to under 99%", "99% or
+ * higher", "under 90%". A statement of the published bars, never a judgment.
+ */
+export function gradeRange(grade: string, bars: GradeBar[]): string | null {
+  const own = bars.find((b) => b.grade === grade);
+  if (!own) return null;
+  const higher = bars.filter((b) => b.min > own.min).map((b) => b.min);
+  const next = higher.length ? Math.min(...higher) : null;
+  if (own.min <= 0 && next != null) return `under ${next}%`;
+  if (next == null) return `${own.min}% or higher`;
+  return `${own.min}% to under ${next}%`;
+}
+
 export function ordinal(n: number): string {
   const s = ["th", "st", "nd", "rd"];
   const v = n % 100;

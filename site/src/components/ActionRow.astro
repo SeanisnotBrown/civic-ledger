@@ -12,19 +12,20 @@ import { formatDate, billLabel } from "../lib/display";
 
 interface Props { bill: Bill; action: BillAction; hasPage: boolean; filterTopic?: string }
 const { bill, action, hasPage, filterTopic } = Astro.props as Props;
+// P10 (c), AES-29: status and date, then the title, then the official text, then the
+// record link. The title line is the bill's own label (H.R. 2 (119th)), linked; the
+// official title is NOT added here (presentation only: that would be new content on
+// every row, and the preview branch's version of it is an open owner choice).
+const href = hasPage ? `/b/${bill.id}` : bill.source_url;
 ---
-<li class="border-b border-line py-3" data-kind="action" data-topic={filterTopic ?? ""}>
-  <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-    <span class="rounded bg-surface px-1.5 py-0.5 text-[11px] text-neutral-600">Bill action</span>
-    <span class="text-xs text-neutral-500">
-      {formatDate(action.date)} ·
-      {" "}{hasPage
-        ? <a href={`/b/${bill.id}`} class="underline decoration-line underline-offset-2 hover:text-text">{billLabel(bill.id)}</a>
-        : <a href={bill.source_url} rel="nofollow" class="underline decoration-line underline-offset-2 hover:text-text">{billLabel(bill.id)}</a>}
-    </span>
-  </div>
-  <p class="mt-1 text-sm leading-snug text-neutral-700">{action.text}</p>
+<li class="tl-row" data-kind="action" data-topic={filterTopic ?? ""}>
+  <p class="tl-top">
+    <span class="tl-pos tl-pos-act">Bill action</span>
+    <span class="tl-date tabular-nums">{formatDate(action.date)}</span>
+  </p>
+  <p class="tl-title"><a href={href} rel={hasPage ? undefined : "nofollow"} class="tl-title-a">{billLabel(bill.id)}</a></p>
+  <p class="tl-text">{action.text}</p>
   {action.committees && action.committees.length > 0 && (
-    <p class="mt-1 text-xs text-neutral-500">{action.committees.join(" · ")}</p>
+    <p class="tl-note">{action.committees.join(" · ")}</p>
   )}
 </li>

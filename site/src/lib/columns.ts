@@ -11,7 +11,8 @@
 // cosponsored→law, attendance percentile) live on each member's profile instead; this
 // carve-out is documented in docs/decisions.md.
 
-import { getMetrics, getMemberGrade } from "./data";
+import { getMetrics, getMemberGrade, getGrades } from "./data";
+import { rateBesideGrade, type GradeBar } from "./display";
 
 const GRADE_COLOR: Record<string, string> = {
   A: "var(--color-grade-a)", B: "var(--color-grade-b)", C: "var(--color-grade-c)",
@@ -78,6 +79,9 @@ export function getExplorerColumns(memberIds: string[]): ExplorerColumn[] {
   }
   const medPct = (vals: number[]) => { const m = median(vals); return m == null ? "—" : `${Math.round(m)}%`; };
   const medCount = (vals: number[]) => { const m = median(vals); return m == null ? "—" : `${Math.round(m)}`; };
+  // D3: a graded member's rate is printed by the one rule in display.ts, so it never
+  // rounds across the bar of the letter beside it. Bars are read from data/grades.
+  const attBars: GradeBar[] = (getGrades().attendance?.bands ?? []).map((b) => ({ grade: b.grade, min: b.min }));
 
   return [
     {
@@ -89,7 +93,7 @@ export function getExplorerColumns(memberIds: string[]): ExplorerColumn[] {
         const p = num(a?.pct);
         const g = getMemberGrade(id);
         return {
-          display: asPct(p), sort: p,
+          display: p != null && g?.grade && attBars.length ? rateBesideGrade(p, attBars) : asPct(p), sort: p,
           fraction: a && a.eligible != null ? `${a.cast}/${a.eligible}` : null,
           fill: clampFill(p, 50, 100),
           barColor: g?.grade ? GRADE_COLOR[g.grade] : "var(--color-accent-700)",

@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { PAGES } from "./fixtures";
+import { PAGES, compareIds } from "./fixtures";
 
 // P10 (ruling 9): no sideways scroll at 320, 390, 768 and 1440 px, and the header
 // holds on one row at every width. The page list starts with increment (a) and grows
@@ -9,11 +9,13 @@ import { PAGES } from "./fixtures";
 const WIDTHS = [320, 390, 768, 1440];
 
 const memberHouse = PAGES.find((p) => p.startsWith("/m/"))!;
-// Every fixture page that passes at all four widths (increment (a), 2026-12-01). Not
-// here: "/compare" with two members overflows at 320 px (337 px wide, its two cards sit
-// side by side); recorded for increment (c) in docs/design/p10/01-shell/README.md.
+// Every fixture page that passes at all four widths (increment (a), 2026-12-01).
+// P10 (c), 2026-12-02: "/compare" joins, bare and with two members (its summaries now
+// stack on a phone, AES-30), replacing the increment (a) exclusion of "/compare".
+const { a: cmpA, b: cmpB } = compareIds();
 const WIDTH_PAGES: string[] = [
-  ...PAGES.filter((p) => p !== "/compare"),
+  ...PAGES,
+  `/compare?m=${cmpA}&m=${cmpB}`,
   "/p10-no-such-page", // the 404 page
 ];
 

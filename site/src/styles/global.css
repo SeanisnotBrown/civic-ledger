@@ -1311,27 +1311,3 @@
     }
   }
 }
-
-/* ===================================================================================
-   BRIDGE: literal dark-theme colors inside files this increment may not edit
-   (P10 increment (a), presentation only). Each override keeps a page readable on the
-   light canvas until the increment that redesigns that page deletes it, together with
-   the literal it covers. Listed in docs/design/p10/01-shell/README.md.
-   =================================================================================== */
-/* (c) /federal: metric-cell figures were near-white text (scoped `.mc` color). */
-#member-list .mc {
-  color: var(--color-text);
-}
-/* (c) /federal, /compare: near-white control borders would vanish on the canvas. */
-.border-\[rgba\(233\,233\,237\,0\.16\)\],
-.border-\[rgba\(233\,233\,237\,0\.28\)\] {
-  border-color: var(--color-rule-strong);
-}
-/* (c) /federal, /compare: the selected-chip ground was a near-white wash. */
-.bg-\[rgba\(230\,230\,230\,0\.15\)\] {
-  background-color: var(--color-interact-tint);
-}
-/* (c) /compare: the attendance-bar threshold tick was near-white. */
-.bg-\[rgba\(233\,233\,237\,0\.35\)\] {
-  background-color: var(--color-ink-2);
-}

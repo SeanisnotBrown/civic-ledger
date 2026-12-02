@@ -1,0 +1,50 @@
+---
+// AES-16 PROPOSAL (P10 increment (c)), shown in the review build only, beside the
+// current dot form, for the owner to choose between. Same rule, same four counts, same
+// percentages as PartySideGraph: the party-majority rule ratified in §2 (row "Left/right
+// dot graph"; ruling 7), computed in data.ts `placeVote`. No new definition.
+//
+// The difference is only the drawing: four bars of one fixed width on one shared scale
+// (0 to 100% of the placed votes), so a row's height never changes with its count. With
+// wrapping dots, a big count makes a taller row, and height becomes an accidental signal.
+import type { PartySide, PartySideTally } from "../../lib/data";
+import { PARTY_SIDE_LABEL } from "../../lib/data";
+
+interface Props { tally: PartySideTally }
+const { tally } = Astro.props as Props;
+
+const ORDER: { key: PartySide; color: string }[] = [
+  { key: "d_only", color: "var(--color-party-d)" },
+  { key: "both", color: "var(--color-ink)" },
+  { key: "r_only", color: "var(--color-party-r)" },
+  { key: "neither", color: "var(--color-rule-strong)" },
+];
+const n = (x: number) => x.toLocaleString("en-US");
+const share = (count: number) =>
+  tally.placed > 0 ? Math.round((count / tally.placed) * 1000) / 10 : null;
+const rows = ORDER.map((b) => ({
+  ...b, label: PARTY_SIDE_LABEL[b.key], count: tally.counts[b.key], pct: share(tally.counts[b.key]),
+}));
+---
+<ul class="psb">
+  {rows.map((r) => (
+    <li>
+      <div class="psb-top">
+        <span class="psb-l">{r.label}</span>
+        <span class="psb-n tabular-nums">{n(r.count)}{r.pct != null ? ` · ${r.pct}%` : ""}</span>
+      </div>
+      <div class="psb-track" role="img" aria-label={`${r.label}: ${n(r.count)} votes`}>
+        <span style={`width:${r.pct ?? 0}%;background:${r.color}`}></span>
+      </div>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .psb { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); }
+  .psb-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--space-3); }
+  .psb-l { font-size: 14px; color: var(--color-ink); }
+  .psb-n { font-size: 13px; color: var(--color-ink-2); }
+  .psb-track { margin-top: 6px; height: 10px; background: var(--color-track); }
+  .psb-track > span { display: block; height: 10px; }
+</style>

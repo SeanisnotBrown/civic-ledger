@@ -9,12 +9,12 @@ interface Props { bands: Band[] }
 const { bands } = Astro.props as Props;
 const n = (x: number) => x.toLocaleString("en-US");
 ---
-<ul class="flex flex-wrap gap-2">
+<ul class="bl">
   {bands.map((b) => (
     <li>
       <a
         href={`/federal?grade=${b.grade}&sort=grade`}
-        class="flex items-center gap-2 rounded-md border border-line bg-surface px-3 py-1.5 text-[13px] text-neutral-700 transition-colors hover:border-[rgba(233,233,237,0.22)] hover:text-text"
+        class="bl-a"
       >
         <span aria-hidden="true" class="inline-block h-[9px] w-[9px] rounded-full" style={`background:${b.color}`}></span>
         <span data-grade-label>{b.label}</span>
@@ -23,3 +23,13 @@ const n = (x: number) => x.toLocaleString("en-US");
     </li>
   ))}
 </ul>
+
+<style>
+  /* AES-13 (P10 (c)): a compact legend that wraps: two columns on a phone, one row on a
+     wide screen. Each entry is still a 44 px link that filters the list to its band. */
+  .bl { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--space-3); }
+  @media (min-width: 768px) { .bl { display: flex; flex-wrap: wrap; gap: 0 var(--space-5); } }
+  .bl-a { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; font-size: var(--text-small); color: var(--color-ink); text-decoration: none; }
+  .bl-a:hover { color: var(--color-interact); text-decoration: underline; text-underline-offset: 3px; }
+  .bl-a .tabular-nums { color: var(--color-ink-2); }
+</style>

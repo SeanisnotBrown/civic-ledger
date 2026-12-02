@@ -30,6 +30,10 @@ import {
 } from "../../../lib/data";
 import type { MemberActivityItem, ActivityKind } from "../../../lib/data";
 import { STATE_NAME } from "../../../lib/states";
+import { rateBesideGrade, gradeRange, type GradeBar } from "../../../lib/display";
+import { showFutureSlot, FUTURE_SLOTS_ON } from "../../../lib/flags";
+import FutureSlot from "../../../components/ui/FutureSlot.astro";
+import PartySideBars from "../../../components/charts/PartySideBars.astro";
 
 // The reader turns pages of 50 (owner, 2026-10-07). The URL carries 300 rows and
 // the page shows one 50-row chunk of it at a time, with Prev/Next numbered across
@@ -80,10 +84,12 @@ const isDelegate =
   getRankings().attendance?.chambers[member.chamber]?.excluded_delegates.includes(memberId) ?? false;
 const grade = getMemberGrade(memberId);
 
+// P10 (c): grade and party colours are the tokens in global.css (AES-03).
 const GRADE_HEX: Record<string, string> = {
-  A: "#7fbf9a", B: "#b5c46c", C: "#c9b06a", D: "#d99a6b", F: "#d96b7a",
+  A: "var(--color-grade-a)", B: "var(--color-grade-b)", C: "var(--color-grade-c)",
+  D: "var(--color-grade-d)", F: "var(--color-grade-f)",
 };
-const PARTY_HEX: Record<string, string> = { D: "#6f93e6", R: "#e0736b", I: "#c9b06a" };
+const PARTY_HEX: Record<string, string> = { D: "var(--color-party-d)", R: "var(--color-party-r)", I: "var(--color-party-i)" };
 const PARTY_LABEL: Record<string, string> = { D: "Democrat", R: "Republican", I: "Independent" };
 const chamberLabel = member.chamber === "house" ? "U.S. House" : "U.S. Senate";
 const districtSuffix = member.district != null ? `, District ${member.district}` : "";
@@ -94,7 +100,11 @@ const ca = mm?.cross_aisle_support;
 const posmix = mm?.position_mix;
 const enact = mm?.enacted_rate;
 const attRank = ranks.attendance; // present only when ranked (delegates excluded, D66)
-const gradeColor = grade?.grade ? GRADE_HEX[grade.grade] : "#6b6f80";
+// D3 (P10 (c)): the rate beside the letter is printed by the one rule in display.ts, and
+// the letter's own range is printed under it, both from the ratified bars in data/grades.
+const bars: GradeBar[] = (getGrades().attendance?.bands ?? []).map((b) => ({ grade: b.grade, min: b.min }));
+const attRate = grade?.grade && att?.pct != null ? rateBesideGrade(att.pct, bars) : pctOrDash(att?.pct);
+const attRange = grade?.grade ? gradeRange(grade.grade, bars) : null;
 
 const photo = memberPhotoUrl(memberId);
 const initials = member.name.split(/\s+/).filter(Boolean).map((w) => w[0]).slice(0, 2).join("");
@@ -108,13 +118,16 @@ const tally = isFirstPage ? tallyPartySides(allVotes) : null;
 
 const dist = isFirstPage
   ? getGradedAttendanceByChamber()[member.chamber].map((e) => ({
-      value: e.value, color: GRADE_HEX[e.grade] ?? "#6b6f80",
+      value: e.value, color: GRADE_HEX[e.grade] ?? "var(--color-ink-2)",
     }))
   : [];
 
 // The five ratified categories (§2). Attendance is graded; the other four state what
 // they will measure. None of this copy is wrapped in data-grade-label — that marker
 // is reserved for strings that came out of the ratified grade config.
+// P10-Q2 (owner, 2026-12-01): the four "Not yet graded" cards and the sentences about
+// the planned categories are part of the Phase 4 slot: shown only in a flag-on build,
+// kept here word for word. Consistency is first and the most prominent (ruling 5).
 const CATEGORIES: { name: string; measures: string }[] = [
   { name: "Consistency",
     measures: "Votes against the priorities the member has stated publicly, with compromises accounted for." },
@@ -181,157 +194,203 @@ const KIND_ORDER: ActivityKind[] = ["vote", "action", "statement"];
 const kindOptions = KIND_ORDER.filter((k) => kindsPresent.includes(k));
 const topicOptions = policyAreasOf(rows);
 const periodLabel = `${getManifest().congresses.map((c) => `${c}th`).join("–")} Congresses`;
+
+// Phase 6 places (§5 Phase 10 "Slots by phase"), outlines in a flag-on build only, on ONE
+// row each so the place is visible without repeating on every row: the context sentence
+// under a vote (the first yea or nay), and the logged result on an absence (the first).
+const slot6 = showFutureSlot(6);
+const ctxIdx = slot6 ? rows.findIndex((r) => r.kind === "vote" && (r.position === "yea" || r.position === "nay")) : -1;
+const absIdx = slot6 ? rows.findIndex((r) => r.kind === "vote" && r.position === "not_voting") : -1;
+// AES-16: the proposed fixed-width bars show beside today's dots in the review build only,
+// for the owner's choice (the same precedent as increment (b)'s review alternatives).
+const REVIEW_ALTS = FUTURE_SLOTS_ON;
+const consistency = CATEGORIES[0];
+const otherCategories = CATEGORIES.slice(1);
 ---
 <Layout
   title={`${member.name} — Civic Ledger`}
   description={`${member.name}: the recorded votes, bills and attendance of the ${PARTY_LABEL[member.party]} ${member.chamber === "senate" ? "senator" : "representative"} for ${stateName}, from the official record.`}
 >
-  <nav class="text-xs text-neutral-500">
-    <a href="/federal" class="text-neutral-500 underline decoration-line underline-offset-2 hover:text-text">Members</a>
+  <nav class="mp-crumb">
+    <a href="/federal" class="ui-link">Members</a>
     <span aria-hidden="true"> / </span>{member.name}
   </nav>
 
   {isFirstPage ? (
-    <!-- Above the fold: who they are, and the one grade that exists -->
-    <section class="mt-3 grid gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(280px,1fr)] lg:items-start">
-      <div>
-        <div class="flex items-start gap-4">
-          {photo
-            ? <img src={photo} alt={`${member.name}, official photograph`} width="90" height="110"
-                   class="h-[110px] w-[90px] shrink-0 rounded-md border border-line object-cover" />
-            : <span aria-hidden="true"
-                    class="flex h-[110px] w-[90px] shrink-0 items-center justify-center rounded-md border border-line bg-surface text-[26px] font-medium text-neutral-500">{initials}</span>}
-          <div>
-            <h1 class="text-[30px] font-medium leading-tight tracking-[-0.025em] text-text sm:text-[36px]">{member.name}</h1>
-            <p class="mt-2 flex flex-wrap items-center gap-2 text-[15px] text-neutral-600">
-              <span aria-hidden="true" class="inline-block h-2.5 w-2.5 rounded-full" style={`background:${PARTY_HEX[member.party]}`}></span>
-              {PARTY_LABEL[member.party]} · {chamberLabel}, {stateName}{districtSuffix}
+    <!-- Above the fold (AES-15): who they are and the one grade that exists, as one header -->
+    <section class="mp-head">
+      <div class="mp-id">
+        {photo
+          ? <img src={photo} alt={`${member.name}, official photograph`} width="90" height="110" class="mp-photo" />
+          : <span aria-hidden="true" class="mp-photo mp-initials">{initials}</span>}
+        <div class="mp-id-text">
+          <h1 class="mp-name">{member.name}</h1>
+          <p class="mp-seat">
+            <span aria-hidden="true" class="mp-dot" style={`background:${PARTY_HEX[member.party]}`}></span>
+            {PARTY_LABEL[member.party]} · {chamberLabel}, {stateName}{districtSuffix}
+          </p>
+          {since != null && (
+            <p class="mp-since">
+              {gapped ? "First took office in" : "In office since"} {since}.
+              {/* holdsSeatAsOf, NOT `member.serving` (rule 0, 2026-10-09). `serving`
+                  means "the latest term overlapped the latest covered Congress",
+                  which stays TRUE for the 16 members who resigned or died mid-119th
+                  — so this note was suppressed for exactly the people it exists for,
+                  and their pages read as though they still held the seat. One
+                  definition of "currently in office" site-wide: the same helper the
+                  homepage state finder uses. Pinned by e2e/serving-note.spec.ts. */}
+              {!holdsSeatAsOf(member, asOfDate()) && " No longer serving."}
             </p>
-            {since != null && (
-              <p class="mt-1.5 text-[13px] text-neutral-500">
-                {gapped ? "First took office in" : "In office since"} {since}.
-                {/* holdsSeatAsOf, NOT `member.serving` (rule 0, 2026-10-09). `serving`
-                    means "the latest term overlapped the latest covered Congress",
-                    which stays TRUE for the 16 members who resigned or died mid-119th
-                    — so this note was suppressed for exactly the people it exists for,
-                    and their pages read as though they still held the seat. One
-                    definition of "currently in office" site-wide: the same helper the
-                    homepage state finder uses. Pinned by e2e/serving-note.spec.ts. */}
-                {!holdsSeatAsOf(member, asOfDate()) && " No longer serving."}
-              </p>
-            )}
+          )}
+          <div class="mp-actions">
+            <a href={`/compare?m=${memberId}`} class="ui-btn ui-btn-secondary">Compare with someone</a>
+            <a href={officialUrl} rel="nofollow" class="ui-btn ui-btn-link">Official record ↗</a>
           </div>
-        </div>
-        <div class="mt-4 flex flex-wrap gap-2.5">
-          <a href={`/compare?m=${memberId}`}
-             class="rounded-md bg-accent px-3 py-1.5 text-[13px] font-medium text-bg transition-opacity hover:opacity-90">Compare with someone</a>
-          <a href={officialUrl} rel="nofollow"
-             class="rounded-md border border-line px-3 py-1.5 text-[13px] text-neutral-700 transition-colors hover:border-[rgba(233,233,237,0.22)] hover:text-text">Official record ↗</a>
         </div>
       </div>
 
-      <!-- The one grade that exists today, named for what it measures -->
-      <div class="rounded-lg border p-4" style={`background:${gradeColor}1f;border-color:${gradeColor}59`}>
-        <h2 class="text-[10px] font-medium uppercase tracking-[0.1em] text-neutral-500">Attendance grade</h2>
-        {grade?.grade ? (
-          <>
-            <div class="mt-1.5 flex items-baseline gap-3">
-              <span class="text-[72px] font-medium leading-none tracking-[-0.04em] text-text">{grade.grade}</span>
-              <span class="text-[26px] font-medium tabular-nums text-text">{pctOrDash(att?.pct)}</span>
-            </div>
-            <p class="mt-2 text-[13px] text-neutral-700"><span data-grade-label>{grade.label}</span></p>
-            {att && att.pct != null && (
-              <p class="mt-1 text-[12px] text-neutral-500">{n(att.cast)} of {n(att.eligible)} eligible recorded votes.</p>
-            )}
-            {attRank && (
-              <p class="mt-1 text-[12px] leading-relaxed text-neutral-500">
-                {ordinal(attRank.rank)} of {n(attRank.covered)} {chamberWord} members by attendance —
-                higher than {attRank.percentile}% of them.
+      <div class="mp-grades-top">
+        <FutureSlot phase={4} outline label="Overall grade" class="mp-slot-overall" />
+        <FutureSlot phase={4} outline label="Consistency verdict" class="mp-slot-verdict" />
+
+        <!-- The one grade that exists today, named for what it measures -->
+        <div class="mp-att">
+          <h2 class="mp-k">Attendance grade</h2>
+          {grade?.grade ? (
+            <>
+              <div class="mp-att-row">
+                <span class={`mp-letter mp-g-${grade.grade}`}>{grade.grade}</span>
+                <span class="mp-rate tabular-nums">{attRate}</span>
+              </div>
+              <p class="mp-label"><span data-grade-label>{grade.label}</span></p>
+              {att && att.pct != null && (
+                <p class="mp-fact">{n(att.cast)} of {n(att.eligible)} eligible recorded votes.</p>
+              )}
+              {attRank && (
+                <p class="mp-fact">
+                  {ordinal(attRank.rank)} of {n(attRank.covered)} {chamberWord} members by attendance —
+                  higher than {attRank.percentile}% of them.
+                </p>
+              )}
+              {attRange && (
+                <p class="mp-bar">
+                  Grade {grade.grade} covers {attRange}.
+                  {" "}<a href="/methods#grade-attendance" class="ui-link">How attendance is graded</a>
+                </p>
+              )}
+            </>
+          ) : (
+            <>
+              <p class="mp-notgraded">Not graded</p>
+              <p class="mp-fact">
+                {isDelegate
+                  ? "Non-voting delegate — cannot vote on final passage, so attendance is not comparable to a full member's."
+                  : <span data-grade-label>{grade?.exceptionLabel}</span>}
               </p>
-            )}
-          </>
-        ) : (
-          <>
-            <p class="mt-1.5 text-[20px] font-medium text-text">Not graded</p>
-            <p class="mt-1 text-[12px] leading-relaxed text-neutral-500">
-              {isDelegate
-                ? "Non-voting delegate — cannot vote on final passage, so attendance is not comparable to a full member's."
-                : <span data-grade-label>{grade?.exceptionLabel}</span>}
+              {att?.pct != null && (
+                <p class="mp-fact">Attendance on record: <span class="tabular-nums mp-strong">{att.pct}%</span></p>
+              )}
+            </>
+          )}
+          <FutureSlot phase={4} class="mp-att-note">
+            <p>
+              Attendance is the only graded category so far. Four more — consistency,
+              effectiveness, bipartisanship and responsiveness — are listed below with what
+              each will measure. There is no overall grade until they exist.
             </p>
-            {att?.pct != null && (
-              <p class="mt-2 text-[13px] text-neutral-600">Attendance on record: <span class="tabular-nums text-text">{att.pct}%</span></p>
-            )}
-          </>
-        )}
-        <p class="mt-3 border-t border-line pt-3 text-[12px] leading-relaxed text-neutral-500">
-          Attendance is the only graded category so far. Four more — consistency,
-          effectiveness, bipartisanship and responsiveness — are listed below with what
-          each will measure. There is no overall grade until they exist.
-        </p>
+          </FutureSlot>
+        </div>
       </div>
     </section>
   ) : (
-    <section class="mt-3">
-      <h1 class="text-[24px] font-medium leading-tight tracking-[-0.025em] text-text">{member.name}</h1>
-      <p class="mt-1 text-[13px] text-neutral-500">
+    <section class="mp-head-short">
+      <h1 class="mp-name mp-name-short">{member.name}</h1>
+      <p class="mp-since">
         Activity, page {pageNum} of {totalPages}. ·
-        {" "}<a href={`/m/${memberId}/1`} class="underline decoration-line underline-offset-2 hover:text-text">Back to their grades and bills</a>
+        {" "}<a href={`/m/${memberId}/1`} class="ui-link">Back to their grades and bills</a>
       </p>
     </section>
   )}
 
   {isFirstPage && (
     <>
-      <!-- Scroll 1 — Grades -->
-      <h2 class="mt-10 text-[20px] font-medium text-text" id="grades">Grades</h2>
-      <p class="mt-1 max-w-[70ch] text-[13px] leading-relaxed text-neutral-600">
-        Five categories are planned, each with its formula published. One is graded
-        today. Readers will be able to set their own weights across the categories once
-        there is more than one to weigh —
-        {" "}<a href="/methods#grade-attendance" class="text-accent-300 underline decoration-accent-700 underline-offset-2 hover:text-text">how attendance is graded</a>.
-      </p>
+      <!-- Section links (prompt item 8): the ids that already exist -->
+      <nav class="mp-jump" aria-label="On this page">
+        <a href="#grades">Grades</a>
+        <a href="#work">Priorities and work</a>
+        <a href="#activity">Activity</a>
+      </nav>
 
-      <div class="mt-4 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
-        <div class="rounded-lg border border-line bg-surface p-5">
-          <div class="flex items-baseline justify-between gap-2">
-            <h3 class="text-[14px] font-medium text-text">Attendance</h3>
-            <span class="text-[12px] text-neutral-500">Graded above</span>
-          </div>
-          <p class="mt-2 text-[12px] leading-relaxed text-neutral-600">
-            Recorded votes cast, out of the recorded votes they were eligible for.
-          </p>
-          <p class="mt-2 text-[12px] text-neutral-500">
-            <a href="/methods#grade-attendance" class="underline decoration-line underline-offset-2 hover:text-text">Open the formula</a>
-          </p>
+      <!-- Scroll 1 — Grades -->
+      <h2 class="mp-h2" id="grades">Grades</h2>
+      <FutureSlot phase={4} class="mp-intro">
+        <p>
+          Five categories are planned, each with its formula published. One is graded
+          today. Readers will be able to set their own weights across the categories once
+          there is more than one to weigh —
+          {" "}<a href="/methods#grade-attendance" class="ui-link">how attendance is graded</a>.
+        </p>
+      </FutureSlot>
+
+      <FutureSlot phase={4} class="mp-cat mp-cat-lead">
+        <div class="mp-cat-head">
+          <h3>{consistency.name}</h3>
+          <span>Not yet graded</span>
         </div>
-        {CATEGORIES.map((cat) => (
-          <div class="rounded-lg border border-line bg-surface p-5">
-            <div class="flex items-baseline justify-between gap-2">
-              <h3 class="text-[14px] font-medium text-text">{cat.name}</h3>
-              <span class="text-[12px] text-neutral-500">Not yet graded</span>
-            </div>
-            <p class="mt-2 text-[12px] leading-relaxed text-neutral-600">{cat.measures}</p>
+        <p>{consistency.measures}</p>
+      </FutureSlot>
+
+      <div class="mp-cats">
+        <div class="mp-cat">
+          <div class="mp-cat-head">
+            <h3>Attendance</h3>
+            <span>Graded above</span>
           </div>
+          <p>Recorded votes cast, out of the recorded votes they were eligible for.</p>
+          <p class="mp-cat-link"><a href="/methods#grade-attendance" class="ui-link">Open the formula</a></p>
+        </div>
+        {otherCategories.map((cat) => (
+          <FutureSlot phase={4} class="mp-cat">
+            <div class="mp-cat-head">
+              <h3>{cat.name}</h3>
+              <span>Not yet graded</span>
+            </div>
+            <p>{cat.measures}</p>
+          </FutureSlot>
         ))}
       </div>
+      <FutureSlot phase={4} outline label="Weight sliders" class="mp-slot-sliders" />
 
       {tally && tally.placed + tally.unplaced > 0 && (
-        <section class="mt-4 rounded-lg border border-line bg-surface p-5" aria-labelledby="sides-h">
-          <h3 id="sides-h" class="text-[11px] font-medium uppercase tracking-[0.1em] text-neutral-500">
+        <section class="mp-sec" aria-labelledby="sides-h">
+          <h3 id="sides-h" class="mp-k">
             Every recorded vote, by whose majority they sided with
           </h3>
-          <div class="mt-4">
-            <PartySideGraph tally={tally} />
-          </div>
+          {REVIEW_ALTS ? (
+            <div class="mp-alts">
+              <div>
+                <p class="mp-alt-k">Review build · today's form (dots)</p>
+                <PartySideGraph tally={tally} />
+              </div>
+              <div>
+                <p class="mp-alt-k">Review build · proposed form (AES-16, fixed-width bars, same counts)</p>
+                <PartySideBars tally={tally} />
+              </div>
+            </div>
+          ) : (
+            <div class="mp-chart">
+              <PartySideGraph tally={tally} />
+            </div>
+          )}
         </section>
       )}
 
       {dist.length > 0 && (
-        <section class="mt-4 rounded-lg border border-line bg-surface p-5" aria-labelledby="dist-h">
-          <h3 id="dist-h" class="text-[11px] font-medium uppercase tracking-[0.1em] text-neutral-500">
-            Attendance across the {chamberWord} <span class="text-neutral-400">({n(dist.length)} graded)</span>
+        <section class="mp-sec" aria-labelledby="dist-h">
+          <h3 id="dist-h" class="mp-k">
+            Attendance across the {chamberWord} <span class="mp-k-n">({n(dist.length)} graded)</span>
           </h3>
-          <div class="mt-4">
+          <div class="mp-chart">
             <DotStrip points={dist} focus={att?.pct ?? null}
                       focusLabel={att?.pct != null ? member.name.split(" ").slice(-1)[0] : undefined} />
           </div>
@@ -339,33 +398,33 @@ const periodLabel = `${getManifest().congresses.map((c) => `${c}th`).join("–")
       )}
 
       <!-- Scroll 2 — Priorities and work -->
-      <h2 class="mt-10 text-[20px] font-medium text-text" id="work">Priorities and work</h2>
+      <h2 class="mp-h2" id="work">Priorities and work</h2>
 
-      <section class="mt-4 rounded-lg border border-line bg-surface p-5" aria-labelledby="prio-h">
-        <h3 id="prio-h" class="text-[11px] font-medium uppercase tracking-[0.1em] text-neutral-500">Stated priorities</h3>
+      <section class="mp-sec mp-prio" aria-labelledby="prio-h">
+        <h3 id="prio-h" class="mp-k">Stated priorities</h3>
         {prio.listed && !showLists ? (
-          <p class="mt-2 max-w-[70ch] text-[13px] leading-relaxed text-neutral-600" data-priorities-held>
+          <p class="mp-p" data-priorities-held>
             Enough of their statements from this term have been reviewed and approved for a
             list of stated priorities. The list is not shown yet while its wording is reviewed.
           </p>
         ) : prio.listed ? (
           (prio.priorities ?? []).length > 0 ? (
-            <ul class="mt-2" data-priorities-list>
+            <ul class="mp-prio-list" data-priorities-list>
               {(prio.priorities ?? []).map((p) => (
-                <li class="py-1 text-[13px] text-neutral-700">
-                  <span class="font-medium text-text">{p.topic}</span>
+                <li>
+                  <span class="mp-strong">{p.topic}</span>
                   {" — "}{STANCE_WORD[p.stance]}, {p.routes.map((r) => ROUTE_WORD[r]).join("; ")}
                   {" "}({n(p.statement_ids.length)} approved {p.statement_ids.length === 1 ? "statement" : "statements"})
                 </li>
               ))}
             </ul>
           ) : (
-            <p class="mt-2 max-w-[70ch] text-[13px] leading-relaxed text-neutral-600" data-priorities-none>
+            <p class="mp-p" data-priorities-none>
               None of their approved statements meets the rule for a stated priority yet.
             </p>
           )
         ) : (
-          <p class="mt-2 max-w-[70ch] text-[13px] leading-relaxed text-neutral-600" data-priorities-empty>
+          <p class="mp-p" data-priorities-empty>
             Not enough statements on record yet. A list appears once at least
             {" "}{prioBar.min_approved_statements} of their public statements from this term, covering at least
             {" "}{prioBar.min_distinct_topics} policy areas, have been reviewed and
@@ -377,84 +436,84 @@ const periodLabel = `${getManifest().congresses.map((c) => `${c}th`).join("–")
       </section>
 
       {mm && (
-        <section class="mt-4 grid grid-cols-2 gap-3.5 sm:grid-cols-3" aria-label="Record summary">
+        <section class="mp-tiles" aria-label="Record summary">
           <h3 class="sr-only">Record summary</h3>
           {tiles.map((t) => (
-            <div class="rounded-lg border border-line bg-surface p-4">
-              <a href={`/methods#${t.anchor ?? `metric-${t.key}`}`} class="text-[11px] font-medium uppercase tracking-[0.06em] text-neutral-500 hover:text-neutral-700">{t.label}</a>
-              <p class="mt-1.5 text-[24px] font-medium tabular-nums text-text">{t.value}</p>
-              <p class="mt-1 text-[12px] leading-snug text-neutral-500">{t.note}</p>
+            <div class="mp-tile">
+              <a href={`/methods#${t.anchor ?? `metric-${t.key}`}`} class="mp-tile-k">{t.label}</a>
+              <p class="mp-tile-v tabular-nums">{t.value}</p>
+              <p class="mp-tile-n">{t.note}</p>
             </div>
           ))}
         </section>
       )}
 
-      <section class="mt-4 rounded-lg border border-line bg-surface p-5" aria-labelledby="cmte-h">
-        <h3 id="cmte-h" class="text-[11px] font-medium uppercase tracking-[0.1em] text-neutral-500">Committees</h3>
+      <section class="mp-sec" aria-labelledby="cmte-h">
+        <h3 id="cmte-h" class="mp-k">Committees</h3>
         {committees === null ? (
-          <p class="mt-2 text-[13px] text-neutral-600">
+          <p class="mp-p">
             Committee assignments are not in the dataset yet. This section will list them
             once they are, rather than leave the impression this member sits on none.
           </p>
         ) : committees.length === 0 ? (
-          <p class="mt-2 text-[13px] text-neutral-600">
+          <p class="mp-p">
             The committee roster lists no current assignment for this member.
           </p>
         ) : (
-          <ul class="mt-3 space-y-1.5">
+          <ul class="mp-cmte">
             {committees.map((s) => (
-              <li class="text-[13px] text-neutral-700">
-                <a href={s.source_url} rel="nofollow" class="underline decoration-line underline-offset-2 hover:text-text">{s.name}</a>
-                {s.parent_name && <span class="text-neutral-500"> · {s.parent_name}</span>}
-                {s.title && <span class="text-neutral-500"> · {s.title}</span>}
+              <li>
+                <a href={s.source_url} rel="nofollow" class="ui-link">{s.name}</a>
+                {s.parent_name && <span class="mp-muted"> · {s.parent_name}</span>}
+                {s.title && <span class="mp-muted"> · {s.title}</span>}
               </li>
             ))}
           </ul>
         )}
       </section>
 
-      <div class="mt-4 grid gap-3.5 lg:grid-cols-2">
+      <div class="mp-bills">
         {[
           { heading: "Bills they introduced", list: sponsored, kind: "sponsored" as const },
           { heading: "Bills they cosponsored", list: cosponsored, kind: "cosponsored" as const },
         ].map((grp) => (
-          <section class="rounded-lg border border-line bg-surface p-5">
-            <div class="flex flex-wrap items-baseline justify-between gap-2">
-              <h3 class="text-[11px] font-medium uppercase tracking-[0.1em] text-neutral-500">{grp.heading}</h3>
-              <span class="text-[12px] tabular-nums text-neutral-500">{n(grp.list.length)}</span>
+          <section class="mp-sec">
+            <div class="mp-bills-head">
+              <h3 class="mp-k">{grp.heading}</h3>
+              <span class="tabular-nums mp-muted">{n(grp.list.length)}</span>
             </div>
             {grp.kind === "sponsored" && grp.list.length > 0 && (
-              <p class="mt-1.5 text-[12px] text-neutral-500">
+              <p class="mp-fact">
                 {n(sponsoredLaw.length)} became law.
               </p>
             )}
             {legislation === undefined ? (
-              <p class="mt-2 text-[13px] text-neutral-600">
+              <p class="mp-p">
                 This member's sponsorship record is not in the dataset yet.
               </p>
             ) : grp.list.length === 0 ? (
-              <p class="mt-2 text-[13px] text-neutral-600">
+              <p class="mp-p">
                 None in the {periodLabel}.
               </p>
             ) : (
               <>
-                <ul class="mt-3 space-y-2.5">
+                <ul class="mp-bill-list">
                   {grp.list.slice(0, BILL_LIST_LIMIT).map((e) => (
-                    <li class="border-t border-line pt-2.5 first:border-0 first:pt-0">
+                    <li>
                       <a href={voted.has(e.bill_id) ? `/b/${e.bill_id}` : e.source_url}
                          rel={voted.has(e.bill_id) ? undefined : "nofollow"}
-                         class="text-[13px] leading-snug text-neutral-700 underline decoration-line underline-offset-2 hover:text-text">{e.title}</a>
-                      <p class="mt-1 text-[11px] tabular-nums text-neutral-500">
+                         class="mp-bill-a">{e.title}</a>
+                      <p class="mp-bill-meta tabular-nums">
                         Introduced {e.introduced_date}{e.became_law ? " · became law" : ""}
                       </p>
                     </li>
                   ))}
                 </ul>
                 {grp.list.length > BILL_LIST_LIMIT && (
-                  <p class="mt-3 text-[12px] text-neutral-500">
+                  <p class="mp-fact">
                     The newest {BILL_LIST_LIMIT} of {n(grp.list.length)}. The rest are in the
                     activity below and on
-                    {" "}<a href={legislation.source_url} rel="nofollow" class="underline decoration-line underline-offset-2 hover:text-text">the official list</a>.
+                    {" "}<a href={legislation.source_url} rel="nofollow" class="ui-link">the official list</a>.
                   </p>
                 )}
               </>
@@ -466,52 +525,57 @@ const periodLabel = `${getManifest().congresses.map((c) => `${c}th`).join("–")
   )}
 
   <!-- Scroll 3 — Activity -->
-  <h2 class="mt-10 text-[20px] font-medium text-text" id="activity">Activity</h2>
-  <p class="mt-1 max-w-[72ch] text-[13px] leading-relaxed text-neutral-600">
+  <h2 class="mp-h2" id="activity">Activity</h2>
+  <p class="mp-p mp-activity-intro">
     Newest first, {n(totalRows)} rows in all. Recorded votes show the bill's title and
     the official question verbatim, and link to the official record; an absence shows
     the stated reason when one exists. Actions on the bills this member introduced are
     the government's own wording, word for word.
-    {" "}<a href="/pairing" class="underline decoration-line underline-offset-2 hover:text-text">How statements and votes are paired</a>.
+    {" "}<a href="/pairing" class="ui-link">How statements and votes are paired</a>.
   </p>
 
   {rows.length === 0 ? (
-    <p class="mt-4 text-neutral-600">Nothing on record in the {periodLabel}.</p>
+    <p class="mp-p">Nothing on record in the {periodLabel}.</p>
   ) : (
     <>
       {(kindOptions.length > 1 || topicOptions.length > 1) && (
-        <div class="mt-4 flex flex-wrap items-end gap-4" data-activity-filters>
+        <div class="mp-filters" data-activity-filters>
           {kindOptions.length > 1 && (
-            <div>
-              <label for="f-kind" class="mb-1 block text-[11px] font-medium uppercase tracking-[0.06em] text-neutral-500">Type</label>
-              <select id="f-kind" data-filter="kind"
-                      class="rounded-md border border-line bg-surface px-2.5 py-1.5 text-[13px] text-text">
-                <option value="">All types</option>
-                {kindOptions.map((k) => <option value={k}>{ACTIVITY_KIND_LABEL[k]}</option>)}
-              </select>
+            <div class="ui-field">
+              <label for="f-kind" class="ui-field-label">Type</label>
+              <div class="ui-select-wrap">
+                <select id="f-kind" data-filter="kind" class="ui-select">
+                  <option value="">All types</option>
+                  {kindOptions.map((k) => <option value={k}>{ACTIVITY_KIND_LABEL[k]}</option>)}
+                </select>
+              </div>
             </div>
           )}
           {topicOptions.length > 1 && (
-            <div>
-              <label for="f-topic" class="mb-1 block text-[11px] font-medium uppercase tracking-[0.06em] text-neutral-500">Policy area</label>
-              <select id="f-topic" data-filter="topic"
-                      class="max-w-[250px] rounded-md border border-line bg-surface px-2.5 py-1.5 text-[13px] text-text">
-                <option value="">All policy areas</option>
-                {topicOptions.map((t) => <option value={t}>{t}</option>)}
-              </select>
+            <div class="ui-field">
+              <label for="f-topic" class="ui-field-label">Policy area</label>
+              <div class="ui-select-wrap">
+                <select id="f-topic" data-filter="topic" class="ui-select">
+                  <option value="">All policy areas</option>
+                  {topicOptions.map((t) => <option value={t}>{t}</option>)}
+                </select>
+              </div>
             </div>
           )}
-          <p class="text-[12px] text-neutral-500" data-filter-count aria-live="polite">
+          <p class="mp-filter-count" data-filter-count aria-live="polite">
             Showing all {n(rows.length)} on this page.
           </p>
         </div>
       )}
 
-      <ul class="mt-2" data-activity-list data-chunk={VIEW_CHUNK}
+      <ul class="mp-timeline" data-activity-list data-chunk={VIEW_CHUNK}
           data-view-first={viewFirst} data-view-total={viewTotal}
           data-prev-url={pageNum > 1 ? `/m/${memberId}/${pageNum - 1}` : ""}
           data-next-url={pageNum < totalPages ? `/m/${memberId}/${pageNum + 1}` : ""}>
-        {rows.map((row) => (
+        {slot6 && (
+          <li class="tl-row"><FutureSlot phase={6} outline label="Outreach entry: date sent, status" /></li>
+        )}
+        {rows.map((row, idx) => (
           row.kind === "statement" ? (
             <StatementCard statement={row.statement} pairedVotes={row.pairedVotes}
                            filterTopic={row.policyArea ?? ""} />
@@ -525,6 +589,8 @@ const periodLabel = `${getManifest().congresses.map((c) => `${c}th`).join("–")
               absence={row.position === "not_voting" ? getAbsence(memberId, row.rollcall.id) : undefined}
               filterTopic={row.policyArea ?? ""}
               billTitle={row.billTitle}
+              slotContext={idx === ctxIdx}
+              slotAbsence={idx === absIdx}
             />
           )
         ))}
@@ -532,29 +598,26 @@ const periodLabel = `${getManifest().congresses.map((c) => `${c}th`).join("–")
     </>
   )}
 
-  <nav class="mt-6 flex flex-wrap items-center justify-between gap-3 text-sm" aria-label="Pagination"
-       data-pager hidden>
-    <a href={pageNum > 1 ? `/m/${memberId}/${pageNum - 1}` : "#"} data-pager-prev
-       class="rounded-md border border-line px-3 py-1.5 text-[13px] text-neutral-700 hover:text-text">← Newer</a>
-    <span class="text-[13px] text-neutral-500" data-pager-label aria-live="polite">
+  <nav class="mp-pager" aria-label="Pagination" data-pager hidden>
+    <a href={pageNum > 1 ? `/m/${memberId}/${pageNum - 1}` : "#"} data-pager-prev class="ui-btn ui-btn-secondary">← Newer</a>
+    <span class="mp-muted" data-pager-label aria-live="polite">
       Page {viewFirst} of {viewTotal}
     </span>
-    <a href={pageNum < totalPages ? `/m/${memberId}/${pageNum + 1}` : "#"} data-pager-next
-       class="rounded-md border border-line px-3 py-1.5 text-[13px] text-neutral-700 hover:text-text">Older →</a>
+    <a href={pageNum < totalPages ? `/m/${memberId}/${pageNum + 1}` : "#"} data-pager-next class="ui-btn ui-btn-secondary">Older →</a>
   </nav>
 
   <!-- JavaScript off: the 50-row chunking never applies, so this URL's whole slice
        is on the page and these links walk the 300-row slices instead. -->
   {totalPages > 1 && (
     <noscript>
-      <nav class="mt-6 flex items-center justify-between text-sm" aria-label="Pagination">
+      <nav class="mp-pager mp-pager-nojs" aria-label="Pagination">
         {pageNum > 1
-          ? <a href={`/m/${memberId}/${pageNum - 1}`} class="underline decoration-line underline-offset-2 hover:text-text">← Newer</a>
-          : <span class="text-neutral-300">← Newer</span>}
-        <span class="text-neutral-500">Rows {(pageNum - 1) * URL_PAGE_SIZE + 1}–{(pageNum - 1) * URL_PAGE_SIZE + rows.length} of {totalRows}</span>
+          ? <a href={`/m/${memberId}/${pageNum - 1}`} class="ui-link">← Newer</a>
+          : <span class="mp-muted">← Newer</span>}
+        <span class="mp-muted">Rows {(pageNum - 1) * URL_PAGE_SIZE + 1}–{(pageNum - 1) * URL_PAGE_SIZE + rows.length} of {totalRows}</span>
         {pageNum < totalPages
-          ? <a href={`/m/${memberId}/${pageNum + 1}`} class="underline decoration-line underline-offset-2 hover:text-text">Older →</a>
-          : <span class="text-neutral-300">Older →</span>}
+          ? <a href={`/m/${memberId}/${pageNum + 1}`} class="ui-link">Older →</a>
+          : <span class="mp-muted">Older →</span>}
       </nav>
     </noscript>
   )}
@@ -660,3 +723,133 @@ const periodLabel = `${getManifest().congresses.map((c) => `${c}th`).join("–")
     render();
   }
 </script>
+
+<style is:global>
+  /* P10 (c) member page. Phone first; the header goes two columns from 900 px. */
+  .mp-crumb { font-size: var(--text-meta); color: var(--color-ink-2); }
+
+  /* AES-15: identity and the attendance grade as one balanced header. */
+  .mp-head { margin-top: var(--space-3); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); padding-bottom: var(--space-5); border-bottom: 2px solid var(--color-ink); }
+  @media (min-width: 900px) { .mp-head { grid-template-columns: minmax(0, 1.35fr) minmax(300px, 1fr); align-items: start; } }
+  .mp-id { display: flex; align-items: flex-start; gap: var(--space-4); }
+  .mp-photo { width: 90px; height: 110px; flex: none; object-fit: cover; border: 1px solid var(--color-rule); border-radius: 2px; }
+  .mp-initials { display: flex; align-items: center; justify-content: center; background: var(--color-raised); font: 600 26px/1 var(--font-serif); color: var(--color-ink-2); }
+  .mp-id-text { min-width: 0; }
+  .mp-name { margin: 0; font: 600 30px/1.12 var(--font-serif); letter-spacing: -0.01em; color: var(--color-ink); overflow-wrap: anywhere; }
+  @media (min-width: 1024px) { .mp-name { font-size: 40px; } }
+  .mp-name-short { font-size: 26px; }
+  .mp-seat { margin: var(--space-2) 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); font-size: 15px; color: var(--color-ink); }
+  .mp-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+  .mp-since { margin: var(--space-1) 0 0; font-size: var(--text-small); color: var(--color-ink-2); }
+  .mp-actions { margin-top: var(--space-4); display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); }
+  /* 320 px: the photo plus a long button label must not push the page sideways. */
+  @media (max-width: 399px) { .mp-photo { width: 72px; height: 88px; } .mp-actions .ui-btn { white-space: normal; text-align: left; } }
+  .mp-head-short { margin-top: var(--space-3); padding-bottom: var(--space-4); border-bottom: 2px solid var(--color-ink); }
+
+  .mp-grades-top { display: grid; gap: var(--space-3); }
+  .mp-slot-overall { min-height: 120px; }
+  .mp-att { border-top: 1px solid var(--color-rule); padding-top: var(--space-3); }
+  @media (min-width: 900px) { .mp-att { border-top: 0; border-left: 1px solid var(--color-rule); padding: 0 0 0 var(--space-5); } }
+  .mp-k { margin: 0; font: 600 12px/1.3 var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-ink-2); }
+  .mp-k-n { font-weight: 400; letter-spacing: 0; text-transform: none; }
+  .mp-att-row { margin-top: var(--space-2); display: flex; align-items: center; gap: var(--space-3); }
+  .mp-letter { display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 4px; font: 700 40px/1 var(--font-sans); color: var(--color-grade-ink); background: var(--color-ink-2); }
+  .mp-g-A { background: var(--color-grade-a); }
+  .mp-g-B { background: var(--color-grade-b); }
+  .mp-g-C { background: var(--color-grade-c); }
+  .mp-g-D { background: var(--color-grade-d); }
+  .mp-g-F { background: var(--color-grade-f); }
+  .mp-rate { font: 600 32px/1 var(--font-sans); color: var(--color-ink); }
+  .mp-label { margin: var(--space-2) 0 0; font-size: 15px; font-weight: 500; color: var(--color-ink); }
+  .mp-fact { margin: var(--space-1) 0 0; font-size: var(--text-small); line-height: 1.5; color: var(--color-ink-2); }
+  .mp-bar { margin: var(--space-2) 0 0; font-size: var(--text-small); line-height: 1.5; color: var(--color-ink); }
+  .mp-notgraded { margin: var(--space-2) 0 0; font: 600 22px/1.2 var(--font-sans); color: var(--color-ink); }
+  .mp-strong { font-weight: 600; color: var(--color-ink); }
+  .mp-att-note { margin-top: var(--space-3); border-top: 1px solid var(--color-rule); padding-top: var(--space-3); font-size: var(--text-small); line-height: 1.5; color: var(--color-ink-2); }
+  .mp-att-note p { margin: 0; }
+
+  /* Section links near the top (prompt item 8). */
+  .mp-jump { margin-top: var(--space-3); display: flex; flex-wrap: wrap; gap: 0 var(--space-5); border-bottom: 1px solid var(--color-rule); }
+  .mp-jump a { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 500; color: var(--color-interact); text-decoration: underline; text-underline-offset: 3px; }
+
+  .mp-h2 { margin: var(--space-7) 0 0; padding-top: var(--space-3); border-top: 2px solid var(--color-ink); font: 600 24px/1.2 var(--font-serif); color: var(--color-ink); scroll-margin-top: var(--space-3); }
+  @media (min-width: 1024px) { .mp-h2 { font-size: 28px; } }
+  .mp-p { margin: var(--space-2) 0 0; max-width: var(--measure); font-size: 15px; line-height: 1.6; color: var(--color-ink-2); }
+  .mp-intro p { margin: var(--space-2) 0 0; max-width: var(--measure); font-size: 15px; line-height: 1.6; color: var(--color-ink-2); }
+  .mp-muted { color: var(--color-ink-2); }
+
+  /* Grades: one row per category, rules not boxes (AES-02). Consistency leads (ruling 5). */
+  .mp-cats { margin-top: var(--space-3); display: grid; gap: 0 var(--space-5); }
+  @media (min-width: 768px) { .mp-cats { grid-template-columns: 1fr 1fr; } }
+  .mp-cat { border-top: 1px solid var(--color-rule); padding: var(--space-3) 0; }
+  .mp-cat-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
+  .mp-cat-head h3 { margin: 0; font: 600 17px/1.3 var(--font-sans); color: var(--color-ink); }
+  .mp-cat-head span { font-size: var(--text-meta); color: var(--color-ink-2); }
+  .mp-cat p { margin: var(--space-1) 0 0; font-size: var(--text-small); line-height: 1.5; color: var(--color-ink-2); }
+  .mp-cat .mp-cat-link { margin-top: var(--space-2); }
+  .mp-cat-lead { margin-top: var(--space-3); border-top: 2px solid var(--color-ink); }
+  .mp-cat-lead .mp-cat-head h3 { font: 600 24px/1.2 var(--font-serif); }
+  .mp-slot-sliders { margin-top: var(--space-3); }
+
+  .mp-sec { margin-top: var(--space-5); border-top: 1px solid var(--color-rule); padding-top: var(--space-3); }
+  .mp-chart { margin-top: var(--space-4); }
+  .mp-alts { margin-top: var(--space-4); display: grid; gap: var(--space-5); }
+  @media (min-width: 900px) { .mp-alts { grid-template-columns: 1fr 1fr; } }
+  .mp-alt-k { margin: 0 0 var(--space-3); font-size: var(--text-meta); font-weight: 600; color: var(--color-ink-2); }
+
+  .mp-prio-list { margin: var(--space-2) 0 0; padding: 0; list-style: none; }
+  .mp-prio-list li { padding: var(--space-1) 0; font-size: 15px; color: var(--color-ink); }
+
+  /* The record summary: plain figures on rules (AES-02), two columns on a phone. */
+  .mp-tiles { margin-top: var(--space-5); display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--space-4); }
+  @media (min-width: 768px) { .mp-tiles { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 1024px) { .mp-tiles { grid-template-columns: repeat(5, 1fr); } }
+  .mp-tile { border-top: 1px solid var(--color-rule); padding: var(--space-3) 0; min-width: 0; }
+  .mp-tile-k { font: 600 12px/1.3 var(--font-sans); letter-spacing: 0.05em; text-transform: uppercase; color: var(--color-ink-2); text-decoration: underline; text-decoration-color: var(--color-rule-strong); text-underline-offset: 3px; }
+  .mp-tile-k:hover { color: var(--color-interact); }
+  .mp-tile-v { margin: var(--space-1) 0 0; font: 600 24px/1.2 var(--font-sans); color: var(--color-ink); }
+  .mp-tile-n { margin: var(--space-1) 0 0; font-size: var(--text-meta); line-height: 1.4; color: var(--color-ink-2); }
+
+  .mp-cmte { margin: var(--space-2) 0 0; padding: 0; list-style: none; display: grid; gap: var(--space-1); font-size: 15px; }
+  .mp-bills { display: grid; gap: 0 var(--space-6); }
+  @media (min-width: 1024px) { .mp-bills { grid-template-columns: 1fr 1fr; } }
+  .mp-bills-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
+  .mp-bill-list { margin: var(--space-3) 0 0; padding: 0; list-style: none; }
+  .mp-bill-list li { border-top: 1px solid var(--color-line-soft); padding: var(--space-2) 0; }
+  .mp-bill-list li:first-child { border-top: 0; padding-top: 0; }
+  .mp-bill-a { font-size: 15px; line-height: 1.45; color: var(--color-ink); text-decoration: underline; text-decoration-color: var(--color-rule-strong); text-underline-offset: 3px; }
+  .mp-bill-a:hover { color: var(--color-interact); text-decoration-color: currentColor; }
+  .mp-bill-meta { margin: 2px 0 0; font-size: var(--text-meta); color: var(--color-ink-2); }
+
+  /* Activity: filters, rows, pager. */
+  .mp-activity-intro { margin-top: var(--space-2); }
+  .mp-filters { margin-top: var(--space-4); display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3) var(--space-4); }
+  .mp-filters .ui-field { min-width: 0; flex: 1 1 200px; max-width: 320px; }
+  .mp-filter-count { margin: 0; font-size: var(--text-small); color: var(--color-ink-2); flex-basis: 100%; }
+  .mp-timeline { margin: var(--space-3) 0 0; padding: 0; list-style: none; border-top: 1px solid var(--color-ink); }
+  .mp-pager { margin-top: var(--space-5); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); font-size: var(--text-small); }
+  .mp-pager-nojs { min-height: 44px; }
+
+  /* AES-29: one row pattern -- status and date, title, official text, record links. */
+  .tl-row { border-bottom: 1px solid var(--color-rule); padding: var(--space-3) 0; }
+  .tl-top { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
+  .tl-pos { display: inline-block; font: 600 var(--text-meta) / 1.3 var(--font-sans); padding: 2px 8px; border-radius: 3px; color: var(--color-position); border: 1.5px solid var(--color-position); }
+  .tl-pos-yea { background: var(--color-position); color: var(--color-canvas); }
+  .tl-pos-present { border-style: dashed; }
+  .tl-pos-nv { border-style: dotted; color: var(--color-ink-2); border-color: var(--color-ink-2); }
+  .tl-pos-act { border-color: transparent; padding-left: 0; color: var(--color-ink-2); text-transform: uppercase; letter-spacing: 0.05em; font-size: 12px; }
+  .tl-date { font-size: var(--text-meta); color: var(--color-ink-2); }
+  .tl-title { margin: var(--space-2) 0 0; font: 600 16px/1.4 var(--font-sans); color: var(--color-ink); }
+  .tl-title-a { color: var(--color-ink); text-decoration: underline; text-decoration-color: var(--color-rule-strong); text-underline-offset: 3px; }
+  .tl-title-a:hover { color: var(--color-interact); text-decoration-color: currentColor; }
+  .tl-text { margin: var(--space-1) 0 0; font-size: 15px; line-height: 1.5; color: var(--color-ink-2); }
+  .tl-did { margin: var(--space-1) 0 0; font-size: 15px; font-weight: 600; color: var(--color-ink); }
+  .tl-note { margin: var(--space-1) 0 0; max-width: 70ch; font-size: var(--text-small); line-height: 1.5; color: var(--color-ink-2); }
+  .tl-k { color: var(--color-ink-2); font-weight: 600; }
+  .tl-links { margin: var(--space-2) 0 0; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font-size: var(--text-small); color: var(--color-ink-2); }
+  .tl-slot { margin-top: var(--space-2); min-height: 44px; }
+  .tl-quote { margin: var(--space-2) 0 0; border-left: 2px solid var(--color-rule-strong); padding-left: var(--space-3); font-size: 15px; font-style: italic; line-height: 1.55; color: var(--color-ink); }
+  .tl-paired { margin-top: var(--space-2); border-left: 2px solid var(--color-ink); padding-left: var(--space-3); }
+  .tl-paired ul { margin: var(--space-1) 0 0; padding: 0; list-style: none; }
+  .tl-paired li { padding: var(--space-1) 0; }
+</style>

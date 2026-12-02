@@ -18,12 +18,14 @@ const { tally, per = 10 } = Astro.props as Props;
 
 // Left to right: Democratic majority only · both · Republican majority only.
 // "Against both" is its own row underneath — it is not a point on that axis.
+// P10 (c): the party colours are the party tokens (AES-03: one job per colour); "with
+// both" and "against both" take no party colour, so they are ink and a lighter ink.
 const AXIS: { key: PartySide; color: string }[] = [
-  { key: "d_only", color: "#6f93e6" },
-  { key: "both", color: "#7fbf9a" },
-  { key: "r_only", color: "#e0736b" },
+  { key: "d_only", color: "var(--color-party-d)" },
+  { key: "both", color: "var(--color-ink)" },
+  { key: "r_only", color: "var(--color-party-r)" },
 ];
-const AGAINST: { key: PartySide; color: string } = { key: "neither", color: "#c9b06a" };
+const AGAINST: { key: PartySide; color: string } = { key: "neither", color: "var(--color-rule-strong)" };
 
 const n = (x: number) => x.toLocaleString("en-US");
 const dots = (count: number) => Math.min(240, Math.ceil(count / per));
@@ -42,8 +44,8 @@ const rows = [...AXIS, AGAINST].map((b) => ({
     {rows.map((r) => (
       <li>
         <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-          <span class="text-[13px] text-neutral-700">{r.label}</span>
-          <span class="text-[12px] tabular-nums text-neutral-500">
+          <span class="text-[14px] text-text">{r.label}</span>
+          <span class="text-[13px] tabular-nums text-neutral-500">
             {n(r.count)}{r.pct != null ? ` · ${r.pct}%` : ""}
           </span>
         </div>
@@ -58,13 +60,13 @@ const rows = [...AXIS, AGAINST].map((b) => ({
       </li>
     ))}
   </ul>
-  <p class="mt-4 max-w-[70ch] text-[11px] leading-relaxed text-neutral-500">
+  <p class="mt-4 max-w-[70ch] text-[13px] leading-relaxed text-neutral-500">
     One dot is {per} votes; the exact count is beside each line. A party's majority on
     a roll call is whichever of yea or nay it cast more of; on a tie that party has no
     majority to side with. {n(tally.placed)} of this member's recorded votes are placed
     by the rule. The other {n(tally.unplaced)} are not: a “present” or absent position
     takes no side, and some roll calls (a Speaker election, for instance) have no
     yea/nay totals at all.
-    {" "}<a href="/methods#party-majority" class="underline decoration-line underline-offset-2 hover:text-text">The full rule</a>.
+    {" "}<a href="/methods#party-majority" class="ui-link">The full rule</a>.
   </p>
 </div>

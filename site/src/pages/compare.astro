@@ -12,6 +12,7 @@ import Layout from "../components/Layout.astro";
 import Compare from "../components/Compare.tsx";
 import { getMembers, getMemberGrade, getMemberRanks, getGrades } from "../lib/data";
 import { getExplorerColumns } from "../lib/columns";
+import FutureSlot from "../components/ui/FutureSlot.astro";
 
 const members = getMembers(); // name-sorted
 const columns = getExplorerColumns(members.map((m) => m.id));
@@ -49,9 +50,13 @@ for (const m of members) {
 const bands = getGrades().attendance?.bands ?? [];
 const cThreshold = bands.find((b) => b.grade === "C")?.min ?? null;
 
+// D3 (P10 (c)): every attendance bar, so a letter beside a rate can show its range.
+const gradeBars = bands.map((b) => ({ grade: b.grade, min: b.min }));
+
 const blob = {
   columns: columns.map((c) => ({ key: c.key, short: c.short, domain: c.domain, def: c.def })),
   cThreshold,
+  bars: gradeBars,
   members: memberData,
 };
 // Escape </script> so an embedded string can never close the tag early.
@@ -60,32 +65,92 @@ const blobJson = JSON.stringify(blob).replace(/</g, "\\u003c");
 const PARTY_LABEL: Record<string, string> = { D: "D", R: "R", I: "I" };
 ---
 <Layout title="Civic Ledger — Compare members" description="Put 2–4 members of Congress side by side on attendance, cross-aisle support, vote mix, and legislative output — each measure on one honest axis.">
-  <h1 class="text-[32px] font-medium tracking-[-0.025em]">Compare members</h1>
-  <p class="mt-2 max-w-[60ch] text-[15px] leading-[1.6] text-neutral-700">
+  <h1 class="ui-title">Compare members</h1>
+  <p class="cmp-intro">
     Put two to four members side by side. Every measure is drawn on one shared axis with its
     range stated, so a cropped scale can't exaggerate a small difference. Attendance is
     measured against each member's own chamber, which the site does not rank across chambers.
   </p>
 
   <!-- Server-rendered picker (the island wires it). Present JS-off so the control is real. -->
-  <div class="mt-5 flex flex-wrap items-center gap-2">
-    <label for="cmp-add" class="text-[11px] font-medium uppercase tracking-[0.06em] text-neutral-500">Add a member</label>
-    <select id="cmp-add" class="rounded-md border border-[rgba(233,233,237,0.16)] bg-surface px-2.5 py-1.5 text-[13px] text-text focus:border-accent">
-      <option value="">Choose a member…</option>
-      {members.map((m) => (
-        <option value={m.id}>{m.name} ({PARTY_LABEL[m.party]}-{m.state}{m.district != null ? `-${m.district}` : ""})</option>
-      ))}
-    </select>
+  <div class="ui-field cmp-picker">
+    <label for="cmp-add" class="ui-field-label">Add a member</label>
+    <div class="ui-select-wrap">
+      <select id="cmp-add" class="ui-select">
+        <option value="">Choose a member…</option>
+        {members.map((m) => (
+          <option value={m.id}>{m.name} ({PARTY_LABEL[m.party]}-{m.state}{m.district != null ? `-${m.district}` : ""})</option>
+        ))}
+      </select>
+    </div>
   </div>
 
   <script type="application/json" id="cmp-data" is:inline set:html={blobJson}></script>
   <Compare client:load />
 
+  <!-- Phase 4 places (§5 Phase 10 "Slots by phase"): flag-on outlines only. -->
+  <FutureSlot phase={4} outline label="Overall grade, each member" class="cmp-slot" />
+  <FutureSlot phase={4} outline label="Five categories, each member (Consistency first)" class="cmp-slot" />
+
   <noscript>
-    <p class="mt-6 rounded-lg border border-line bg-surface p-4 text-[14px] text-neutral-700">
+    <p class="cmp-empty">
       Comparing members side by side needs JavaScript. You can still browse every member and
-      their figures at <a href="/federal" class="text-accent-300 underline">the members explorer</a>,
+      their figures at <a href="/federal" class="ui-link">the members explorer</a>,
       or open any member's full record directly.
     </p>
   </noscript>
 </Layout>
+
+<style is:global>
+  /* P10 (c) /compare. Global because the island renders after load. */
+  .cmp-intro { margin: var(--space-3) 0 0; max-width: 60ch; font-size: 15px; line-height: 1.6; color: var(--color-ink); }
+  .cmp-picker { margin-top: var(--space-5); max-width: 420px; }
+  .cmp-picker .ui-select-wrap { max-width: none; }
+  .cmp-empty { margin-top: var(--space-5); border-top: 1px solid var(--color-rule); border-bottom: 1px solid var(--color-rule); padding: var(--space-4) 0; max-width: var(--measure); font-size: 15px; line-height: 1.6; color: var(--color-ink-2); }
+  .cmp-note { margin: var(--space-3) 0 0; max-width: var(--measure); font-size: var(--text-meta); line-height: 1.5; color: var(--color-ink-2); }
+  .cmp-slot { margin-top: var(--space-5); }
+  .cmp { margin-top: var(--space-4); }
+
+  .cmp-chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+  .cmp-chip { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; padding: 0 0 0 var(--space-3); border: 1px solid var(--color-interact); border-radius: 4px; background: var(--color-interact-tint); font-size: var(--text-small); color: var(--color-ink); }
+  .cmp-x { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 42px; color: var(--color-ink-2); }
+  .cmp-x:hover { color: var(--color-ink); }
+  .cmp-more { font-size: var(--text-small); color: var(--color-ink-2); }
+  .cmp-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; flex: none; }
+
+  /* AES-30: summaries stack on a phone; wider screens put them in a row. */
+  .cmp-cards { margin-top: var(--space-4); display: grid; gap: 0 var(--space-5); border-top: 2px solid var(--color-ink); }
+  @media (min-width: 768px) { .cmp-cards { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); } }
+  .cmp-card { border-bottom: 1px solid var(--color-rule); padding: var(--space-3) 0; min-width: 0; }
+  .cmp-name { font: 600 20px/1.2 var(--font-serif); color: var(--color-ink); overflow-wrap: anywhere; }
+  .cmp-seat { margin-top: var(--space-1); display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-small); color: var(--color-ink-2); }
+  .cmp-grade { margin-top: var(--space-3); }
+  .cmp-grade-row { display: flex; align-items: center; gap: var(--space-3); }
+  .cmp-letter { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 4px; font: 700 26px/1 var(--font-sans); color: var(--color-grade-ink); }
+  .cmp-rate { font: 600 24px/1 var(--font-sans); color: var(--color-ink); }
+  .cmp-label { margin-top: var(--space-2); font-size: 15px; font-weight: 500; color: var(--color-ink); }
+  .cmp-fact { margin-top: var(--space-1); font-size: var(--text-small); line-height: 1.5; color: var(--color-ink-2); }
+  .cmp-open { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--text-small); }
+
+  .cmp-sec { margin-top: var(--space-6); border-top: 2px solid var(--color-ink); padding-top: var(--space-3); }
+  .cmp-h2 { margin: 0; font: 600 12px/1.3 var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-ink-2); }
+  .cmp-axis { margin-top: var(--space-4); display: grid; gap: var(--space-3); }
+  .cmp-axis-row { display: grid; grid-template-columns: minmax(0, 9rem) minmax(0, 1fr) 3.5rem; align-items: center; gap: var(--space-3); }
+  .cmp-axis-name { font-size: var(--text-small); color: var(--color-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cmp-track { position: relative; display: block; height: 16px; background: var(--color-track); }
+  .cmp-tick { position: absolute; top: 0; width: 1px; height: 16px; background: var(--color-ink-2); }
+  .cmp-mark { position: absolute; top: 50%; width: 12px; height: 12px; border-radius: 50%; transform: translate(-50%, -50%); box-shadow: 0 0 0 2px var(--color-canvas); }
+  .cmp-axis-v { text-align: right; font-size: var(--text-small); font-weight: 600; color: var(--color-ink); }
+
+  .cmp-measures { margin-top: var(--space-4); display: grid; gap: var(--space-4) var(--space-6); }
+  @media (min-width: 900px) { .cmp-measures { grid-template-columns: 1fr 1fr; } }
+  .cmp-measure { border-top: 1px solid var(--color-rule); padding-top: var(--space-2); min-width: 0; }
+  .cmp-measure-k { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2); font-size: 15px; font-weight: 600; color: var(--color-ink); }
+  .cmp-scale { font-size: var(--text-meta); font-weight: 400; color: var(--color-ink-2); }
+  .cmp-mrow { margin-top: var(--space-2); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px var(--space-3); align-items: baseline; }
+  .cmp-mname { font-size: var(--text-small); color: var(--color-ink-2); overflow-wrap: anywhere; }
+  .cmp-mval { font-size: var(--text-small); font-weight: 600; color: var(--color-ink); text-align: right; white-space: nowrap; }
+  .cmp-frac { margin-left: 6px; font-size: 12px; font-weight: 400; color: var(--color-ink-2); }
+  .cmp-mbar { grid-column: 1 / -1; display: block; height: 6px; background: var(--color-track); }
+  .cmp-mbar > span { display: block; height: 6px; }
+</style>

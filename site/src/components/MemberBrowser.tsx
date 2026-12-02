@@ -19,6 +19,10 @@ const LIST_ID = "member-list";
 const MAX_COMPARE = 4; // /compare is hard-capped at four members.
 
 type Col = { key: string; short: string };
+type SavedView = {
+  cmp: string[]; excl: [string, string][]; all: boolean;
+  anchor: { id: string; top: number } | null;
+};
 type SortKey = string; // "name" | "grade" | a column key
 
 function num(v: string | undefined): number | null {
@@ -41,7 +45,17 @@ export default function MemberBrowser({ total, columns }: { total: number; colum
   // show the name without a DOM lookup. `compare` is an ordered id list, capped at 4.
   const [excluded, setExcluded] = useState<Map<string, string>>(new Map());
   const [compare, setCompare] = useState<string[]>([]);
+  // D6 / AES-11 (P10 (c)): on a phone the other measures open for the whole list at once.
+  const [allMeasures, setAllMeasures] = useState(false);
   const first = useRef(true);
+  // D2 (P10 (c)): coming Back from a member page restores the reader's place in the list.
+  // The browser restores the scroll before this island has re-applied the filter, so the
+  // rows move under it. The island saves the first row in view (and the compare and
+  // set-aside picks) in THIS page's own history entry, and puts the reader back on that
+  // row once the filter is applied again. Nothing is kept beyond the tab's own
+  // Back/Forward history, and nothing is added to the URL.
+  const restoreTo = useRef<{ id: string; top: number } | null>(null);
+  const awaitingState = useRef(false);
 
   const colKeys = useMemo(() => columns.map((c) => c.key), [columns]);
 
@@ -61,6 +75,14 @@ export default function MemberBrowser({ total, columns }: { total: number; colum
     else if (so && colKeys.includes(so)) { setSort(so); setDir("desc"); }
     const query = p.get("q");
     if (query) setQ(query);
+    if (ch || pa || gr || so || query) awaitingState.current = true;
+    const saved = (window.history.state ?? {}).mb as SavedView | undefined;
+    if (saved) {
+      if (saved.cmp?.length) { setCompare(saved.cmp.slice(0, MAX_COMPARE)); awaitingState.current = true; }
+      if (saved.excl?.length) { setExcluded(new Map(saved.excl)); awaitingState.current = true; }
+      if (saved.all) { setAllMeasures(true); awaitingState.current = true; }
+      if (saved.anchor) restoreTo.current = saved.anchor;
+    }
   }, [colKeys]);
 
   // The one effect that touches the DOM: filter → sort → column visibility → header state.
@@ -141,11 +163,67 @@ export default function MemberBrowser({ total, columns }: { total: number; colum
       if (q.trim()) p.set("q", q.trim());
       if (sort !== "name") p.set("sort", sort);
       const qs = p.toString();
-      window.history.replaceState(null, "", qs ? `?${qs}` : window.location.pathname);
+      window.history.replaceState(window.history.state, "", qs ? `?${qs}` : window.location.pathname);
+    }
+
+    // D2: back on the row the reader left, once the restored filter has been applied.
+    if (restoreTo.current && !(isFirst && awaitingState.current)) {
+      const { id, top } = restoreTo.current;
+      restoreTo.current = null;
+      const row = list.querySelector<HTMLElement>(`[data-member][data-id="${id}"]`);
+      if (row && row.style.display !== "none") {
+        // Rows off screen use an estimated height (content-visibility), so one jump can
+        // land a little off once they render: re-measure and correct for a few frames.
+        let tries = 0;
+        const settle = () => {
+          const off = row.getBoundingClientRect().top - top;
+          if (Math.abs(off) >= 1) window.scrollTo(0, window.scrollY + off);
+          if (++tries < 6) requestAnimationFrame(settle);
+        };
+        requestAnimationFrame(settle);
+      }
     }
 
     first.current = false;
   }, [chamber, party, grade, q, sort, dir, hidden, excluded, colKeys]);
+
+  // D2: keep the reader's place and picks in this page's history entry (see restoreTo).
+  // Saved when the picks change, after scrolling stops, and when the page is left.
+  const saveView = () => {
+    const list = document.getElementById(LIST_ID);
+    if (!list) return;
+    let anchor: { id: string; top: number } | null = null;
+    for (const row of Array.from(list.querySelectorAll<HTMLElement>("[data-member]"))) {
+      if (row.style.display === "none") continue;
+      const r = row.getBoundingClientRect();
+      if (r.bottom > 0) { anchor = { id: row.dataset.id ?? "", top: r.top }; break; }
+    }
+    const view: SavedView = { cmp: compare, excl: [...excluded], all: allMeasures, anchor };
+    window.history.replaceState({ ...(window.history.state ?? {}), mb: view }, "");
+  };
+  const saveRef = useRef(saveView);
+  saveRef.current = saveView;
+  useEffect(() => {
+    if (!first.current) saveRef.current();
+  }, [compare, excluded, allMeasures]);
+  useEffect(() => {
+    let t: number | undefined;
+    const onScroll = () => { window.clearTimeout(t); t = window.setTimeout(() => saveRef.current(), 200); };
+    const onHide = () => saveRef.current();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("pagehide", onHide);
+    return () => {
+      window.clearTimeout(t);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("pagehide", onHide);
+    };
+  }, []);
+
+  // D6 / AES-11: the phone shows name, seat, grade and attendance; this one control opens
+  // the other measures for every row (a class on the list, read by CSS).
+  useEffect(() => {
+    document.getElementById(LIST_ID)?.classList.toggle("fd-all", allMeasures);
+  }, [allMeasures]);
 
   // Inject the per-row selection controls ON HYDRATION rather than shipping them static:
   // 637 extra static cells would grow the perf-critical initial DOM (D73/D78). Each control
@@ -291,12 +369,8 @@ export default function MemberBrowser({ total, columns }: { total: number; colum
     setExcluded((prev) => { const n = new Map(prev); n.delete(id); return n; });
   const restoreAll = () => setExcluded(new Map());
 
-  const chipBase =
-    "rounded-md border px-2.5 py-1 text-[12px] whitespace-nowrap transition-colors";
-  const chip = (active: boolean) =>
-    `${chipBase} ${active
-      ? "border-accent bg-[rgba(230,230,230,0.15)] text-text"
-      : "border-[rgba(233,233,237,0.16)] text-neutral-500 hover:text-text hover:border-[rgba(233,233,237,0.28)]"}`;
+  // AES-05: a filter is a toggle button, 44 px tall; the selected one is filled.
+  const chip = (active: boolean) => `fd-chip${active ? " fd-chip-on" : ""}`;
 
   const group = (
     label: string,
@@ -305,9 +379,9 @@ export default function MemberBrowser({ total, columns }: { total: number; colum
     set: (v: string) => void,
     opts: { v: string; l: string }[],
   ) => (
-    <div>
-      <div class="mb-1 text-[11px] font-medium uppercase tracking-[0.06em] text-neutral-500">{label}</div>
-      <div class="flex flex-wrap gap-1.5">
+    <div class="fd-group" role="group" aria-label={label}>
+      <div class="fd-ctl-k" aria-hidden="true">{label}</div>
+      <div class="fd-chips">
         {opts.map((o) => (
           <button
             type="button"
@@ -323,72 +397,80 @@ export default function MemberBrowser({ total, columns }: { total: number; colum
   );
 
   return (
-    <div class="mt-6 rounded-lg border border-line bg-surface p-4">
-      <div class="flex flex-col gap-3.5">
-        <div class="flex flex-wrap items-end gap-x-5 gap-y-3">
-          <div class="min-w-[220px] grow">
-            <label for="mb-q" class="mb-1 block text-[11px] font-medium uppercase tracking-[0.06em] text-neutral-500">Search name or state</label>
-            <input
-              id="mb-q"
-              type="search"
-              value={q}
-              placeholder="e.g. Smith or OH"
-              onInput={(e) => setQ((e.target as HTMLInputElement).value)}
-              class="w-full rounded-md border border-[rgba(233,233,237,0.16)] bg-bg px-2.5 py-1.5 text-[13px] text-text placeholder:text-neutral-500 focus:border-accent"
-            />
-          </div>
-          {group("Chamber", "chamber", chamber, setChamber, [
-            { v: "all", l: "All" }, { v: "house", l: "House" }, { v: "senate", l: "Senate" },
-          ])}
-          {group("Party", "party", party, setParty, [
-            { v: "all", l: "All" }, { v: "D", l: "Dem" }, { v: "R", l: "Rep" }, { v: "I", l: "Ind" },
-          ])}
-          {group("Attendance grade", "grade", grade, setGrade, [
-            { v: "all", l: "All" }, { v: "A", l: "A" }, { v: "B", l: "B" },
-            { v: "C", l: "C" }, { v: "D", l: "D" }, { v: "F", l: "F" },
-          ])}
-        </div>
-
-        <div class="border-t border-line-soft pt-3">
-          <div class="mb-1 text-[11px] font-medium uppercase tracking-[0.06em] text-neutral-500">Columns</div>
-          <div class="flex flex-wrap gap-1.5">
-            {columns.map((c) => {
-              const on = !hidden.has(c.key);
-              return (
-                <button
-                  type="button"
-                  data-chip="col"
-                  data-value={c.key}
-                  aria-pressed={on}
-                  onClick={() => toggleCol(c.key)}
-                  class={chip(on)}
-                >{c.short}</button>
-              );
-            })}
-          </div>
-        </div>
-
-        {excluded.size > 0 && (
-          <div class="border-t border-line-soft pt-3">
-            <div class="mb-1 text-[11px] font-medium uppercase tracking-[0.06em] text-neutral-500">Set aside by you</div>
-            <div class="flex flex-wrap items-center gap-1.5">
-              {[...excluded].map(([id, name]) => (
-                <button
-                  type="button"
-                  onClick={() => restore(id)}
-                  aria-label={`Restore ${name}`}
-                  class="rounded-md border border-dashed border-[rgba(233,233,237,0.28)] px-2.5 py-1 text-[12px] text-neutral-500 hover:text-text hover:border-[rgba(233,233,237,0.44)]"
-                >{name} <span aria-hidden="true">↺</span></button>
-              ))}
-              <button type="button" onClick={restoreAll} class="ml-1 text-[12px] text-accent-300 hover:underline">Put everyone back</button>
-            </div>
-          </div>
-        )}
+    <div class="fd-controls">
+      <div class="fd-search">
+        <label for="mb-q" class="fd-ctl-k">Search name or state</label>
+        <input
+          id="mb-q"
+          type="search"
+          value={q}
+          placeholder="e.g. Smith, Ohio or OH"
+          autocomplete="off"
+          onInput={(e) => setQ((e.target as HTMLInputElement).value)}
+          class="ui-search"
+        />
+      </div>
+      <div class="fd-filters">
+        {group("Chamber", "chamber", chamber, setChamber, [
+          { v: "all", l: "All" }, { v: "house", l: "House" }, { v: "senate", l: "Senate" },
+        ])}
+        {group("Party", "party", party, setParty, [
+          { v: "all", l: "All" }, { v: "D", l: "Dem" }, { v: "R", l: "Rep" }, { v: "I", l: "Ind" },
+        ])}
+        {group("Attendance grade", "grade", grade, setGrade, [
+          { v: "all", l: "All" }, { v: "A", l: "A" }, { v: "B", l: "B" },
+          { v: "C", l: "C" }, { v: "D", l: "D" }, { v: "F", l: "F" },
+        ])}
       </div>
 
-      <p aria-live="polite" class="mt-3 text-[12px] text-neutral-500">
-        {count === null || count === total ? `${total} members` : `${count} of ${total} members`}
-      </p>
+      <div class="fd-group fd-cols" role="group" aria-label="Columns">
+        <div class="fd-ctl-k" aria-hidden="true">Columns</div>
+        <div class="fd-chips">
+          {columns.map((c) => {
+            const on = !hidden.has(c.key);
+            return (
+              <button
+                type="button"
+                data-chip="col"
+                data-value={c.key}
+                aria-pressed={on}
+                onClick={() => toggleCol(c.key)}
+                class={chip(on)}
+              >{c.short}</button>
+            );
+          })}
+        </div>
+      </div>
+
+      {excluded.size > 0 && (
+        <div class="fd-group">
+          <div class="fd-ctl-k">Set aside by you</div>
+          <div class="fd-chips">
+            {[...excluded].map(([id, name]) => (
+              <button
+                type="button"
+                onClick={() => restore(id)}
+                aria-label={`Restore ${name}`}
+                class="fd-chip fd-chip-aside"
+              >{name} <span aria-hidden="true">↺</span></button>
+            ))}
+            <button type="button" onClick={restoreAll} class="fd-chip fd-chip-link">Put everyone back</button>
+          </div>
+        </div>
+      )}
+
+      <div class="fd-countrow">
+        <p aria-live="polite" class="fd-count">
+          {count === null || count === total ? `${total} members` : `${count} of ${total} members`}
+        </p>
+        <button
+          type="button"
+          class="fd-chip fd-phone-only"
+          aria-pressed={allMeasures}
+          aria-controls={LIST_ID}
+          onClick={() => setAllMeasures((v) => !v)}
+        >{allMeasures ? "Show fewer measures" : "Show every measure"}</button>
+      </div>
     </div>
   );
 }

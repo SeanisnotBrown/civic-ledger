@@ -12,13 +12,22 @@
 // layout containment), so a real table measured perf 0.77 on the CI runner; block-level
 // rows measured well under the budget. Column definitions come from ingest/metrics.py
 // docstrings via getExplorerColumns.
+//
+// P10 increment (c): AES-10 order (title, search and filters, results, then the
+// distribution with its explanation in a disclosure); D6 / AES-11 the phone re-lays the
+// SAME rows with CSS (no second copy, no per-row control added); AES-12 a quieter desktop
+// table; D1 a row's search text carries the state's full name; D3 the grade bars printed
+// beside the list, read from data/grades.
 import Layout from "../../components/Layout.astro";
 import MemberBrowser from "../../components/MemberBrowser.tsx";
 import Histogram from "../../components/charts/Histogram.astro";
 import BandLegend from "../../components/charts/BandLegend.astro";
+import FutureSlot from "../../components/ui/FutureSlot.astro";
 import { getMembers, getMemberGrade, getManifest, getGrades } from "../../lib/data";
 import { getExplorerColumns } from "../../lib/columns";
-import { ordinal } from "../../lib/display";
+import { ordinal, gradeRange, type GradeBar } from "../../lib/display";
+import { STATE_NAME } from "../../lib/states";
+import { showFutureSlot } from "../../lib/flags";
 
 const members = getMembers(); // already name-sorted (localeCompare)
 const manifest = getManifest();
@@ -46,88 +55,81 @@ const periodLabel = congresses.length
   : "the covered Congresses";
 const fmtInt = (x: number) => x.toLocaleString("en-US");
 
-// The attendance distribution. It moved here from the homepage on the owner's
-// second P2 review: it is a chart about these members, and each band is a link
-// that pre-filters the grid directly below it. Grade band colours mirror
-// --color-grade-* (global.css), keyed by the ratified letter.
-const GRADE_HEX: Record<string, string> = {
-  A: "#7fbf9a", B: "#b5c46c", C: "#c9b06a", D: "#d99a6b", F: "#d96b7a",
+// The attendance distribution. It moved here from the homepage on the owner's second P2
+// review: it is a chart about these members, and each band is a link that pre-filters the
+// list. Grade band colours are the grade tokens (global.css), keyed by the ratified letter.
+const GRADE_VAR: Record<string, string> = {
+  A: "var(--color-grade-a)", B: "var(--color-grade-b)", C: "var(--color-grade-c)",
+  D: "var(--color-grade-d)", F: "var(--color-grade-f)",
 };
 const att = getGrades().attendance;
 const bandCounts = att
   ? att.bands.map((b) => ({
-      grade: b.grade, label: b.label, color: GRADE_HEX[b.grade],
+      grade: b.grade, label: b.label, color: GRADE_VAR[b.grade],
       count: Object.values(att.members).filter((e) => e.grade === b.grade).length,
     }))
   : [];
 const histBands = att
-  ? att.bands.map((b) => ({ grade: b.grade, min: b.min, color: GRADE_HEX[b.grade] }))
+  ? att.bands.map((b) => ({ grade: b.grade, min: b.min, color: GRADE_VAR[b.grade] }))
   : [];
 const attValues = att ? Object.values(att.members).map((e) => e.value) : [];
 const gradedTotal = att ? Object.keys(att.members).length : 0;
 const setAside = att ? Object.keys(att.exceptions).length : 0;
+
+// D3: the published bars, printed beside the list so a letter next to a rate can be read
+// against its bar. Read from data/grades, never typed in.
+const bars: GradeBar[] = att ? att.bands.map((b) => ({ grade: b.grade, min: b.min })) : [];
+const barLine = att ? att.bands.map((b) => ({ grade: b.grade, range: gradeRange(b.grade, bars) })) : [];
+
+// D6 / AES-11: on a phone each row shows name and seat on the left, grade and attendance
+// on the right; the other measures open for the whole list at once (ONE control in the
+// island, never one per row). Their phone labels come from the column model, so they
+// cannot drift from the desktop headers. With JavaScript off there is no control, so the
+// <noscript> rule shows them all.
+const labelRules = (scope: string) => columns
+  .filter((c) => c.key !== "att")
+  .map((c) => `${scope} .row [data-col="${c.key}"]::after{content:${JSON.stringify(c.short)}}`)
+  .join("");
+const phoneLabelCss = `@media (max-width:767px){${labelRules("#member-list.fd-all")}}`;
+const noJsCss = `@media (max-width:767px){#member-list .row .c-metric{display:flex !important}${labelRules("#member-list")}}`;
+const p4 = showFutureSlot(4);
 ---
 <Layout title="Civic Ledger — Federal members" description="Every member of the U.S. House and Senate — attendance, cross-aisle support, vote mix, and legislative output, sortable and filterable.">
-  <div class="flex flex-wrap items-end justify-between gap-3">
-    <div class="flex flex-wrap items-end gap-x-3 gap-y-1">
-      <h1 class="text-[32px] font-medium tracking-[-0.025em]">Members explorer</h1>
-      <p class="text-[13px] text-neutral-500">{fmtInt(members.length)} members · {periodLabel}</p>
-    </div>
-    {/* The MemberBrowser island sets href/count and unhides this once two members are picked
-       for comparison. Static <a hidden> so it's a real link (no author display, so the UA
-       [hidden]{display:none} applies cleanly) and JS-off it simply stays hidden. */}
-    <a
-      id="mb-compare"
-      href="/compare"
-      hidden
-      class="rounded-md border border-accent bg-[rgba(230,230,230,0.15)] px-3 py-1.5 text-[13px] font-medium text-text hover:bg-[rgba(230,230,230,0.24)]"
-    >Compare selected (<span data-cmp-n>0</span>)</a>
+  <div class="fd-head">
+    <h1 class="ui-title">Members explorer</h1>
+    <p class="fd-meta">{fmtInt(members.length)} members · {periodLabel}</p>
   </div>
-  <p class="mt-2 max-w-[62ch] text-[15px] leading-[1.6] text-neutral-700">
+  <p class="fd-intro">
     Every member of the U.S. House and Senate serving in {periodLabel}. Filter by chamber,
     party or attendance grade, search by name or state, and sort by any column. Attendance
     is graded A–F against fixed thresholds
-    <a href="/methods#grade-attendance" class="text-accent-300 underline underline-offset-2">published on the methodology page</a>;
+    <a href="/methods#grade-attendance" class="ui-link">published on the methodology page</a>;
     the same standard applies to everyone. Non-voting delegates appear but are not graded on
     attendance — they cannot vote on final passage, so their record is not comparable.
   </p>
 
-  {/* V2-11 task 7: the entry point to the topic tree and the activity feed. Without a
-     link from here the /topics index is reachable only from a topic page's own
-     breadcrumb, i.e. orphaned — a reader would have to find a bill first. */}
-  <p class="mt-3 text-[14px] text-neutral-600">
-    Following legislation rather than members?
-    <a href="/topics" class="text-accent-300 underline underline-offset-2">Browse bills by topic</a>
-    — the government's own policy areas and subject terms, each with a feed — or take the
-    <a href="/feed.xml" class="text-accent-300 underline underline-offset-2">feed of all legislative activity</a>.
-  </p>
-
-  {att && (
-    <div class="mt-5 rounded-lg border border-line bg-surface p-5 sm:p-[22px]">
-      <div class="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 class="text-[11px] font-medium uppercase tracking-[0.1em] text-neutral-500">Attendance, every graded member</h2>
-        <span class="text-[12px] text-neutral-500">{fmtInt(gradedTotal)} members · {setAside} set aside</span>
-      </div>
-      <div class="mt-4">
-        <Histogram values={attValues} bands={histBands} />
-      </div>
-      <div class="mt-5">
-        <BandLegend bands={bandCounts} />
-      </div>
-      <p class="mt-4 max-w-[68ch] text-[12px] leading-relaxed text-neutral-500">
-        Each bar counts members whose attendance falls in a 2.5-point range; bar colour
-        follows the grade band of that range. Select a band to filter the list below to
-        those members. Grades use fixed, published thresholds —
-        <a href="/methods#grade-attendance" class="text-accent-300 underline decoration-accent-700 underline-offset-2 hover:text-text">how attendance is graded</a>.
-      </p>
-    </div>
-  )}
+  {/* The MemberBrowser island sets href/count and unhides this once two members are picked
+     for comparison. Static <a hidden> so it's a real link (the UA [hidden]{display:none}
+     applies cleanly) and JS-off it simply stays hidden. On a phone it sits at the bottom
+     of the screen while it is shown, so it can be reached from any row of the list. */}
+  <a id="mb-compare" href="/compare" hidden class="ui-btn ui-btn-primary fd-compare">Compare selected (<span data-cmp-n>0</span>)</a>
 
   <MemberBrowser client:idle total={members.length} columns={columns.map((c) => ({ key: c.key, short: c.short }))} />
 
-  <div class="mt-4 overflow-x-auto rounded-lg border border-line bg-surface">
-    <div id="member-list" role="table" aria-label="Federal members" class="ledger text-left">
-      <div role="row" class="hrow border-b border-line">
+  {barLine.length > 0 && (
+    <p class="fd-bars">
+      <span class="fd-bars-k">Attendance grade bars:</span>
+      {barLine.map((b) => (
+        <span class="fd-bar"><b>{b.grade}</b> {b.range}</span>
+      ))}
+      <a href="/methods#grade-attendance" class="ui-link">How attendance is graded</a>
+      <a href="#att-dist" class="ui-link">The chart of every graded member</a>
+    </p>
+  )}
+
+  <div class="fd-table">
+    <div id="member-list" role="table" aria-label="Federal members" class="ledger">
+      <div role="row" class="hrow">
         <div role="columnheader" class="cell c-name th-lbl">
           <button type="button" data-sort="name" class="hdr-btn">Member<span class="arrow" aria-hidden="true"></span></button>
         </div>
@@ -141,6 +143,9 @@ const setAside = att ? Object.keys(att.exceptions).length : 0;
             <span class="sub tabular-nums">med {c.median}</span>
           </div>
         ))}
+        {p4 && (
+          <div role="columnheader" class="cell c-p4"><FutureSlot phase={4} inline outline label="Overall" /></div>
+        )}
       </div>
 
       {rows.map((r) => (
@@ -152,23 +157,19 @@ const setAside = att ? Object.keys(att.exceptions).length : 0;
           data-party={r.party}
           data-grade={r.gradeLetter ?? ""}
           data-name={r.name}
-          data-search={`${r.name} ${r.state}`.toLowerCase()}
+          data-search={`${r.name} ${r.state} ${STATE_NAME[r.state] ?? ""}`.toLowerCase()}
           data-att={r.cells[0].sort ?? ""}
           data-cross={r.cells[1].sort ?? ""}
           data-yea={r.cells[2].sort ?? ""}
           data-spon={r.cells[3].sort ?? ""}
           data-cospon={r.cells[4].sort ?? ""}
           data-law={r.cells[5].sort ?? ""}
-          class="row border-b border-line-soft"
+          class="row"
         >
-          <div role="cell" class="cell c-name">
-            <a href={`/m/${r.id}/1`} class="font-medium text-text underline decoration-transparent underline-offset-2 hover:decoration-line">{r.name}</a>
-          </div>
-          <div role="cell" class="cell c-seat whitespace-nowrap text-[12px] text-neutral-500">
-            <span class="dot" aria-hidden="true" style={`background:${PARTY_COLOR[r.party]}`}></span>{PARTY_INITIAL[r.party]} · {r.state}{r.district != null ? `-${r.district}` : ""}
-          </div>
-          <div role="cell" class:list={["cell c-grade gr text-[13px] tabular-nums", r.gradeLetter ? `gr-${r.gradeLetter}` : ""]}>
-            {r.gradeLetter ?? "—"}
+          <div role="cell" class="cell c-name"><a href={`/m/${r.id}/1`}>{r.name}</a></div>
+          <div role="cell" class="cell c-seat"><span class="dot" aria-hidden="true" style={`background:${PARTY_COLOR[r.party]}`}></span>{PARTY_INITIAL[r.party]} · {r.state}{r.district != null ? `-${r.district}` : ""}</div>
+          <div role="cell" class:list={["cell c-grade", r.gradeLetter ? `gr gr-${r.gradeLetter}` : "gr-none"]}>
+            <span class="gr-l" aria-hidden={r.gradeLetter ? undefined : "true"}>{r.gradeLetter ?? "—"}</span>
             {r.gradeLabel ? (
               <span class="sr-only" data-grade-label>{r.gradeLabel}</span>
             ) : r.exceptionLabel ? (
@@ -181,95 +182,233 @@ const setAside = att ? Object.keys(att.exceptions).length : 0;
             <div
               role="cell"
               data-col={c.key}
-              class:list={["cell c-metric mc text-[12px] tabular-nums", c.barClass]}
+              class:list={["cell c-metric mc tabular-nums", c.barClass]}
               style={c.barColor ? `--f:${c.fill}%;--bar:${c.barColor}` : `--f:${c.fill}%`}
             >{c.display}{c.fraction && <i>{c.fraction}</i>}</div>
           ))}
+          {p4 && (
+            <div role="cell" class="cell c-p4"><FutureSlot phase={4} inline outline label="—" /></div>
+          )}
         </div>
       ))}
     </div>
   </div>
+  <style is:inline set:html={phoneLabelCss}></style>
+  <noscript><style is:inline set:html={noJsCss}></style></noscript>
 
-  <section class="mt-4 rounded-lg border border-line bg-surface p-5" aria-labelledby="defs-h">
-    <h2 id="defs-h" class="text-[11px] font-medium uppercase tracking-[0.1em] text-neutral-500">What each column counts</h2>
-    <div class="mt-3 grid gap-3 sm:grid-cols-2">
+  <section class="fd-defs" aria-labelledby="defs-h">
+    <h2 id="defs-h" class="fd-h2">What each column counts</h2>
+    <div class="fd-defs-grid">
       {columns.map((c) => (
-        <div data-col={c.key} class="border-l-2 border-accent-700 pl-3">
-          <div class="text-[13px] text-text">{c.full} <span class="text-neutral-500">· scale {c.domain}</span></div>
-          <p class="mt-0.5 text-[12px] leading-relaxed text-neutral-500">{c.def}</p>
+        <div data-col={c.key} class="fd-def">
+          <div class="fd-def-k">{c.full} <span>· scale {c.domain}</span></div>
+          <p>{c.def}</p>
         </div>
       ))}
     </div>
   </section>
+
+  {att && (
+    <section class="fd-dist" id="att-dist" aria-labelledby="att-dist-h">
+      <div class="fd-dist-head">
+        <h2 id="att-dist-h" class="fd-h2">Attendance, every graded member</h2>
+        <span class="fd-dist-n">{fmtInt(gradedTotal)} members · {setAside} set aside</span>
+      </div>
+      <div class="fd-hist">
+        <Histogram values={attValues} bands={histBands} />
+      </div>
+      <div class="fd-legend">
+        <BandLegend bands={bandCounts} />
+      </div>
+      <details class="ui-disclosure fd-explain">
+        <summary>How to read this chart</summary>
+        <div class="ui-disclosure-body">
+          Each bar counts members whose attendance falls in a 2.5-point range; bar colour
+          follows the grade band of that range. Select a band to filter the list above to
+          those members. Grades use fixed, published thresholds —
+          <a href="/methods#grade-attendance" class="ui-link">how attendance is graded</a>.
+        </div>
+      </details>
+    </section>
+  )}
+
+  {/* V2-11 task 7: the entry point to the topic tree and the activity feed. Without a
+     link from here the /topics index is reachable only from a topic page's own
+     breadcrumb, i.e. orphaned — a reader would have to find a bill first. */}
+  <p class="fd-topics">
+    Following legislation rather than members?
+    <a href="/topics" class="ui-link">Browse bills by topic</a>
+    — the government's own policy areas and subject terms, each with a feed — or take the
+    <a href="/feed.xml" class="ui-link">feed of all legislative activity</a>.
+  </p>
 </Layout>
 
-<style>
-  /* An ARIA grid of divs (NOT a <table>) so `content-visibility` can skip off-screen rows —
-     table-row boxes cannot establish layout containment, which is why the real-table build
-     measured 0.77 on CI (D78). Rows are flex; cells have fixed flex bases so columns line up
-     without the browser measuring every row (which pairs with content-visibility). */
+<style is:global>
+  /* P10 (c) /federal. Global (not scoped) because the island injects the compare and
+     set-aside cells after load, and a scoped rule never reaches injected elements. */
+  .fd-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); }
+  .fd-meta { margin: 0; font-size: var(--text-meta); color: var(--color-ink-2); }
+  .fd-intro { margin: var(--space-3) 0 0; max-width: var(--measure); font-size: 15px; line-height: 1.6; color: var(--color-ink); }
+  .fd-h2 { font-family: var(--font-sans); font-size: var(--text-meta); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-ink-2); margin: 0; }
+
+  /* The compare link: in the flow on a wide screen, pinned to the bottom on a phone. */
+  .fd-compare[hidden] { display: none; }
+  .fd-compare { margin-top: var(--space-4); }
+  @media (max-width: 767px) {
+    .fd-compare:not([hidden]) {
+      position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 30;
+      margin: 0; box-shadow: 0 0 0 4px var(--color-canvas);
+    }
+  }
+
+  /* The controls (MemberBrowser island). AES-10: search and the essential filters come
+     straight after the title; AES-05: every filter is a 44 px toggle button. */
+  .fd-controls { margin-top: var(--space-5); display: grid; gap: var(--space-4); }
+  .fd-search .ui-search { max-width: 480px; }
+  .fd-ctl-k { display: block; margin: 0 0 var(--space-2); font: 600 12px/1.3 var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-ink-2); }
+  .fd-filters { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-5); }
+  .fd-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .fd-chip {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 44px; min-width: 44px;
+    justify-content: center; padding: 0 var(--space-3); border: 1px solid var(--color-rule-strong);
+    border-radius: 4px; background: var(--color-raised); font-size: var(--text-small);
+    color: var(--color-ink); white-space: nowrap;
+  }
+  .fd-chip:hover { border-color: var(--color-ink); }
+  .fd-chip-on, .fd-chip[aria-pressed="true"] { background: var(--color-interact); border-color: var(--color-interact); color: var(--color-interact-ink); }
+  .fd-chip-aside { border-style: dashed; background: transparent; color: var(--color-ink-2); }
+  .fd-chip-link { border-color: transparent; background: transparent; color: var(--color-interact); text-decoration: underline; text-underline-offset: 3px; }
+  .fd-cols .fd-chip { min-height: 36px; font-size: var(--text-meta); }
+  .fd-countrow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+  .fd-count { margin: 0; font-size: var(--text-small); color: var(--color-ink-2); }
+  @media (min-width: 768px) { .fd-phone-only { display: none; } }
+  @media (max-width: 767px) { .fd-cols { display: none; } }
+
+  /* D3: the bars, one compact line. */
+  .fd-bars { margin: var(--space-4) 0 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--space-3); font-size: var(--text-meta); line-height: 1.5; color: var(--color-ink-2); }
+  .fd-bars-k { font-weight: 600; color: var(--color-ink); }
+  /* Tap targets: each link a full 32 px row, so the two never crowd (Lighthouse target-size). */
+  .fd-bars a { display: inline-flex; align-items: center; min-height: 32px; }
+  .fd-bar b { color: var(--color-ink); font-weight: 600; }
+
+  /* The list. An ARIA grid of divs; rows are flex with fixed cell bases so columns line up
+     without the browser measuring every row (pairs with content-visibility, D78). */
+  .fd-table { margin-top: var(--space-3); overflow-x: auto; border-top: 2px solid var(--color-ink); }
   .ledger { min-width: 960px; }
-  .hrow, .row { display: flex; align-items: stretch; }
-  .cell { padding: 8px; min-width: 0; }
+  #member-list .hrow, #member-list .row { display: flex; align-items: stretch; position: relative; padding-left: 40px; padding-right: 36px; }
+  #member-list .cell { padding: 8px; min-width: 0; }
+  #member-list .hrow { border-bottom: 1px solid var(--color-ink); }
+  #member-list .row { border-bottom: 1px solid var(--color-line-soft); content-visibility: auto; contain-intrinsic-size: auto 44px; }
+  #member-list .row:hover { background: var(--color-raised); }
 
-  /* Interactive control gutters — compare-select (left, 30px) and exclude (right, 24px) —
-     are reserved STATICALLY so the MemberBrowser island can drop absolutely-positioned
-     controls into them on hydration with ZERO layout shift (the flex row never reflows;
-     CLS is 25% of the mobile-perf score, D78's runner fails at the margin). JS-off the
-     gutters are simply empty. The controls are role="cell"/columnheader wrappers so the
-     ARIA grid keeps a valid child structure (a bare <button> child of role="row" fails
-     axe aria-required-children). */
-  .hrow, .row { position: relative; padding-left: 30px; padding-right: 24px; }
-  .c-cmp, .c-excl { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; justify-content: center; }
-  .c-cmp { left: 0; width: 30px; }
-  .c-excl { right: 0; width: 24px; }
-  .c-cmp button, .c-excl button {
+  /* Compare (left) and set-aside (right) controls: their own cells, reserved statically so
+     the island's injection on hydration shifts nothing (CLS). */
+  #member-list .c-cmp, #member-list .c-excl { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; justify-content: center; padding: 0; }
+  #member-list .c-cmp { left: 0; width: 40px; border-right: 1px solid var(--color-line-soft); }
+  #member-list .c-excl { right: 0; width: 36px; border-left: 1px solid var(--color-line-soft); }
+  #member-list .hrow .c-cmp, #member-list .hrow .c-excl { border-color: transparent; }
+  #member-list .c-cmp button, #member-list .c-excl button {
     display: inline-flex; align-items: center; justify-content: center;
-    width: 20px; height: 20px; border-radius: 4px; font-size: 12px; line-height: 1;
-    color: var(--color-neutral-500);
+    width: 32px; height: 32px; border-radius: 4px; font-size: 15px; line-height: 1;
+    color: var(--color-ink-2); border: 1px solid transparent;
   }
-  .c-cmp button:hover, .c-excl button:hover { color: var(--color-text); background: rgba(233,233,237,0.08); }
-  .c-cmp button[aria-pressed="true"] { color: var(--color-accent-300); box-shadow: inset 0 0 0 1px var(--color-accent); }
-  .c-name { flex: 1 1 150px; min-width: 150px; display: flex; align-items: center; }
-  .c-seat { flex: 0 0 108px; display: flex; align-items: center; }
-  .c-grade { flex: 0 0 58px; display: flex; align-items: center; }
-  .c-metric { flex: 0 0 92px; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; text-align: right; }
-  .hrow .c-metric { justify-content: flex-end; }
+  #member-list .c-cmp button { border-color: var(--color-rule-strong); color: var(--color-interact); }
+  #member-list .c-cmp button:hover, #member-list .c-excl button:hover { color: var(--color-ink); background: var(--color-interact-tint); }
+  #member-list .c-cmp button[aria-pressed="true"] { background: var(--color-interact); border-color: var(--color-interact); color: var(--color-interact-ink); }
+  #member-list .c-cmp button:disabled { opacity: 0.4; cursor: not-allowed; }
 
-  /* Skip layout + paint for the ~620 off-screen rows. `auto` remembers each row's real
-     height after first render; the header row is NEVER contained. */
-  .row { content-visibility: auto; contain-intrinsic-size: auto 38px; }
-  .row:hover { background: rgba(233,233,237,0.05); }
+  #member-list .c-name { flex: 1 1 170px; min-width: 170px; display: flex; align-items: center; }
+  #member-list .c-name a { font-size: 15px; font-weight: 600; color: var(--color-ink); text-decoration: none; }
+  #member-list .c-name a:hover { color: var(--color-interact); text-decoration: underline; text-underline-offset: 3px; }
+  #member-list .c-seat { flex: 0 0 104px; display: flex; align-items: center; white-space: nowrap; font-size: var(--text-meta); color: var(--color-ink-2); }
+  #member-list .c-grade { flex: 0 0 56px; display: flex; align-items: center; }
+  #member-list .c-metric { flex: 0 0 92px; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; text-align: right; }
+  #member-list .hrow .c-metric { justify-content: flex-end; }
+  #member-list .c-p4 { flex: 0 0 96px; display: flex; align-items: center; }
+  #member-list .c-p4 .ui-slot-outline { min-height: 28px; width: 100%; padding: 2px 4px; }
 
-  .th-lbl { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-neutral-500); }
-  .hrow .cell { padding-top: 10px; padding-bottom: 10px; }
-  .hdr-btn { display: inline-flex; align-items: center; gap: 4px; color: var(--color-neutral-500); }
-  .hdr-btn:hover { color: var(--color-text); }
-  .hdr-btn[data-active] { color: var(--color-accent-300); }
-  .hdr-btn[data-active][data-dir="desc"] .arrow::after { content: " \2193"; }
-  .hdr-btn[data-active][data-dir="asc"] .arrow::after { content: " \2191"; }
-  .sub { display: block; margin-top: 2px; font-size: 10px; color: var(--color-neutral-500); }
+  #member-list .th-lbl { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-ink-2); }
+  #member-list .hrow .cell { padding-top: 10px; padding-bottom: 10px; }
+  #member-list .hdr-btn { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; color: var(--color-ink-2); text-transform: inherit; letter-spacing: inherit; font: inherit; }
+  #member-list .hdr-btn:hover { color: var(--color-ink); }
+  #member-list .hdr-btn[data-active] { color: var(--color-interact); }
+  #member-list .hdr-btn[data-active][data-dir="desc"] .arrow::after { content: " \2193"; }
+  #member-list .hdr-btn[data-active][data-dir="asc"] .arrow::after { content: " \2191"; }
+  #member-list .sub { display: block; margin-top: 2px; font-size: 11px; font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--color-ink-2); }
 
-  .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; flex: none; }
+  #member-list .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; flex: none; }
 
-  /* grade cell: neutral letter (keeps AA contrast) + a subtle band tint conveying colour. */
-  .gr { color: var(--color-text); }
-  .gr-A { background: rgba(127,191,154,0.12); }
-  .gr-B { background: rgba(181,196,108,0.12); }
-  .gr-C { background: rgba(201,176,106,0.12); }
-  .gr-D { background: rgba(217,154,107,0.12); }
-  .gr-F { background: rgba(217,107,122,0.13); }
+  /* The grade: a filled square in the grade's own colour (AES-03: grade colours never
+     overlap party red and blue), the letter on it. Ungraded: an em dash. */
+  #member-list .gr-l { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 4px; font-weight: 700; font-size: 15px; color: var(--color-ink-2); }
+  #member-list .gr .gr-l { color: var(--color-grade-ink); }
+  #member-list .gr-A .gr-l { background: var(--color-grade-a); }
+  #member-list .gr-B .gr-l { background: var(--color-grade-b); }
+  #member-list .gr-C .gr-l { background: var(--color-grade-c); }
+  #member-list .gr-D .gr-l { background: var(--color-grade-d); }
+  #member-list .gr-F .gr-l { background: var(--color-grade-f); }
 
-  /* metric cell: value + optional fraction, with a magnitude bar drawn as ::before
-     (0 DOM nodes) at the bottom of the cell. */
-  .mc { position: relative; color: rgba(233,233,237,0.85); }
-  .mc i { font-style: normal; margin-left: 4px; font-size: 10px; color: var(--color-neutral-500); }
-  .mc::before {
-    content: ""; position: absolute; left: 0; bottom: 0; height: 3px;
-    width: var(--f, 0%); background: var(--bar, var(--color-accent));
-    opacity: 0.85; border-radius: 0 2px 2px 0;
+  /* Metric cell: value + the always-visible denominator, and a thin magnitude bar drawn as
+     ::before (0 DOM nodes). AES-12: attendance carries the weight; the rest is quieter. */
+  #member-list .mc { position: relative; font-size: var(--text-meta); color: var(--color-ink-2); }
+  #member-list .mc[data-col="att"] { font-size: 15px; font-weight: 600; color: var(--color-ink); }
+  #member-list .mc i { font-style: normal; margin-left: 4px; font-size: 11px; font-weight: 400; color: var(--color-ink-2); }
+  #member-list .mc::before {
+    content: ""; position: absolute; left: 0; bottom: 0; height: 2px;
+    width: var(--f, 0%);
+    background: var(--bar, var(--color-ink-2)); opacity: 0.55;
   }
-  .bar-acc { --bar: var(--color-accent); }
-  .bar-cross { --bar: var(--color-accent-300); }
-  .bar-yea { --bar: var(--color-pos-yea); }
+  #member-list .mc[data-col="att"]::before { height: 3px; opacity: 0.9; }
+  .bar-acc, .bar-cross, .bar-yea { --bar: var(--color-ink-2); }
+
+  /* D6 / AES-11: the phone. The SAME rows, re-laid: name and seat on the left, grade and
+     attendance on the right. The other measures open for the whole list (.fd-all). */
+  @media (max-width: 767px) {
+    .fd-table { overflow-x: visible; }
+    .ledger { min-width: 0; }
+    #member-list .row {
+      display: grid; grid-template-columns: minmax(0, 1fr) auto auto; column-gap: var(--space-2);
+      align-items: center; padding-left: 44px; padding-right: 40px; contain-intrinsic-size: auto 60px;
+    }
+    #member-list .c-cmp { width: 44px; }
+    #member-list .c-excl { width: 40px; }
+    #member-list .row .cell { padding: 6px 0; }
+    #member-list .row .c-name { grid-column: 1; grid-row: 1; min-width: 0; padding-bottom: 0; }
+    #member-list .row .c-name a { overflow-wrap: anywhere; }
+    #member-list .row .c-seat { grid-column: 1; grid-row: 2; padding-top: 0; }
+    #member-list .row .c-grade { grid-column: 2; grid-row: 1 / span 2; }
+    #member-list .row .c-metric[data-col="att"] { grid-column: 3; grid-row: 1 / span 2; min-width: 64px; }
+    #member-list .row .c-metric:not([data-col="att"]) { display: none; }
+    #member-list.fd-all .row .c-metric:not([data-col="att"]) {
+      display: flex; grid-column: 1 / -1; flex-direction: row; justify-content: flex-start;
+      align-items: baseline; gap: var(--space-2); padding: 2px 0; text-align: left;
+    }
+    #member-list .row .c-metric:not([data-col="att"])::after { order: -1; min-width: 96px; font-size: 12px; color: var(--color-ink-2); }
+    #member-list .row .c-metric:not([data-col="att"])::before { display: none; }
+    #member-list .row .c-p4 { grid-column: 1 / -1; }
+    /* Header: the sort controls wrap instead of sitting in table columns. */
+    #member-list .hrow { flex-wrap: wrap; padding-left: 44px; padding-right: 40px; }
+    #member-list .hrow .c-seat { display: none; }
+    #member-list .hrow .c-name { flex: 1 1 auto; min-width: 0; }
+    #member-list .hrow .c-grade, #member-list .hrow .c-metric { flex: 0 0 auto; }
+    #member-list .hrow .c-metric:not([data-col="att"]) { display: none; }
+    #member-list.fd-all .hrow .c-metric:not([data-col="att"]) { display: flex; }
+    #member-list .hrow .sub { display: none; }
+  }
+
+  /* Definitions, the distribution, the topics line. */
+  .fd-defs { margin-top: var(--space-6); border-top: 1px solid var(--color-rule); padding-top: var(--space-4); }
+  .fd-defs-grid { margin-top: var(--space-3); display: grid; gap: var(--space-3) var(--space-5); }
+  @media (min-width: 768px) { .fd-defs-grid { grid-template-columns: 1fr 1fr; } }
+  .fd-def { border-left: 2px solid var(--color-rule-strong); padding-left: var(--space-3); }
+  .fd-def-k { font-size: var(--text-small); font-weight: 600; color: var(--color-ink); }
+  .fd-def-k span { font-weight: 400; color: var(--color-ink-2); }
+  .fd-def p { margin: 2px 0 0; font-size: var(--text-meta); line-height: 1.5; color: var(--color-ink-2); }
+  .fd-dist { margin-top: var(--space-6); border-top: 2px solid var(--color-ink); padding-top: var(--space-4); }
+  .fd-dist-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
+  .fd-dist-n { font-size: var(--text-meta); color: var(--color-ink-2); }
+  .fd-hist { margin-top: var(--space-4); }
+  .fd-legend { margin-top: var(--space-4); }
+  .fd-explain { margin-top: var(--space-4); }
+  .fd-topics { margin: var(--space-6) 0 0; max-width: var(--measure); font-size: var(--text-small); line-height: 1.55; color: var(--color-ink-2); }
 </style>

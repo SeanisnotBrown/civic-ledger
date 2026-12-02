@@ -214,3 +214,24 @@ Run 2026-12-01, 14:54–16:05, on a fresh flag-off build of this commit's site c
      it to the member timeline and bill pages.
    - Change: say what to move.
    - Reject: rows go back to today's layout in the new colors.
+
+## Owner answers, 2026-12-02
+
+Sean, 2026-12-02 ~12:45 CT, through the copilot. **(b) approved.** All six open choices
+as built, except choice 4:
+
+1. Demo label: kept, "Illustration · How the site works. No real member, statement, vote
+   or grade is shown."
+2. Demo card: no grade mark in the public build; the "B" stays review build only.
+3. AES-09: accepted (one prominent link, two quiet text links).
+4. The two links to `/federal`: the picker line's "Or search every member by name →" link
+   is **dropped**. "Look up a politician" stays, and so does the members-in-office count
+   line, which now reads "<N> members currently in office."
+5. Name-search alternative: rejected, as ratified (P10-Q7). It stays in the review build
+   only.
+6. AES-29 row: applied. Increments (c) and (d) carry it to the member timeline and bill
+   pages.
+
+The one string change: "Or search every member by name →" removed from the homepage
+(`site/src/pages/index.astro`, the `home-serving` paragraph). `after-home-390.png` and
+`after-home-1440.png` are retaken to show it.

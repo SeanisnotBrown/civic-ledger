@@ -211,13 +211,21 @@ All additions; no assertion deleted or weakened; no existing selector changed.
 
 ## Acceptance (flag-off build, from the worktree root)
 
-**Status: acceptance not finished.** The owner stopped the session at 2026-12-02 16:21 CT.
-Results below are the runs that actually finished; the rest are marked not run.
+**Status: every item green, finished 2026-12-03.** The owner stopped the first session at
+2026-12-02 16:21 CT with items 3, 7, 8 and the screenshots left; they were run on
+2026-12-03 against the same code (HEAD `6c416f3b7`, no site file changed since). Each
+figure carries the date it was measured. Items 1, 2, 4 and 5 are the 2026-12-02 runs on the
+final code; the flag-off site was rebuilt on 2026-12-03 (13,193 pages, exit 0) before the
+2026-12-03 runs.
 
-1. `uv run ruff check .`: **pass** ("All checks passed!"), on the final code.
-2. `cd site && npm run build`: **pass** (13,193 pages), on the final code.
-3. `uv run checks`: not run (session stopped 2026-12-02 16:21).
-4. In `site/`, all twelve **pass** on the final build: `test:links` (7,237 vote and bill
+1. `uv run ruff check .`: **pass** ("All checks passed!"), 2026-12-02, on the final code.
+2. `cd site && npm run build`: **pass** (13,193 pages), 2026-12-02 and again 2026-12-03.
+3. `uv run checks`: **pass, 2026-12-03** ("ALL CHECKS PASSED"): banned_words OK (no
+   partisan-lean framing in scanned trees); symmetry OK (vote coverage complete, House and
+   Senate); classification OK (3,535 rolls, "other" rate 0.1132%, limit 5%); integrity OK
+   (Tier-3 guard, disclosure guard, 10/10 House and 10/10 Senate rolls cross-checked
+   against the official XML); ms OK (1,725 rolls recompute).
+4. In `site/`, all twelve **pass** on the final build (2026-12-02): `test:links` (7,237 vote and bill
    pages cite their source; 83,288 topic-page rows follow the link rule),
    `test:file-count` (16,575 files, limit 20,000), `test:metrics-sections`,
    `test:grade-labels`, `test:feed-ids` (100,381 entries, no duplicates),
@@ -228,33 +236,74 @@ Results below are the runs that actually finished; the rest are marked not run.
 5. `npx playwright test`: **222 passed, 1 skipped** on the final build (the skip is the
    existing serving-note case). Includes every test in `congress.spec.ts` and the widths
    spec with the (d) pages.
-6. `npm run test:lighthouse`: **pass**, every configured URL at or above 0.90 (median of
-   3, performance / accessibility): `/b/hres5-118` **1.00 / 1.00**, `/v/h-118-1-0021`
-   **1.00 / 1.00**; `/`, `/states`, `/m/A000055/1`, `/ms`, `/ms/m/…` 1.00 / 1.00;
-   `/federal` 0.99 / 1.00; `/methods` 1.00 / 0.96 (carried, not this increment).
-   Measured separately with `lhci collect`, one run each, all **1.00 / 1.00**:
-   `/b/hconres93-119`, `/b/hr2670-118` (largest bill page), `/v/s-118-1-0035`,
-   `/v/h-118-2-0001` (largest roll call), `/congress`, `/topics`,
-   `/topics/policy-area/health`, `/topics/subject/house-of-representatives`. These ran on
-   the build before the last change (full state names in the roll-call search, one
-   attribute per row); not re-measured after it.
-7. The five pytest files: not run (session stopped 2026-12-02 16:21).
-8. Flag-on build into `site/dist-flag-on`, outlines and axe on the four page types: not
-   run (session stopped 2026-12-02 16:21).
-9. Screenshots (`after-` flag off at 390 and 1440; flag-on at 390 and 1440): not taken
-   (session stopped 2026-12-02 16:21). This folder holds only this README so far.
+6. `npm run test:lighthouse` (flag-off build, includes the final roll-call search change):
+   **pass, 2026-12-03**, every configured URL at or above 0.90 (median of 3, performance /
+   accessibility): `/b/hres5-118` **1.00 / 1.00**, `/v/h-118-1-0021` **1.00 / 1.00**; `/`,
+   `/states`, `/m/A000055/1`, `/ms`, `/ms/m/ms-12068/1` 1.00 / 1.00; `/federal` 0.99 / 1.00;
+   `/methods` 1.00 / 0.96 (carried, not this increment). The (d) pages outside the
+   configured list were measured separately on 2026-12-03 with `lhci collect`, one run
+   each, all **1.00 / 1.00**: `/v/h-118-2-0001` (the 433-name roll call, the largest),
+   `/v/s-118-1-0035`, `/b/hconres93-119`, `/b/hr2670-118` (largest bill page), `/congress`,
+   `/topics`, `/topics/policy-area/health`, `/topics/subject/house-of-representatives`.
+7. The five pytest files (`CI=true GITHUB_ACTIONS=true`, `tests/test_privacy_accuracy.py`,
+   `test_bootstrap.py`, `test_bill_actions_model_v2_11.py`, `test_events_v2_11.py`,
+   `test_press_render.py`): **pass, 2026-12-03**, 176 passed, 1 skipped, 18 min 9 s.
+8. Flag-on build (`PUBLIC_FUTURE_SLOTS=on npx astro build --outDir dist-flag-on`):
+   **pass, 2026-12-03** (13,195 pages; the old `dist-flag-on` was replaced). The reserved
+   outlines are present flag-on and absent flag-off: `/congress` carries 86 phase-5 marks
+   (one per row) and one phase-7; `/b/hconres93-119` 5 phase-5 and 2 phase-7; each topic
+   page 2 phase-7 ("Follow this topic"); a flag-off build has none of them. axe (WCAG 2 A/AA):
+   **0 violations** on `/congress`, `/b/hconres93-119`, `/b/hres5-118`, `/v/h-118-1-0021`,
+   `/v/s-118-1-0035`, `/topics`, `/topics/policy-area/health` and
+   `/topics/subject/house-of-representatives`, at a Pixel 5 viewport and at 1440 px. It ran
+   with a throwaway script in `%TEMP%` (outside the repository) that uses the installed
+   Playwright and `@axe-core/playwright` and applies the same WCAG 2 A/AA scan as
+   `site/e2e/a11y.spec.ts`; no dependency was added.
+9. Screenshots: **taken 2026-12-03**, 22 PNGs (see "Screenshots" below).
 
 ## Stopped on
 
-- The owner's wrap-up at 2026-12-02 16:21 CT: acceptance items 3, 7, 8 and the
-  screenshots are left for the next session.
-- One gap found and fixed during acceptance: the roll-call search said "Name or state"
-  but matched only the two-letter code; it now also matches the full state name (the
-  same `STATE_NAME` list `/federal` uses), with a test. Like member search, it matches
+- Nothing blocks (d). The 2026-12-02 wrap-up left items 3, 7, 8 and the screenshots; all
+  four were finished on 2026-12-03 with no code change.
+- One gap found and fixed during acceptance on 2026-12-02: the roll-call search said "Name
+  or state" but matched only the two-letter code; it now also matches the full state name
+  (the same `STATE_NAME` list `/federal` uses), with a test. Like member search, it matches
   inside words ("Virginia" also finds West Virginia).
-- Preview servers on port 4321 (PID 34216) and port 4329 (PID 32868) were already
-  listening from earlier sessions; left running. Lighthouse and Playwright reused 4321,
-  which serves `site/dist` from disk.
+- Seen in the screenshots, not changed (the prompt forbids fixing outside (d)'s brief):
+  the bill, roll-call and topic pages still show the old breadcrumb "Members / Bill",
+  "Members / Roll call", "Members / Topics". The text is unchanged from before this
+  increment (`d1b6711be`), but §5 Phase 10 puts these pages under Congress, so "Members"
+  may now be the wrong parent. Raised as question 3 below.
+- The earlier preview servers on ports 4321 and 4329 are gone (the PC restarted on
+  2026-12-03). Every server started during acceptance and screenshots was stopped by its own PID.
+
+## Screenshots
+
+22 PNGs in this folder, 390 and 1440 px, each reduced to 256 colors (1.9 MB in total). Tall
+pages are cut to their first 2,400 px (phone) or 1,800 px (desktop), so the roll-call member
+list and the topic lists show only their top. "Before" pictures are in `../00-before/`
+(`before-congress-*`, `before-bill-*`, `before-roll-*`, `before-topics-*`,
+`before-topic-policy-area-*`, `before-topic-subject-*`).
+
+| Page | 390 px | 1440 px |
+|---|---|---|
+| `/congress` | [after](after-congress-390.png) | [after](after-congress-1440.png) |
+| Bill `hconres93-119` (D4: both sources, one date) | [after](after-b-hconres93-119-390.png) | [after](after-b-hconres93-119-1440.png) |
+| Bill `hres5-118` (the fixtures' bill) | [after](after-b-hres5-118-390.png) | [after](after-b-hres5-118-1440.png) |
+| Roll call `h-118-1-0021` (the fixtures' House roll; D5) | [after](after-v-h-118-1-0021-390.png) | [after](after-v-h-118-1-0021-1440.png) |
+| Senate roll call `s-118-1-0035` | [after](after-v-s-118-1-0035-390.png) | [after](after-v-s-118-1-0035-1440.png) |
+| `/topics` | [after](after-topics-390.png) | [after](after-topics-1440.png) |
+| Policy area, Health | [after](after-topics-policy-area-health-390.png) | [after](after-topics-policy-area-health-1440.png) |
+| Subject, Congressional oversight | [after](after-topics-subject-congressional-oversight-390.png) | [after](after-topics-subject-congressional-oversight-1440.png) |
+| Review build (flag on), `/congress` | [flag-on](flag-on-congress-390.png) | [flag-on](flag-on-congress-1440.png) |
+| Review build (flag on), bill `hconres93-119` | [flag-on](flag-on-b-hconres93-119-390.png) | [flag-on](flag-on-b-hconres93-119-1440.png) |
+| Review build (flag on), Health topic page | [flag-on](flag-on-topics-policy-area-health-390.png) | [flag-on](flag-on-topics-policy-area-health-1440.png) |
+
+The flag-on pictures come from `site/dist-flag-on` and are for review only; they show the
+dashed outlines (Summary on each `/congress` row and "Upcoming items"; summary, bundled
+items, stage tracker, what is left, odds and "Follow this bill" on the bill; "Follow this
+topic" on the topic page). Flag-on pictures also show the future header items (Rankings,
+States, My Tools, Sign in) from increment (a).
 
 ## Open questions for the owner
 
@@ -265,3 +314,10 @@ Results below are the runs that actually finished; the rest are marked not run.
    before?**
    - Title: easier to scan; the number is still beside the date.
    - Number: the old look; the title sits under it unlinked.
+3. **The breadcrumb on bill, roll-call and topic pages reads "Members / …" (unchanged
+   text). Should it say "Congress" instead?**
+   - Change to "Congress" (linking `/congress`): matches the navigation, where these pages
+     belong to Congress. It is a small copy and link edit on three page
+     files, done only on your yes.
+   - Leave: no change now; the reader who arrives from a member page still sees where
+     they came from, but a reader who came from In Congress is pointed at Members.

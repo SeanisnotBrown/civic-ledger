@@ -11,7 +11,7 @@
 import SectionHead from "../ui/SectionHead.astro";
 import type { Category } from "./categories";
 
-interface Bar { grade: string; label: string; min: number }
+interface Bar { grade: string; label: string; min: number | string }
 interface Props {
   category: Category;
   formula: string | null;

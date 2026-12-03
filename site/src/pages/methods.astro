@@ -25,6 +25,7 @@ import Disclosure from "../components/ui/Disclosure.astro";
 import SectionIndex from "../components/ui/SectionIndex.astro";
 import FutureSlot from "../components/ui/FutureSlot.astro";
 import MethodsCategory from "../components/slots/MethodsCategory.astro";
+import { FACT_CHECK_ROUTE } from "../components/slots/routes";
 import { CATEGORIES } from "../components/slots/categories";
 import { getManifest, getMetrics, getMsManifest, getRankings, getGrades, getMembers } from "../lib/data";
 import { VOTE_CLASS_LABEL, VOTE_CLASS_TOOLTIP } from "../lib/display";
@@ -162,7 +163,7 @@ const toc = [
   { href: "#motions", label: HEAD.motions },
   { href: "#sources", label: HEAD.sources },
   { href: "#party-majority", label: HEAD.party },
-  { label: PHASE9_LABEL, phase: 9 as const },
+  { label: PHASE9_LABEL, phase: 9 as const, href: "#fact-check" },
   ...(rankedKeys.length > 0
     ? [{
         href: "#rankings",
@@ -467,7 +468,7 @@ const toc = [
         </div>
       </section>
 
-      <FutureSlot phase={9} outline label={PHASE9_LABEL} class="mx-slot-single" />
+      <FutureSlot phase={9} class="mx-slot-single"><section class="mx-sec" id="fact-check" aria-labelledby="fact-check-h"><SectionHead id="fact-check-h">{PHASE9_LABEL}</SectionHead><p class="ui-prose"><a href={FACT_CHECK_ROUTE} class="ui-link">The fact-check method has its own page</a></p></section></FutureSlot>
 
       {rankedKeys.length > 0 && (
         <section class="mx-sec" aria-labelledby="rankings">

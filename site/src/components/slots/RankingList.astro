@@ -1,0 +1,20 @@
+---
+// Phase 4 (P10 (f)): one list of ranked rows, as /rankings renders it server-side (the
+// browser script on that page builds the same markup when a filter changes) and as
+// /p10-preview shows it with labeled samples.
+// Ranks, ties, values and grade words are properties, read by the page from the ranking
+// and grades files (or the preview's sample). `ratified` stamps data-grade-label for
+// real labels only. No <style> (CSS in styles/global.css, .rk-* and .sl-*).
+import type { RankRow } from "./categories";
+interface Props { heading: string; rows: RankRow[]; ratified?: boolean }
+const { heading, rows, ratified = true } = Astro.props;
+---
+<h4 class="rk-h4">{heading}</h4>
+<ol class="rk-list">{rows.map((r) => (
+  <li class="rk-row">
+    <span class="rk-rank tabular-nums">{r.rank}{r.tied && <span class="rk-tie">tied</span>}</span>
+    <span class="rk-who">{r.href ? <a href={r.href}>{r.name}</a> : <strong class="rk-name">{r.name}</strong>}<span class="rk-seat">{r.seat}</span>{r.exc && (ratified ? <span class="rk-exc" data-grade-label>{r.exc}</span> : <span class="rk-exc">{r.exc}</span>)}</span>
+    <span class="rk-val tabular-nums">{r.value}</span>
+    <span class="rk-grade">{r.letter ? <><span class={`sl-letter sl-letter-sm sl-g-${r.letter}`} aria-hidden="true">{r.letter}</span>{ratified ? <span class="sr-only" data-grade-label>{r.label}</span> : <span class="sr-only">{r.label}</span>}</> : null}</span>
+  </li>
+))}</ol>

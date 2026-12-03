@@ -36,6 +36,7 @@ import OverallGrade from "../../../components/slots/OverallGrade.astro";
 import VerdictLine from "../../../components/slots/VerdictLine.astro";
 import CategoryCard from "../../../components/slots/CategoryCard.astro";
 import WeightSliders from "../../../components/slots/WeightSliders.astro";
+import OutreachEntry from "../../../components/slots/OutreachEntry.astro";
 import { CATEGORIES as SLOT_CATEGORIES, categoryByKey, type CardState } from "../../../components/slots/categories";
 import PartySideBars from "../../../components/charts/PartySideBars.astro";
 
@@ -576,7 +577,7 @@ if (p4 && grade?.grade && grade.label && att && att.pct != null) {
           data-prev-url={pageNum > 1 ? `/m/${memberId}/${pageNum - 1}` : ""}
           data-next-url={pageNum < totalPages ? `/m/${memberId}/${pageNum + 1}` : ""}>
         {slot6 && (
-          <li class="tl-row"><FutureSlot phase={6} outline label="Outreach entry: date sent, status" /></li>
+          <li class="tl-row"><FutureSlot phase={6}><OutreachEntry entry={null} /></FutureSlot></li>
         )}
         {rows.map((row, idx) => (
           row.kind === "statement" ? (

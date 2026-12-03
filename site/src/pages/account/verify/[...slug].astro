@@ -1,0 +1,29 @@
+---
+// FLAG-ONLY page (P10 increment (f)), Phase 7: the verify notice after sign up (double opt-in, §5 Phase 7 task 1).
+// Layout and placeholder wording only: no account exists before Phase 7, so the page is
+// INERT (no <form>, every action disabled, nothing sent or stored) and says so at the top.
+// A flag-off build has no file here (lib/flags.ts gatedPaths), and npm run test:flag-off
+// fails if one appears. The route name is a proposal (README); Phase 7 replaces the page
+// with its working one and removes the gate in the same commit (rule 0).
+import Layout from "../../../components/Layout.astro";
+import Article from "../../../components/ui/Article.astro";
+import PageTitle from "../../../components/ui/PageTitle.astro";
+import FutureSlot from "../../../components/ui/FutureSlot.astro";
+import InertNotice from "../../../components/slots/InertNotice.astro";
+import { ACCOUNT_ROUTES } from "../../../components/slots/routes";
+import { gatedPaths } from "../../../lib/flags";
+
+export function getStaticPaths() {
+  return gatedPaths();
+}
+---
+<Layout title="Check your email — Civic Ledger">
+  <FutureSlot phase={7}>
+    <Article class="sl-acct">
+      <PageTitle lead="We sent a link to the address you gave. Open it to confirm the address and finish creating your account.">Check your email</PageTitle>
+      <InertNotice what="Accounts do not exist yet." />
+      <p><button type="button" class="ui-btn ui-btn-secondary" disabled>Send the link again</button></p>
+      <p class="sl-acct-alt">Wrong address? <a href={ACCOUNT_ROUTES.signUp} class="ui-link">Start again</a></p>
+    </Article>
+  </FutureSlot>
+</Layout>

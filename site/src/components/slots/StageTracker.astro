@@ -1,0 +1,38 @@
+---
+// Phase 5 slot (P10 (f)): where a bill stands in the process (§4.6, §5 Phase 5 task 4),
+// over the §5 stages (slots/phase5.ts). Steps done are filled, the current step is a
+// heavy outline, steps not reached are hollow: told apart by shape and by words, never by
+// color alone (the Newsroom direction: outcomes carry no color).
+//   reached given   0-based index of the stage reached; `end` when the bill became law
+//                   or died
+//   reached null    the no-data state: every step hollow, and a line saying the stage is
+//                   not worked out yet
+// Placeholder wording. No <style> (CSS in styles/global.css, .sl-*).
+import { STAGES, ENDS, type End } from "./phase5";
+
+interface Props { reached: number | null; end?: End | null; uid?: string }
+const { reached, end = null, uid = "sl" } = Astro.props;
+const steps = [...STAGES, end ? ENDS[end] : `${ENDS.law} or ${ENDS.died.toLowerCase()}`];
+const stateOf = (i: number): "done" | "now" | "todo" => {
+  if (reached == null) return "todo";
+  if (end) return "done";
+  return i < reached ? "done" : i === reached ? "now" : "todo";
+};
+const WORD = { done: "done", now: "current step", todo: "not reached" };
+---
+<section class="sl-block sl-stages" aria-labelledby={`${uid}-stages-h`}>
+  <h2 id={`${uid}-stages-h`} class="sl-block-h">Where it stands</h2>
+  <ol class="sl-stage-list">
+    {steps.map((s, i) => {
+      const st = stateOf(i);
+      return (
+        <li class={`sl-stage sl-stage-${st}`}>
+          <span class="sl-stage-mark" aria-hidden="true"></span>
+          <span class="sl-stage-name">{s}</span>
+          <span class="sl-stage-word">{WORD[st]}</span>
+        </li>
+      );
+    })}
+  </ol>
+  {reached == null && <p class="sl-none">Stage not worked out yet.</p>}
+</section>

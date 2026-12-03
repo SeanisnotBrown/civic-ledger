@@ -1,0 +1,62 @@
+---
+// Phase 8 slot (P10 (f)): one tool of "My Tools", in its §2 place: the entry point (name,
+// what it does, a start control) and its result layout.
+//   result given   the tool's result layout, filled (sample data on /p10-preview only)
+//   result null    the no-data state: no result yet
+// INERT: the start control is disabled; no tool runs before Phase 8. Every value is a
+// property. Placeholder wording. No <style> (CSS in styles/global.css, .sl-*).
+import type { ToolKey } from "./tools";
+
+interface Person { name: string; seat: string; share: string }
+type Result =
+  | { tool: "aisle"; agree: Person[]; disagree: Person[] }
+  | { tool: "quiz"; rungs: { level: string; question: string; answer: string }[] }
+  | { tool: "challenge"; stance: string; points: { text: string; cite: string }[] }
+  | { tool: "drift"; since: string; rows: { topic: string; then: string; now: string }[] };
+interface Props { n: number; tool: { key: ToolKey; name: string; does: string }; result: Result | null }
+const { n, tool, result } = Astro.props;
+const hid = `sl-tool-${tool.key}-${result ? "r" : "e"}`;
+---
+<section class="sl-tool" aria-labelledby={hid}>
+  <div class="sl-tool-head">
+    <span class="sl-tool-n tabular-nums" aria-hidden="true">{n}</span>
+    <div>
+      <h2 id={hid} class="sl-tool-name">{tool.name}</h2>
+      <p class="sl-tool-does">{tool.does}</p>
+    </div>
+  </div>
+  <p><button type="button" class="ui-btn ui-btn-secondary" disabled>Start</button></p>
+  <div class="sl-tool-result">
+    <p class="sl-k">Your result</p>
+    {!result && <p class="sl-none">No result yet.</p>}
+    {result?.tool === "aisle" && (
+      <div class="sl-aisle">
+        {[["Agree with most", result.agree], ["Agree with least", result.disagree]].map(([h, people]) => (
+          <div>
+            <h3 class="sl-tool-h3">{h as string}</h3>
+            <ol class="sl-list">{(people as Person[]).map((p) => <li><strong>{p.name}</strong> <span class="sl-list-note">{p.seat} · {p.share}</span></li>)}</ol>
+          </div>
+        ))}
+      </div>
+    )}
+    {result?.tool === "quiz" && (
+      <ol class="sl-ladder">{result.rungs.map((r) => (
+        <li><span class="sl-ladder-level">{r.level}</span><span>{r.question}</span><span class="sl-list-note">Your answer: {r.answer}</span></li>
+      ))}</ol>
+    )}
+    {result?.tool === "challenge" && (
+      <>
+        <p class="sl-tool-stance">Your stance: {result.stance}</p>
+        <ul class="sl-list">{result.points.map((p) => <li>{p.text} <span class="sl-list-note">{p.cite}</span></li>)}</ul>
+      </>
+    )}
+    {result?.tool === "drift" && (
+      <>
+        <p class="sl-tool-stance">Since {result.since}</p>
+        <ul class="sl-drift">{result.rows.map((r) => (
+          <li><span class="sl-drift-topic">{r.topic}</span><span>Then: {r.then}</span><span>Now: {r.now}</span></li>
+        ))}</ul>
+      </>
+    )}
+  </div>
+</section>

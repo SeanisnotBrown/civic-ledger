@@ -25,6 +25,7 @@ import ActivityItem from "../components/ActivityItem.astro";
 import EvidenceDemo from "../components/home/EvidenceDemo.astro";
 import Select from "../components/ui/Select.astro";
 import FutureSlot from "../components/ui/FutureSlot.astro";
+import UpcomingItems from "../components/slots/UpcomingItems.astro";
 import {
   getManifest, getDelegationsByState, getSenateOutage, recentChamberActivity,
 } from "../lib/data";
@@ -199,7 +200,7 @@ const REVIEW_ALTS = FUTURE_SLOTS_ON;
           </p>
         </>
       )}
-      <FutureSlot phase={5} outline label="Next week" class="home-band-slot" />
+      <FutureSlot phase={5} class="home-band-slot"><UpcomingItems id="home-next-week" heading="Next week" items={null} /></FutureSlot>
     </section>
   )}
 

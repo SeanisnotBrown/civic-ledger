@@ -43,3 +43,10 @@ export type CardState =
   | { kind: "exception"; label: string; figure?: string }   // a ratified exception label
   | { kind: "held"; note: string }                          // graded later, by rule (Consistency, §2)
   | { kind: "none" };                                       // no grade exists yet
+
+/** One row of a ranking list (/rankings, and the preview's labeled sample). Rank, tie,
+ *  value and grade words come from the ranking and grades files, never computed here. */
+export interface RankRow {
+  href?: string; name: string; seat: string; rank: number; tied: boolean; value: string | null;
+  letter: string | null; label: string | null; exc: string | null;
+}

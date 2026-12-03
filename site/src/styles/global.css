@@ -1745,7 +1745,7 @@
 @layer components {
   .sl-k {
     margin: 0;
-    font: 600 12px/1.3 var(--font-sans);
+    font: 600 var(--text-meta) / 1.3 var(--font-sans);
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--color-ink-2);
@@ -1807,7 +1807,7 @@
     color: var(--color-interact);
   }
   .sl-math-list { margin: 0; display: grid; gap: var(--space-2); }
-  .sl-math-list dt { font: 600 12px/1.3 var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-ink-2); }
+  .sl-math-list dt { font: 600 var(--text-meta) / 1.3 var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-ink-2); }
   .sl-math-list dd { margin: 2px 0 0; font-size: var(--text-small); line-height: 1.5; color: var(--color-ink); overflow-wrap: anywhere; }
   .sl-math-list ul { margin: 0; padding-left: 1.1em; }
 
@@ -1881,7 +1881,7 @@
   .rk-chamber[hidden] { display: none; }
   .rk-h3 { margin: 0; font: 600 22px/1.25 var(--font-serif); color: var(--color-ink); }
   .rk-count { margin: var(--space-1) 0 0; font-size: var(--text-meta); color: var(--color-ink-2); }
-  .rk-h4 { margin: var(--space-4) 0 0; font: 600 12px/1.3 var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-ink-2); }
+  .rk-h4 { margin: var(--space-4) 0 0; font: 600 var(--text-meta) / 1.3 var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-ink-2); }
   .rk-list { margin: var(--space-2) 0 0; padding: 0; list-style: none; }
   .rk-row {
     display: grid;
@@ -1902,4 +1902,119 @@
   .rk-grade { min-width: 28px; }
   .rk-reason { font-size: var(--text-small); color: var(--color-ink); }
   @media (min-width: 640px) { .rk-row-nr { grid-template-columns: minmax(0, 1fr) auto; } }
+  .rk-name { font-weight: 600; color: var(--color-ink); }
+}
+
+/* P10 (f) part 2: the Phase 5-9 slot components (.sl-*), the gated pages, and the
+   /p10-preview sample layout (.pv-*). Mobile first. */
+@layer components {
+  /* A labeled block on the bill page, and its small parts. */
+  .sl-block { min-width: 0; }
+  .sl-block-h { margin: 0; font: 600 17px/1.3 var(--font-sans); color: var(--color-ink); }
+  .sl-tag {
+    display: inline-block;
+    margin: var(--space-1) 0 0;
+    font: 600 var(--text-meta) / 1.3 var(--font-sans);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-ink-2);
+  }
+  .sl-list { margin: var(--space-2) 0 0; padding-left: 1.2em; font-size: var(--text-small); line-height: 1.5; color: var(--color-ink); }
+  .sl-list li + li { margin-top: var(--space-1); }
+  .sl-list-note { color: var(--color-ink-2); }
+  .sl-odds-line { margin: var(--space-1) 0 0; font-size: var(--text-small); line-height: 1.5; color: var(--color-ink); }
+
+  /* Summary on a row. */
+  .sl-rowsum { margin: var(--space-1) 0 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--space-2); font-size: var(--text-small); line-height: 1.5; }
+  .sl-rowsum .sl-tag { margin: 0; }
+  .sl-rowsum-text { color: var(--color-ink); }
+
+  /* Stage tracker: shapes, not colors. Filled square = done, heavy ring = current,
+     hollow = not reached. A phone stacks the steps; from 768 px they run in a row. */
+  .sl-stage-list { margin: var(--space-2) 0 0; padding: 0; list-style: none; display: grid; gap: var(--space-2); }
+  .sl-stage { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; align-items: center; gap: var(--space-2); font-size: var(--text-small); }
+  .sl-stage-mark { width: 14px; height: 14px; border: 1.5px solid var(--color-ink-2); border-radius: 2px; }
+  .sl-stage-done .sl-stage-mark { background: var(--color-ink); border-color: var(--color-ink); }
+  .sl-stage-now .sl-stage-mark { border: 4px solid var(--color-ink); }
+  .sl-stage-name { color: var(--color-ink); }
+  .sl-stage-now .sl-stage-name { font-weight: 700; }
+  .sl-stage-word { font-size: var(--text-meta); color: var(--color-ink-2); }
+  @media (min-width: 768px) {
+    .sl-stage-list { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-3); }
+    .sl-stage { grid-template-columns: 1fr; align-items: start; gap: var(--space-1); border-top: 1px solid var(--color-rule); padding-top: var(--space-2); }
+  }
+
+  /* Upcoming items. */
+  .sl-up-list { margin: var(--space-2) 0 0; padding: 0; list-style: none; }
+  .sl-up-row { display: flex; flex-direction: column; gap: 2px; padding: var(--space-2) 0; border-top: 1px solid var(--color-line-soft); font-size: var(--text-small); }
+  .sl-up-when { font-size: var(--text-meta); color: var(--color-ink-2); }
+  .sl-up-what { color: var(--color-ink); }
+  .sl-up-bill { font-weight: 600; }
+
+  /* Timeline: context sentence, outreach, absence result. */
+  .sl-context { margin: var(--space-2) 0 0; padding-left: var(--space-3); border-left: 2px solid var(--color-ink); font-size: var(--text-small); line-height: 1.55; color: var(--color-ink); }
+  .sl-cites { display: block; margin-top: var(--space-1); }
+  .sl-review { font-style: italic; }
+  .sl-outreach { padding: var(--space-2) 0; }
+  .sl-outreach-subject { margin: var(--space-1) 0 0; font-weight: 600; color: var(--color-ink); }
+  .sl-outreach-line, .sl-absence { margin: var(--space-1) 0 0; font-size: var(--text-small); line-height: 1.5; color: var(--color-ink); }
+  .sl-absence .sl-k { display: inline; margin-right: var(--space-1); }
+
+  /* Header account control, live (solid, not the dashed reserved outline). */
+  .sl-account { border-style: solid; color: var(--color-interact); text-decoration: none; }
+  .sl-account:hover { background: var(--color-interact-tint); }
+  .sl-account[aria-current="page"] { border-color: var(--color-interact); }
+  .sl-initials {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 28px; height: 28px; border-radius: 50%;
+    font: 700 var(--text-meta) / 1 var(--font-sans);
+    color: var(--color-interact-ink); background: var(--color-interact);
+  }
+
+  /* Follow control, inert notice, account forms, subscriptions. */
+  .sl-follow-line { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+  .sl-follow-note { font-size: var(--text-small); color: var(--color-ink-2); }
+  .sl-inert { margin: var(--space-4) 0; padding: var(--space-3); border: 1.5px dashed var(--color-rule-strong); border-radius: 4px; font-size: var(--text-small); line-height: 1.5; color: var(--color-ink); background: var(--color-raised); }
+  .sl-form { display: grid; gap: var(--space-4); max-width: 28rem; }
+  .sl-form p { margin: 0; }
+  .sl-field-note { margin: var(--space-1) 0 0; font-size: var(--text-meta); color: var(--color-ink-2); }
+  .sl-acct-alt { margin: var(--space-4) 0 0; font-size: var(--text-small); }
+  .sl-danger { border-top: 2px solid var(--color-ink); padding-top: var(--space-3); }
+  .sl-subs { display: grid; gap: var(--space-6); }
+  .sl-subs-list { margin: var(--space-2) 0 0; padding: 0; list-style: none; }
+  .sl-subs-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-1) 0; border-top: 1px solid var(--color-line-soft); font-size: var(--text-small); }
+  .sl-subs-note { margin: var(--space-1) 0 0; font-size: var(--text-small); line-height: 1.5; color: var(--color-ink-2); }
+  .sl-subs-add { margin-top: var(--space-3); display: grid; gap: var(--space-3); max-width: 28rem; }
+
+  /* My Tools. */
+  .sl-tools { margin-top: var(--space-4); display: grid; gap: var(--space-6); }
+  @media (min-width: 1024px) { .sl-tools { grid-template-columns: 1fr 1fr; gap: var(--space-7); } }
+  .sl-tool { border-top: 2px solid var(--color-ink); padding-top: var(--space-3); min-width: 0; }
+  .sl-tool-head { display: flex; gap: var(--space-3); align-items: flex-start; }
+  .sl-tool-n { font: 600 28px/1 var(--font-serif); color: var(--color-ink-2); }
+  .sl-tool-name { margin: 0; font: 600 22px/1.25 var(--font-serif); color: var(--color-ink); }
+  .sl-tool-does { margin: var(--space-1) 0 0; font-size: var(--text-small); line-height: 1.5; color: var(--color-ink-2); }
+  .sl-tool-result { margin-top: var(--space-3); border-top: 1px solid var(--color-rule); padding-top: var(--space-2); }
+  .sl-tool-h3 { margin: var(--space-2) 0 0; font: 600 15px/1.3 var(--font-sans); color: var(--color-ink); }
+  .sl-tool-stance { margin: var(--space-1) 0 0; font-weight: 600; color: var(--color-ink); }
+  .sl-aisle { display: grid; gap: var(--space-3); }
+  @media (min-width: 640px) { .sl-aisle { grid-template-columns: 1fr 1fr; } }
+  .sl-ladder { margin: var(--space-2) 0 0; padding: 0; list-style: none; display: grid; gap: var(--space-2); }
+  .sl-ladder li { display: flex; flex-direction: column; gap: 2px; padding-left: var(--space-3); border-left: 2px solid var(--color-rule-strong); font-size: var(--text-small); }
+  .sl-ladder li:last-child { border-left-color: var(--color-ink); }
+  .sl-ladder-level { font: 600 var(--text-meta) / 1.3 var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-ink-2); }
+  .sl-drift { margin: var(--space-2) 0 0; padding: 0; list-style: none; }
+  .sl-drift li { display: grid; gap: 2px; padding: var(--space-2) 0; border-top: 1px solid var(--color-line-soft); font-size: var(--text-small); }
+  @media (min-width: 640px) { .sl-drift li { grid-template-columns: 1fr 1fr 1fr; gap: var(--space-3); } }
+  .sl-drift-topic { font-weight: 600; color: var(--color-ink); }
+
+  /* /p10-preview layout. */
+  .pv-sample-note { margin: var(--space-7) 0 0; padding: var(--space-3); border: 2px solid var(--color-ink); font-size: var(--text-small); }
+  .pv-state { margin: var(--space-6) 0 var(--space-2); font: 600 var(--text-meta) / 1.3 var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-interact); }
+  .pv-cards { display: grid; gap: 0 var(--space-5); }
+  @media (min-width: 768px) { .pv-cards { grid-template-columns: 1fr 1fr; } }
+  .pv-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+  .pv-narrow { max-width: 40rem; }
+  /* Two samples of one component in a row get a gap, so their states read apart. */
+  :is([aria-labelledby="pv-p5"], [aria-labelledby="pv-p6"], [aria-labelledby="pv-p7"]) > :not(.pv-state) + :not(.pv-state) { margin-top: var(--space-5); }
 }

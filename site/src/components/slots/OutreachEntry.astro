@@ -1,0 +1,36 @@
+---
+// Phase 6 slot (P10 (f)): an outreach entry on the member timeline (§4.5, §5 Phase 6 task
+// 4). The site asks the office for comment and logs the result:
+//   status "sent"         sent, with its date; no reply yet, inside the 14-day window
+//   status "answered"     answered, with the date and a link to the reply
+//   status "no_response"  "No response" (§4.5, exact form), recorded after 14 days
+//                         (§2 "Non-response window")
+//   entry null            the no-data state
+// Every value is a property; Phase 6 wires it to its outreach table. Placeholder wording
+// except "No response". No <style> (CSS in styles/global.css, .sl-*).
+interface Entry {
+  subject: string; sent: string;
+  status: "sent" | "answered" | "no_response";
+  answered?: string; replyHref?: string;
+}
+interface Props { entry: Entry | null }
+const { entry } = Astro.props;
+---
+<div class="sl-outreach">
+  <p class="sl-k">Request for comment</p>
+  {entry ? (
+    <>
+      <p class="sl-outreach-subject">{entry.subject}</p>
+      <p class="sl-outreach-line tabular-nums">
+        Sent {entry.sent}.
+        {entry.status === "sent" && " No reply yet."}
+        {entry.status === "answered" && (
+          <> Answered {entry.answered}.{entry.replyHref && <>{" "}<a href={entry.replyHref} class="ui-link">Read the reply</a></>}</>
+        )}
+        {entry.status === "no_response" && <> <strong>No response</strong></>}
+      </p>
+    </>
+  ) : (
+    <p class="sl-none">No requests for comment on record.</p>
+  )}
+</div>

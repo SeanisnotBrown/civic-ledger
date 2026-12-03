@@ -19,7 +19,12 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const SITE = fileURLToPath(new URL("..", import.meta.url));
-const GATED = ["/rankings", "/p10-preview"];
+const GATED = [
+  "/rankings", "/p10-preview",
+  // P10 (f): the gated pages of Phases 7, 8 and 9 (proposed names; see lib/flags.ts).
+  "/account/sign-up", "/account/verify", "/account/sign-in", "/account/reset",
+  "/account/settings", "/account/subscriptions", "/tools", "/methods/fact-check",
+];
 
 const a = process.argv.slice(2);
 const i = a.indexOf("--dist");

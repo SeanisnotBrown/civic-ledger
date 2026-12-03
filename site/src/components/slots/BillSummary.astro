@@ -1,0 +1,23 @@
+---
+// Phase 5 slot (P10 (f)): a bill's summary (§4.6, §5 Phase 5 task 4).
+//   summary given   the text, labeled "AI summary, reviewed" (§2 "AI content", exact form)
+//   summary null    "summary pending" (§5 Phase 5 acceptance, exact form): never an
+//                   unreviewed summary
+// `compact` is the one-line version for a row on the homepage band and /congress.
+// The text is a property; Phase 5 wires it to its approved summaries in data/bills/.
+// No <style> (CSS in styles/global.css, .sl-*).
+interface Props { summary: string | null; compact?: boolean; uid?: string }
+const { summary, compact = false, uid = "sl" } = Astro.props;
+---
+{compact ? (
+  <p class:list={["sl-rowsum", !summary && "sl-rowsum-none"]}>
+    <span class="sl-tag">{summary ? "AI summary, reviewed" : "summary pending"}</span>
+    {summary && <span class="sl-rowsum-text">{summary}</span>}
+  </p>
+) : (
+  <section class="sl-block sl-billsum" aria-labelledby={`${uid}-billsum-h`}>
+    <h2 id={`${uid}-billsum-h`} class="sl-block-h">What it does</h2>
+    <p class="sl-tag">{summary ? "AI summary, reviewed" : "summary pending"}</p>
+    {summary && <div class="ui-prose"><p>{summary}</p></div>}
+  </section>
+)}

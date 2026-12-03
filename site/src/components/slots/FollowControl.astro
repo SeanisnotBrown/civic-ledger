@@ -1,0 +1,33 @@
+---
+// Phase 7 slot (P10 (f)): follow a topic or a single bill (§4.7).
+//   signed-out      a link to sign in, naming what would be followed
+//   not-following   a "Follow" button (sample, inert)
+//   following       the pressed state and "Stop following" (sample, inert)
+// INERT: no button does anything, nothing is stored. No account exists before Phase 7, so
+// every real page passes "signed-out"; the other two states are on /p10-preview only.
+// The existing "Follow this topic by feed" link on topic pages stays as it is.
+// Placeholder wording. No <style> (CSS in styles/global.css, .sl-*).
+import { ACCOUNT_ROUTES } from "./routes";
+
+interface Props { what: "topic" | "bill"; state: "signed-out" | "not-following" | "following" }
+const { what, state } = Astro.props;
+---
+<div class="sl-follow">
+  {state === "signed-out" && (
+    <p class="sl-follow-line">
+      <a href={ACCOUNT_ROUTES.signIn} class="ui-btn ui-btn-secondary">Sign in to follow this {what}</a>
+      <span class="sl-follow-note">Email when {what === "bill" ? "it is scheduled for a vote, and the result" : "any bill on it moves"}.</span>
+    </p>
+  )}
+  {state === "not-following" && (
+    <p class="sl-follow-line">
+      <button type="button" class="ui-btn ui-btn-secondary" aria-pressed="false" disabled>Follow this {what}</button>
+    </p>
+  )}
+  {state === "following" && (
+    <p class="sl-follow-line">
+      <button type="button" class="ui-btn ui-btn-secondary" aria-pressed="true" disabled>Following</button>
+      <button type="button" class="ui-btn ui-btn-link" disabled>Stop following</button>
+    </p>
+  )}
+</div>

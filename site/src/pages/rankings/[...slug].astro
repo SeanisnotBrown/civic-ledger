@@ -33,7 +33,8 @@ import Disclosure from "../../components/ui/Disclosure.astro";
 import { gatedPaths } from "../../lib/flags";
 import { getGrades, getMembers, getRankings } from "../../lib/data";
 import { STATE_NAME } from "../../lib/states";
-import { CATEGORIES } from "../../components/slots/categories";
+import { CATEGORIES, type RankRow } from "../../components/slots/categories";
+import RankingList from "../../components/slots/RankingList.astro";
 
 export function getStaticPaths() {
   return gatedPaths();
@@ -119,6 +120,7 @@ function split(rows: Row[]): { all: Row[] | null; top: Row[]; bottom: Row[] } {
   const bottom = rows.filter((r) => r.rank! >= bottomEdge).sort((a, b) => b.rank! - a.rank! || byName(a, b));
   return { all: null, top, bottom };
 }
+const asRow = (r: Row): RankRow => ({ ...r, href: `/m/${r.id}/1`, rank: r.rank! });
 const initial = CHAMBERS.map((c) => ({
   ...c,
   ...split(ranked.filter((r) => r.chamber === c.key)),
@@ -209,37 +211,11 @@ const blob = JSON.stringify({
                   <p class="rk-count tabular-nums" data-count aria-live="polite">{c.count} ranked members</p>
                   <div data-body>
                     {c.all ? (
-                      <>
-                        <h4 class="rk-h4">All, by rank</h4>
-                        <ol class="rk-list">{c.all.map((r) => (
-                          <li class="rk-row">
-                            <span class="rk-rank tabular-nums">{r.rank}{r.tied && <span class="rk-tie">tied</span>}</span>
-                            <span class="rk-who"><a href={`/m/${r.id}/1`}>{r.name}</a><span class="rk-seat">{r.seat}</span>{r.exc && <span class="rk-exc" data-grade-label>{r.exc}</span>}</span>
-                            <span class="rk-val tabular-nums">{r.value}</span>
-                            <span class="rk-grade">{r.letter ? <><span class={`sl-letter sl-letter-sm sl-g-${r.letter}`} aria-hidden="true">{r.letter}</span><span class="sr-only" data-grade-label>{r.label}</span></> : null}</span>
-                          </li>
-                        ))}</ol>
-                      </>
+                      <RankingList heading="All, by rank" rows={c.all.map(asRow)} />
                     ) : (
                       <>
-                        <h4 class="rk-h4">{topHead(v.name)}</h4>
-                        <ol class="rk-list">{c.top.map((r) => (
-                          <li class="rk-row">
-                            <span class="rk-rank tabular-nums">{r.rank}{r.tied && <span class="rk-tie">tied</span>}</span>
-                            <span class="rk-who"><a href={`/m/${r.id}/1`}>{r.name}</a><span class="rk-seat">{r.seat}</span>{r.exc && <span class="rk-exc" data-grade-label>{r.exc}</span>}</span>
-                            <span class="rk-val tabular-nums">{r.value}</span>
-                            <span class="rk-grade">{r.letter ? <><span class={`sl-letter sl-letter-sm sl-g-${r.letter}`} aria-hidden="true">{r.letter}</span><span class="sr-only" data-grade-label>{r.label}</span></> : null}</span>
-                          </li>
-                        ))}</ol>
-                        <h4 class="rk-h4">{bottomHead(v.name)}</h4>
-                        <ol class="rk-list">{c.bottom.map((r) => (
-                          <li class="rk-row">
-                            <span class="rk-rank tabular-nums">{r.rank}{r.tied && <span class="rk-tie">tied</span>}</span>
-                            <span class="rk-who"><a href={`/m/${r.id}/1`}>{r.name}</a><span class="rk-seat">{r.seat}</span>{r.exc && <span class="rk-exc" data-grade-label>{r.exc}</span>}</span>
-                            <span class="rk-val tabular-nums">{r.value}</span>
-                            <span class="rk-grade">{r.letter ? <><span class={`sl-letter sl-letter-sm sl-g-${r.letter}`} aria-hidden="true">{r.letter}</span><span class="sr-only" data-grade-label>{r.label}</span></> : null}</span>
-                          </li>
-                        ))}</ol>
+                        <RankingList heading={topHead(v.name)} rows={c.top.map(asRow)} />
+                        <RankingList heading={bottomHead(v.name)} rows={c.bottom.map(asRow)} />
                       </>
                     )}
                   </div>

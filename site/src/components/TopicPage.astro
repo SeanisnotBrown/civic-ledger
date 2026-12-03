@@ -17,6 +17,7 @@ import { getTopicBills, getTopicPath, votedBillIds } from "../lib/data";
 import type { Topic, Bill } from "../lib/data";
 import { formatDate, billLabel } from "../lib/display";
 import FutureSlot from "./ui/FutureSlot.astro";
+import FollowControl from "./slots/FollowControl.astro";
 
 // The most recent N bills render; the count above the list always states the true
 // total. Capped because membership grows without bound as the activity backfill lands
@@ -76,7 +77,7 @@ const n = (x: number) => x.toLocaleString("en-US");
     </a>
     <span class="tpp-quiet"> — new official actions on these bills, no account needed.</span>
   </p>
-  <FutureSlot phase={7} outline label="Follow this topic" class="tpp-slot" />
+  <FutureSlot phase={7} class="tpp-slot"><FollowControl what="topic" state="signed-out" /></FutureSlot>
 
   <section class="tpp-sec">
     <h2 class="tpp-h2">Bills, most recent action first</h2>

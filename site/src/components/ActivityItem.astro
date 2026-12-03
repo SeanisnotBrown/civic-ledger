@@ -20,11 +20,13 @@
 // compact mode -- the homepage says every line is the government's own action
 // text, so the action text is on the line either way. /congress is not compact.
 //
-// Phase 5 reserves a summary line on each row (§5 Phase 10, "Slots by phase"). It is
-// an empty outline in a flag-on build only; increment (f) fills it.
+// Phase 5 reserves a summary line on each row (§5 Phase 10, "Slots by phase"), flag-on
+// only. Increment (f) fills it with slots/BillSummary (compact), in its no-data state
+// ("summary pending") until Phase 5 passes the approved summary.
 import type { ActivityRow } from "../lib/data";
 import { formatDate, billLabel } from "../lib/display";
 import FutureSlot from "./ui/FutureSlot.astro";
+import BillSummary from "./slots/BillSummary.astro";
 
 interface Props { row: ActivityRow; compact?: boolean }
 const { row, compact = false } = Astro.props as Props;
@@ -49,7 +51,7 @@ const SHAPE: Record<string, string> = {
   </p>
   {row.title && <p class="cl-act-title" data-clamp>{row.title}</p>}
   <p class="cl-act-text" data-clamp={compact ? true : undefined}>{e.text}</p>
-  <FutureSlot phase={5} outline label="Summary" class="cl-act-slot" />
+  <FutureSlot phase={5} class="cl-act-slot"><BillSummary summary={null} compact /></FutureSlot>
   {row.margin && (
     <p class="cl-act-margin">
       {row.margin.sharePct}% of the yea/nay votes cast were on the winning side —

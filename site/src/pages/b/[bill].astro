@@ -2,6 +2,10 @@
 import Layout from "../../components/Layout.astro";
 import Badge from "../../components/Badge.astro";
 import FutureSlot from "../../components/ui/FutureSlot.astro";
+import BillSummary from "../../components/slots/BillSummary.astro";
+import BillBlock from "../../components/slots/BillBlock.astro";
+import StageTracker from "../../components/slots/StageTracker.astro";
+import FollowControl from "../../components/slots/FollowControl.astro";
 import {
   getPagedBills, getMember, getVotesForBill, getTopicByName, getTopicPath,
 } from "../../lib/data";
@@ -117,13 +121,14 @@ const subjectTopics = (bill.subjects ?? []).map((name) => ({
   </header>
 
   <!-- Phase 5 and Phase 7 places (§5 Phase 10 "Slots by phase"): the bill page leads with
-       them once they exist, so they sit above the timeline. Flag-on outlines only. -->
-  <FutureSlot phase={5} outline label="Summary (AI summary, reviewed, or summary pending)" class="bp-slot bp-slot-lg" />
-  <FutureSlot phase={5} outline label="What else is bundled in" class="bp-slot" />
-  <FutureSlot phase={5} outline label="Stage tracker" class="bp-slot" />
-  <FutureSlot phase={5} outline label="What is left before it becomes law" class="bp-slot" />
-  <FutureSlot phase={5} outline label="Odds of passage (an estimate)" class="bp-slot" />
-  <FutureSlot phase={7} outline label="Follow this bill" class="bp-slot" />
+       them once they exist, so they sit above the timeline. Flag-on only; P10 (f) components
+       in their no-data state. -->
+  <FutureSlot phase={5} class="bp-slot bp-slot-lg"><BillSummary summary={null} /></FutureSlot>
+  <FutureSlot phase={5} class="bp-slot"><BillBlock kind="bundle" items={null} /></FutureSlot>
+  <FutureSlot phase={5} class="bp-slot"><StageTracker reached={null} /></FutureSlot>
+  <FutureSlot phase={5} class="bp-slot"><BillBlock kind="left" steps={null} /></FutureSlot>
+  <FutureSlot phase={5} class="bp-slot"><BillBlock kind="odds" pct={null} /></FutureSlot>
+  <FutureSlot phase={7} class="bp-slot"><FollowControl what="bill" state="signed-out" /></FutureSlot>
 
   {bill.cbo_estimates.length > 0 && (
     <section class="bp-sec">

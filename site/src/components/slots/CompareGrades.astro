@@ -21,12 +21,14 @@ interface Props {
   /** Category keys to leave out because the page already compares them. */
   skip?: string[];
   ratified?: boolean;
+  /** Id prefix, when a page shows the block more than once (the preview page). */
+  uid?: string;
 }
-const { part, categories, members, skip = [], ratified = true } = Astro.props;
+const { part, categories, members, skip = [], ratified = true, uid = "sl-cmp" } = Astro.props;
 const rows = part === "overall"
   ? [{ key: "overall", name: "Overall grade" }]
   : categories.filter((c) => !skip.includes(c.key));
-const hid = `sl-cmp-${part}-h`;
+const hid = `${uid}-${part}-h`;
 ---
 <section class:list={["sl-cmp", `sl-cmp-${part}`]} aria-labelledby={hid}>
   <h2 id={hid} class="sl-k">{part === "overall" ? "Overall grade, side by side" : "Categories, side by side"}</h2>

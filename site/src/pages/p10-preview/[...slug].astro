@@ -18,6 +18,79 @@ import Divider from "../../components/ui/Divider.astro";
 import Disclosure from "../../components/ui/Disclosure.astro";
 import FutureSlot from "../../components/ui/FutureSlot.astro";
 import { gatedPaths } from "../../lib/flags";
+// P10 (f): every slot component of Phases 4 to 9, in every state, grouped by phase.
+// Every value below is SAMPLE data, labeled as a sample on the page: no real member,
+// bill, quote, vote, grade or figure (ruling 4). Grade labels here are not ratified
+// strings, so no component on this page stamps data-grade-label (ratified={false}).
+import OverallGrade from "../../components/slots/OverallGrade.astro";
+import VerdictLine from "../../components/slots/VerdictLine.astro";
+import CategoryCard from "../../components/slots/CategoryCard.astro";
+import WeightSliders from "../../components/slots/WeightSliders.astro";
+import GradeRowCell from "../../components/slots/GradeRowCell.astro";
+import CompareGrades from "../../components/slots/CompareGrades.astro";
+import MethodsCategory from "../../components/slots/MethodsCategory.astro";
+import RankingList from "../../components/slots/RankingList.astro";
+import BillSummary from "../../components/slots/BillSummary.astro";
+import BillBlock from "../../components/slots/BillBlock.astro";
+import StageTracker from "../../components/slots/StageTracker.astro";
+import UpcomingItems from "../../components/slots/UpcomingItems.astro";
+import ContextSentence from "../../components/slots/ContextSentence.astro";
+import OutreachEntry from "../../components/slots/OutreachEntry.astro";
+import AbsenceResult from "../../components/slots/AbsenceResult.astro";
+import AccountControl from "../../components/slots/AccountControl.astro";
+import FollowControl from "../../components/slots/FollowControl.astro";
+import SubscriptionList from "../../components/slots/SubscriptionList.astro";
+import ToolCard from "../../components/slots/ToolCard.astro";
+import { CATEGORIES, categoryByKey, type RankRow } from "../../components/slots/categories";
+import { TOOLS } from "../../components/slots/tools";
+import { ACCOUNT_ROUTES, TOOLS_ROUTE, FACT_CHECK_ROUTE } from "../../components/slots/routes";
+
+// ---- Sample data (labeled on the page; invented, not from the record) -----------------
+const S = (letter: string) => ({ letter, label: `Sample label for grade ${letter}` });
+const SAMPLE_WEIGHTS = { consistency: 20, attendance: 20, effectiveness: 20, bipartisanship: 20, responsiveness: 20 };
+const SAMPLE_MATH = {
+  formula: "Sample formula: the sample count divided by the sample total, as a percentage.",
+  inputs: ["Sample input one: 00", "Sample input two: 00"],
+  denominator: "Sample denominator: 00",
+  covered: "Sample covered set: 00 members",
+};
+const SAMPLE_MEMBERS = ["Sample Member A", "Sample Member B", "Sample Member C"].map((name, i) => ({
+  name,
+  overall: i === 2 ? null : S(i === 0 ? "B" : "C"),
+  cats: { consistency: null, effectiveness: S("C"), bipartisanship: i === 1 ? null : S("B"), responsiveness: null },
+}));
+const SAMPLE_BARS = ["A", "B", "C", "D", "F"].map((g, i) => ({ grade: g, label: `Sample label for grade ${g}`, min: ["00", "00", "00", "00", 0][i] })); // placeholder digits: no sample reads as a cutoff
+const SAMPLE_RANKS: RankRow[] = [
+  { name: "Sample Member A", seat: "D · XX-1", rank: 1, tied: true, value: "Sample value", letter: "A", label: "Sample label for grade A", exc: null },
+  { name: "Sample Member B", seat: "R · XX-2", rank: 1, tied: true, value: "Sample value", letter: "A", label: "Sample label for grade A", exc: null },
+  { name: "Sample Member C", seat: "I · XX", rank: 3, tied: false, value: "Sample value", letter: null, label: null, exc: "Sample exception label" },
+];
+const SAMPLE_UPCOMING = [
+  { date: "Sample date", chamber: "House", what: "Sample: scheduled for a floor vote", bill: "Sample Bill A" },
+  { date: "Sample date", chamber: "Senate", what: "Sample: scheduled for committee markup", bill: "Sample Bill B" },
+];
+const SAMPLE_CONTEXT = {
+  item: "a sample provision", name: "Sample Member A", date: "a sample date",
+  billCite: { href: "#pv-p6", label: "Sample bill text" },
+  statementCite: { href: "#pv-p6", label: "Sample statement" },
+};
+const SAMPLE_PEOPLE = ["Sample Member D", "Sample Member E", "Sample Member F"].map((name) => ({ name, seat: "Sample seat", share: "agrees on 00 of 00 sample votes" }));
+const SAMPLE_RESULTS = {
+  aisle: { tool: "aisle" as const, agree: SAMPLE_PEOPLE, disagree: SAMPLE_PEOPLE },
+  quiz: { tool: "quiz" as const, rungs: [
+    { level: "Broad", question: "Sample broad question", answer: "Sample answer" },
+    { level: "Narrower", question: "Sample narrower question", answer: "Sample answer" },
+    { level: "Specific bill", question: "Sample question about Sample Bill A", answer: "Sample answer" },
+  ] },
+  challenge: { tool: "challenge" as const, stance: "Sample stance", points: [
+    { text: "Sample point from the other side.", cite: "Sample source" },
+    { text: "A second sample point.", cite: "Sample source" },
+  ] },
+  drift: { tool: "drift" as const, since: "a sample date", rows: [
+    { topic: "Sample topic one", then: "Sample answer", now: "Sample answer" },
+    { topic: "Sample topic two", then: "Sample answer", now: "A different sample answer" },
+  ] },
+};
 
 export function getStaticPaths() {
   return gatedPaths();
@@ -100,6 +173,137 @@ export function getStaticPaths() {
         <FutureSlot phase={4} outline label="Reserved · sample" />
         <FutureSlot phase={5} outline label="Reserved · sample" />
       </div>
+    </Section>
+
+    <!-- P10 (f): the slot components, by phase. Every value is a sample. -->
+    <p class="pv-sample-note" role="note"><strong>Every value below is a sample.</strong> No name, bill, date, number or grade on this page comes from the record.</p>
+
+    <Section labelledby="pv-p4">
+      <SectionHead id="pv-p4" note="Member page, directory, compare, methodology, rankings.">Phase 4 · Grades</SectionHead>
+      <p class="pv-state">Overall grade · filled, computed from four of five categories (sample)</p>
+      <OverallGrade grade={S("B")} from={["Attendance", "Effectiveness", "Bipartisanship", "Responsiveness"]} of={5} ratified={false} />
+      <p class="pv-state">Overall grade · no data</p>
+      <OverallGrade grade={null} />
+      <p class="pv-state">Consistency verdict line · filled (sample count)</p>
+      <VerdictLine against={2} of={7} />
+      <p class="pv-state">Consistency verdict line · no data</p>
+      <VerdictLine against={null} of={null} />
+      <p class="pv-state">Report card · the five categories, one in each state (sample)</p>
+      <div class="pv-cards">
+        <CategoryCard category={categoryByKey("consistency")} state={{ kind: "graded", grade: S("C"), figure: "Sample figure", math: SAMPLE_MATH }} lead ratified={false} />
+        <CategoryCard category={categoryByKey("attendance")} state={{ kind: "exception", label: "Sample exception label", figure: "Sample figure" }} ratified={false} />
+        <CategoryCard category={categoryByKey("effectiveness")} state={{ kind: "graded", grade: S("B"), figure: "Sample figure", math: SAMPLE_MATH }} ratified={false} />
+        <CategoryCard category={categoryByKey("bipartisanship")} state={{ kind: "held", note: "Sample note: why this category is held." }} ratified={false} />
+        <CategoryCard category={categoryByKey("responsiveness")} state={{ kind: "none" }} ratified={false} />
+      </div>
+      <p class="pv-state">Weight sliders · sample defaults (equal weights, not the published ones)</p>
+      <WeightSliders id="pv-weights" categories={CATEGORIES} defaults={SAMPLE_WEIGHTS} />
+      <p class="pv-state">Weight sliders · no data</p>
+      <WeightSliders id="pv-weights-none" categories={CATEGORIES} defaults={null} />
+      <p class="pv-state">Directory cell · filled (sample) and no data</p>
+      <p class="pv-row">Sample Member A <GradeRowCell grade={S("B")} ratified={false} /> · Sample Member B <GradeRowCell grade={null} /></p>
+      <p class="pv-state">Compare rows · filled (sample)</p>
+      <CompareGrades uid="pv-cmp" part="overall" categories={CATEGORIES} members={SAMPLE_MEMBERS} ratified={false} />
+      <CompareGrades uid="pv-cmp" part="categories" categories={CATEGORIES} members={SAMPLE_MEMBERS} skip={["attendance"]} ratified={false} />
+      <p class="pv-state">Compare rows · no data</p>
+      <CompareGrades uid="pv-cmp0" part="categories" categories={CATEGORIES} members={null} skip={["attendance"]} />
+      <p class="pv-state">Methodology section · filled (sample formula and bars) and no data</p>
+      <MethodsCategory category={categoryByKey("effectiveness")} formula="Sample formula text." bars={SAMPLE_BARS} ratified={false} />
+      <MethodsCategory category={categoryByKey("responsiveness")} formula={null} bars={null} />
+      <p class="pv-state">Rankings list · filled (sample), with a tie and an exception</p>
+      <div class="pv-narrow"><RankingList heading="Highest sample category" rows={SAMPLE_RANKS} ratified={false} /></div>
+      <p class="pv-state">Rankings view · no data</p>
+      <p class="sl-none">No Sample grades yet, so there is no Sample ranking.</p>
+      <p><a href="/rankings" class="ui-link">The Rankings page (real data where it exists)</a></p>
+    </Section>
+
+    <Section labelledby="pv-p5">
+      <SectionHead id="pv-p5" note="Bill page, homepage band, /congress.">Phase 5 · Bills</SectionHead>
+      <p class="pv-state">Summary · reviewed (sample) and pending</p>
+      <BillSummary uid="pv-sum1" summary="Sample summary. A plain-language paragraph about what a sample bill does." />
+      <BillSummary uid="pv-sum2" summary={null} />
+      <p class="pv-state">Summary on a row · reviewed (sample) and pending</p>
+      <BillSummary summary="Sample one-line summary of a sample bill." compact />
+      <BillSummary summary={null} compact />
+      <p class="pv-state">What else is bundled in · filled (sample) and no data</p>
+      <BillBlock uid="pv-b1" kind="bundle" items={[{ text: "Sample provision one", topic: "Sample topic" }, { text: "Sample provision two" }]} />
+      <BillBlock uid="pv-b2" kind="bundle" items={null} />
+      <p class="pv-state">Stage tracker · at a stage, became law, died, no data (samples)</p>
+      <StageTracker uid="pv-st1" reached={2} />
+      <StageTracker uid="pv-st2" reached={5} end="law" />
+      <StageTracker uid="pv-st3" reached={1} end="died" />
+      <StageTracker uid="pv-st4" reached={null} />
+      <p class="pv-state">What is left · filled (sample), ended, no data</p>
+      <BillBlock uid="pv-l1" kind="left" steps={["Sample step: the other chamber passes it", "Sample step: the president signs it"]} />
+      <BillBlock uid="pv-l2" kind="left" steps={null} ended />
+      <BillBlock uid="pv-l3" kind="left" steps={null} />
+      <p class="pv-state">Odds of passage, an estimate · filled (sample figure 00) and no data</p>
+      <BillBlock uid="pv-o1" kind="odds" pct="00" step="sample step" />
+      <BillBlock uid="pv-o2" kind="odds" pct={null} />
+      <p class="pv-state">Upcoming items · filled (sample) and no data</p>
+      <UpcomingItems id="pv-up1" heading="Next week" items={SAMPLE_UPCOMING} />
+      <UpcomingItems id="pv-up2" heading="Next week" items={null} />
+    </Section>
+
+    <Section labelledby="pv-p6">
+      <SectionHead id="pv-p6" note="Member page timeline.">Phase 6 · Context and outreach</SectionHead>
+      <p class="pv-state">Context sentence · filled (sample), and the review marker for no context (on a real page, no context shows nothing)</p>
+      <ContextSentence context={SAMPLE_CONTEXT} />
+      <ContextSentence context={null} markEmpty />
+      <p class="pv-state">Outreach entry · sent, answered, no response, no data (samples)</p>
+      <OutreachEntry entry={{ subject: "Sample request about Sample Bill A", sent: "on a sample date", status: "sent" }} />
+      <OutreachEntry entry={{ subject: "Sample request about Sample Bill A", sent: "on a sample date", status: "answered", answered: "on a sample date", replyHref: "#pv-p6" }} />
+      <OutreachEntry entry={{ subject: "Sample request about Sample Bill A", sent: "on a sample date", status: "no_response" }} />
+      <OutreachEntry entry={null} />
+      <p class="pv-state">Logged result on an absence · reason, asked, no response, no data (samples)</p>
+      <AbsenceResult result={{ kind: "reason", text: "Sample reason.", sourceHref: "#pv-p6", sourceLabel: "Sample source" }} />
+      <AbsenceResult result={{ kind: "asked", sent: "on a sample date" }} />
+      <AbsenceResult result={{ kind: "no_response", sent: "on a sample date" }} />
+      <AbsenceResult result={null} />
+    </Section>
+
+    <Section labelledby="pv-p7">
+      <SectionHead id="pv-p7" note="Header, account pages, topic and bill pages.">Phase 7 · Accounts and following</SectionHead>
+      <p class="pv-state">Header account control · signed out, and signed in (sample initials)</p>
+      <div class="pv-row"><AccountControl state="signed-out" /> <AccountControl state="signed-in" initials="SA" /></div>
+      <p class="pv-state">Follow a topic · signed out, not following, following (sample, inert)</p>
+      <FollowControl what="topic" state="signed-out" />
+      <FollowControl what="topic" state="not-following" />
+      <FollowControl what="topic" state="following" />
+      <p class="pv-state">Follow a bill · signed out, not following, following (sample, inert)</p>
+      <FollowControl what="bill" state="signed-out" />
+      <FollowControl what="bill" state="not-following" />
+      <FollowControl what="bill" state="following" />
+      <p class="pv-state">Subscriptions · filled (sample, inert)</p>
+      <SubscriptionList uid="pv-subs" topics={[{ name: "Sample topic one" }, { name: "Sample topic two" }]} bills={[{ label: "Sample Bill A", title: "A sample bill title" }]} states={["Sample State"]} requestable={["Sample State", "Another Sample State"]} />
+      <p class="pv-state">The account pages (layout only)</p>
+      <ul class="sl-list">
+        <li><a href={ACCOUNT_ROUTES.signUp} class="ui-link">Create an account</a></li>
+        <li><a href={ACCOUNT_ROUTES.verify} class="ui-link">Check your email</a></li>
+        <li><a href={ACCOUNT_ROUTES.signIn} class="ui-link">Sign in</a></li>
+        <li><a href={ACCOUNT_ROUTES.reset} class="ui-link">Reset your password</a></li>
+        <li><a href={ACCOUNT_ROUTES.settings} class="ui-link">Account settings, with delete</a></li>
+        <li><a href={ACCOUNT_ROUTES.subscriptions} class="ui-link">What you follow, with Request a state</a></li>
+      </ul>
+    </Section>
+
+    <Section labelledby="pv-p8">
+      <SectionHead id="pv-p8" note="My Tools, in the §2 order.">Phase 8 · My Tools</SectionHead>
+      <p class="pv-state">Each tool · entry point and filled result (sample, inert)</p>
+      <div class="sl-tools">
+        {TOOLS.map((t, i) => <ToolCard n={i + 1} tool={t} result={SAMPLE_RESULTS[t.key]} />)}
+      </div>
+      <p><a href={TOOLS_ROUTE} class="ui-link">The My Tools page (no-data state)</a></p>
+    </Section>
+
+    <Section labelledby="pv-p9">
+      <SectionHead id="pv-p9" note="Phase 9 is proposal-first: only the place exists, with no method text.">Phase 9 · Fact-check method</SectionHead>
+      <p><a href={FACT_CHECK_ROUTE} class="ui-link">The fact-check method page</a>, and its pointer near the end of <a href="/methods#fact-check" class="ui-link">the methodology</a>.</p>
+    </Section>
+
+    <Section labelledby="pv-p11">
+      <SectionHead id="pv-p11" note="Nothing under /ms or /states is edited.">Phase 11 · States</SectionHead>
+      <p>The States item in the header (and in the phone menu) links to the existing <a href="/states" class="ui-link">States page</a>.</p>
     </Section>
   </div>
 </Layout>

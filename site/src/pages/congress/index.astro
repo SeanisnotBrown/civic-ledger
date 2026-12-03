@@ -14,6 +14,7 @@
 import Layout from "../../components/Layout.astro";
 import ActivityItem from "../../components/ActivityItem.astro";
 import FutureSlot from "../../components/ui/FutureSlot.astro";
+import UpcomingItems from "../../components/slots/UpcomingItems.astro";
 import { recentChamberActivity } from "../../lib/data";
 import { formatDate } from "../../lib/display";
 
@@ -58,7 +59,7 @@ const n = (x: number) => x.toLocaleString("en-US");
         </div>
       </details>
 
-      <FutureSlot phase={5} outline label="Upcoming items" class="cg-slot" />
+      <FutureSlot phase={5} class="cg-slot"><UpcomingItems id="cg-upcoming" heading="Coming up" items={null} /></FutureSlot>
 
       {activity.total === 0 ? (
         <p class="cg-empty">No such action in the record for these {activity.days} days.</p>

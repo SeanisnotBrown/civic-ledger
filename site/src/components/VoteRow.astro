@@ -8,6 +8,8 @@ import Badge from "./Badge.astro";
 import { POSITION_LABEL, formatDate, billLabel } from "../lib/display";
 import { motionMeaning, positionEffect } from "../lib/motions";
 import FutureSlot from "./ui/FutureSlot.astro";
+import AbsenceResult from "./slots/AbsenceResult.astro";
+import ContextSentence from "./slots/ContextSentence.astro";
 
 // `filterTopic` is set on the member activity page so its Type / Policy area selects
 // can hide the row; it is absent everywhere else and then renders nothing.
@@ -101,8 +103,8 @@ const POS_SHAPE: Record<Position, string> = {
         : <span>No explanation on record.</span>}
     </p>
   )}
-  {slotAbsence && <FutureSlot phase={6} outline label="Logged result on this absence" class="tl-slot" />}
-  {slotContext && <FutureSlot phase={6} outline label="Context sentence" class="tl-slot" />}
+  {slotAbsence && <FutureSlot phase={6} class="tl-slot"><AbsenceResult result={null} /></FutureSlot>}
+  {slotContext && <FutureSlot phase={6} class="tl-slot"><ContextSentence context={null} markEmpty /></FutureSlot>}
   <p class="tl-links">
     {rc.bill_id && (
       <a href={`/b/${rc.bill_id}`} class="ui-link">{billLabel(rc.bill_id)}</a>

@@ -31,6 +31,17 @@ export function showFutureSlot(phase: FuturePhase): boolean {
 export const GATED_ROUTES: { path: string; phase: FuturePhase | "p10" }[] = [
   { path: "/rankings", phase: 4 },   // ruling 6; filled in increment (f)
   { path: "/p10-preview", phase: "p10" }, // the Phase 10 component preview, review only
+  // Increment (f): the gated pages of Phases 7, 8 and 9. The NAMES are proposals
+  // (docs/design/p10/06-rankings-and-slots/README.md), not a public contract until the
+  // owning phase ships; components/slots/routes.ts holds the same paths for links.
+  { path: "/account/sign-up", phase: 7 },
+  { path: "/account/verify", phase: 7 },
+  { path: "/account/sign-in", phase: 7 },
+  { path: "/account/reset", phase: 7 },
+  { path: "/account/settings", phase: 7 },
+  { path: "/account/subscriptions", phase: 7 },
+  { path: "/tools", phase: 8 },
+  { path: "/methods/fact-check", phase: 9 },
 ];
 
 /** getStaticPaths body for a gated page: one path when the flag is on, none when off,

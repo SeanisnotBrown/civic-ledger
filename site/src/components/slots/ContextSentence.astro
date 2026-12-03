@@ -1,0 +1,29 @@
+---
+// Phase 6 slot (P10 (f)): the context sentence under a vote against a stated priority
+// (§2 "Motive rule", §4.5), in the fixed factual form, with BOTH citations:
+//   "This bill also contained X. [Name] publicly opposed X on [date]."
+// X comes from the bill's actual contents and the prior position from the member's own
+// published statement; nothing is invented. Every part is a property.
+//   context given   the sentence and its two citations
+//   context null    §4.5: "If the record does not support an explanation, none is shown."
+//                   So it renders NOTHING, unless `markEmpty` is set: the one row where a
+//                   flag-on build marks the place for review gets a quiet placeholder line.
+// Placeholder wording for the citation labels and the review line only.
+// No <style> (CSS in styles/global.css, .sl-*).
+interface Cite { href: string; label: string }
+interface Context { item: string; name: string; date: string; billCite: Cite; statementCite: Cite }
+interface Props { context: Context | null; markEmpty?: boolean }
+const { context, markEmpty = false } = Astro.props;
+---
+{context ? (
+  <p class="sl-context">
+    This bill also contained {context.item}. {context.name} publicly opposed {context.item} on {context.date}.
+    <span class="sl-cites">
+      <a href={context.billCite.href} class="ui-link">{context.billCite.label}</a>
+      <span aria-hidden="true"> · </span>
+      <a href={context.statementCite.href} class="ui-link">{context.statementCite.label}</a>
+    </span>
+  </p>
+) : markEmpty ? (
+  <p class="sl-none sl-review">Context sentence: none on record for this vote.</p>
+) : null}

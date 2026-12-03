@@ -1,0 +1,26 @@
+---
+// /methods/fact-check: FLAG-ONLY page (P10 increment (f)), Phase 9: the home for the
+// fact-check method under Methodology, in the article template (AES-31). Phase 9 is
+// proposal-first (§5 Phase 9: "proposal to the owner first; build only what he
+// approves"), so the page carries NO method text: only its title and a line saying the
+// method is not written yet. A flag-off build has no file here (lib/flags.ts gatedPaths).
+// Route name and wording are proposals (README).
+import Layout from "../../../components/Layout.astro";
+import Article from "../../../components/ui/Article.astro";
+import PageTitle from "../../../components/ui/PageTitle.astro";
+import FutureSlot from "../../../components/ui/FutureSlot.astro";
+import { gatedPaths } from "../../../lib/flags";
+
+export function getStaticPaths() {
+  return gatedPaths();
+}
+---
+<Layout title="Fact-check method — Civic Ledger">
+  <FutureSlot phase={9}>
+    <Article>
+      <PageTitle>Fact-check method</PageTitle>
+      <p class="sl-none">The method is not written yet.</p>
+      <Fragment slot="foot"><p><a href="/methods" class="ui-link">Back to the methodology</a></p></Fragment>
+    </Article>
+  </FutureSlot>
+</Layout>

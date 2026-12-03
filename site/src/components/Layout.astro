@@ -22,6 +22,8 @@ import "../styles/global.css";
 import { getManifest, getMsManifest, getSenateOutage } from "../lib/data";
 import { formatDate, msDataLine, senateOutageLine } from "../lib/display";
 import { showFutureSlot, type FuturePhase } from "../lib/flags";
+import AccountControl from "./slots/AccountControl.astro";
+import { TOOLS_ROUTE, ACCOUNT_ROUTES } from "./slots/routes";
 
 interface Props { title: string; description?: string }
 const { title, description } = Astro.props;
@@ -53,12 +55,16 @@ const TABS: Tab[] = [
   { href: "/methods", label: "Methodology", match: (p) => p.startsWith("/methods") },
 ].filter((t) => t.phase === undefined || showFutureSlot(t.phase));
 // Reserved, flag-only places (wording is a placeholder until the owning phase ratifies
-// it). States links to the existing /states page; My Tools has no page yet, so it is a
+// it). States links to the existing /states page; My Tools (P10 (f)) links to its flag-only page; before (f) it was a
 // reserved outline, not a link.
 const showStates = showFutureSlot(11);
 const statesActive = path === "/states" || path.startsWith("/states/") || isMs;
 const showTools = showFutureSlot(8);
 const showAccount = showFutureSlot(7);
+// P10 (f): My Tools now links to its flag-only page (/tools, a proposed name), and the
+// account control is slots/AccountControl, signed out (no account exists before Phase 7).
+const toolsActive = path === TOOLS_ROUTE || path.startsWith(`${TOOLS_ROUTE}/`);
+const accountActive = Object.values(ACCOUNT_ROUTES).some((r) => path === r || path.startsWith(`${r}/`));
 ---
 
 <!doctype html>
@@ -89,7 +95,7 @@ const showAccount = showFutureSlot(7);
               <li data-future-slot="11"><a href="/states" aria-current={statesActive ? "page" : undefined}>States</a></li>
             )}
             {showTools && (
-              <li data-future-slot="8"><span class="shell-reserved">My Tools</span></li>
+              <li data-future-slot="8"><a href={TOOLS_ROUTE} aria-current={toolsActive ? "page" : undefined}>My Tools</a></li>
             )}
           </ul>
           <details class="shell-menu">
@@ -105,15 +111,13 @@ const showAccount = showFutureSlot(7);
                 <li data-future-slot="11"><a href="/states" aria-current={statesActive ? "page" : undefined}>States</a></li>
               )}
               {showTools && (
-                <li data-future-slot="8"><span class="shell-reserved">My Tools</span></li>
+                <li data-future-slot="8"><a href={TOOLS_ROUTE} aria-current={toolsActive ? "page" : undefined}>My Tools</a></li>
               )}
             </ul>
           </details>
         </nav>
         {showAccount && (
-          <span class="shell-account" data-future-slot="7">
-            <span class="shell-person" aria-hidden="true"></span><span class="shell-account-text">Sign in</span>
-          </span>
+          <AccountControl state="signed-out" tag="7" current={accountActive} />
         )}
       </div>
     </header>

@@ -1,7 +1,8 @@
 # P10 increment (d): In Congress, bills, roll calls, topics
 
 Branch `p10-design`, worktree `../Civic-Ledger-p10`. Direction: **Newsroom**. Increments
-(a), (b) and (c) approved by the owner (2026-12-01, 2026-12-02, 2026-12-02).
+(a), (b) and (c) approved by the owner (2026-12-01, 2026-12-02, 2026-12-02); (d) approved
+2026-12-03 (see "Owner answers, 2026-12-03").
 
 ## For the owner (three minutes)
 
@@ -273,7 +274,8 @@ final code; the flag-off site was rebuilt on 2026-12-03 (13,193 pages, exit 0) b
   the bill, roll-call and topic pages still show the old breadcrumb "Members / Bill",
   "Members / Roll call", "Members / Topics". The text is unchanged from before this
   increment (`d1b6711be`), but §5 Phase 10 puts these pages under Congress, so "Members"
-  may now be the wrong parent. Raised as question 3 below.
+  may now be the wrong parent. Raised as question 3 below; the owner answered 2026-12-03
+  and the crumb now reads "Congress" (see "Owner answers, 2026-12-03").
 - The earlier preview servers on ports 4321 and 4329 are gone (the PC restarted on
   2026-12-03). Every server started during acceptance and screenshots was stopped by its own PID.
 
@@ -305,7 +307,53 @@ items, stage tracker, what is left, odds and "Follow this bill" on the bill; "Fo
 topic" on the topic page). Flag-on pictures also show the future header items (Rankings,
 States, My Tools, Sign in) from increment (a).
 
-## Open questions for the owner
+## Owner answers, 2026-12-03
+
+Sean, about 12:30 CT, through the copilot (his own picks):
+
+1. **Increment (d) Congress, bills, roll calls, topics: YES.**
+2. **The new (d) wording: APPROVED as written** (every string listed under "Every new or
+   changed visible string").
+3. **Topic page rows: the bill's TITLE stays the link**, as built.
+4. **Breadcrumb on bill, roll-call and topic pages: "Members" becomes "Congress",
+   linking `/congress`.** Built the same day:
+   - `site/src/pages/b/[bill].astro`: "Congress / Bill".
+   - `site/src/pages/v/[roll].astro`: "Congress / Roll call".
+   - `site/src/pages/topics/index.astro`: "Congress / Topics".
+   - `site/src/components/TopicPage.astro` (both the policy-area and the subject pages):
+     "Congress / Topics / Policy area" or "Congress / Topics / Subject term".
+   - Nothing else on those pages changed. Member and compare pages keep "Members";
+     `/congress` keeps "Home / In Congress".
+
+**Dependency check (before the change).** No spec, no script and nothing in
+`docs/design/p10/contract-baseline.json` reads the breadcrumb text or its link:
+`test:p10-contract` compares routes, page types and `id` anchors, and `test:links` checks
+source and topic-row links. The "Members" strings in `e2e/widths.spec.ts` are the
+navigation-highlight cases (a member page lights Members, these pages light Congress) and
+did not change.
+
+**Test edits.** One addition and no edit to any existing test:
+- `site/e2e/congress.spec.ts`: new block "breadcrumb: these pages start at Congress", seven
+  tests (a bill, `/b/hconres93-119`, a House roll call, a Senate roll call, `/topics`, a
+  policy-area page, a subject page). Each asserts the first crumb link reads "Congress",
+  points at `/congress`, and that no "Members" link is in the crumb. The import line gains
+  `topicPaths` (already exported by `fixtures.ts`).
+
+**Screenshots retaken (flag off, 390 and 1440 px, same options, 256 colors):** the 14
+`after-` pictures of the bills, both roll calls, `/topics`, the policy-area page and the
+subject page. `after-congress-*` is unchanged (its crumb is "Home"). The three flag-on
+pictures of the bill and the topic page were not retaken and still show the old "Members"
+crumb; they are review pictures of the reserved outlines only.
+
+**Checks after the change (2026-12-03, flag-off rebuild, 13,193 pages):** `test:links`,
+`test:flag-off`, `test:p10-contract` (15 routes, 21 page types, 70 anchors, 7 feed
+patterns) and `test:file-count` (16,575 files) pass; `npx playwright test e2e/congress.spec.ts
+e2e/widths.spec.ts` 136 passed (the seven new tests included); `npm run test:lighthouse`
+passed, every URL at or above 0.90 (`/v/h-118-1-0021` and `/b/hres5-118` 1.00 / 1.00,
+`/federal` 0.99 / 1.00, `/methods` 1.00 / 0.96 as before, the rest 1.00 / 1.00);
+`uv run ruff check .` clean.
+
+## Open questions for the owner (all answered, 2026-12-03; see above)
 
 1. **The new wording above: approve as written, or change any line?**
    - Approve: it goes public when this increment merges.

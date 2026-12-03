@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { PAGES, senateRoll } from "./fixtures";
+import { PAGES, senateRoll, topicPaths } from "./fixtures";
 
 // P10 increment (d): the roll call leads with its result (D5 / AES-21), a member can be
 // found by name on a roll call (AES-23), a step recorded by two official sources reads
@@ -207,4 +207,28 @@ test.describe("AES-26: topic search and the alphabet jump", () => {
     await expect(page.locator("#tp-q")).toBeHidden();
     await ctx.close();
   });
+});
+
+// Owner answer 2026-12-03: bill, roll-call and topic pages belong to Congress, so their
+// breadcrumb starts at "Congress" (linking /congress), not "Members".
+test.describe("breadcrumb: these pages start at Congress", () => {
+  const topics = topicPaths();
+  const CRUMBS: [string, string, string][] = [
+    ["a bill", PAGES.find((p) => p.startsWith("/b/"))!, ".bp-crumb"],
+    ["the two-source bill", "/b/hconres93-119", ".bp-crumb"],
+    ["a House roll call", PAGES.find((p) => p.startsWith("/v/"))!, ".rp-crumb"],
+    ["a Senate roll call", `/v/${senateRoll()}`, ".rp-crumb"],
+    ["the topic index", "/topics", ".tp-crumb"],
+    ["a policy-area page", topics.policyArea, ".tpp-crumb"],
+    ["a subject page", topics.subject, ".tpp-crumb"],
+  ];
+  for (const [label, url, sel] of CRUMBS) {
+    test(`${label} (${url}) shows Congress linking /congress`, async ({ page }) => {
+      await page.goto(url);
+      const first = page.locator(`${sel} a`).first();
+      await expect(first).toHaveText("Congress");
+      await expect(first).toHaveAttribute("href", "/congress");
+      await expect(page.locator(sel).getByRole("link", { name: "Members" })).toHaveCount(0);
+    });
+  }
 });

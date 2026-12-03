@@ -1,0 +1,25 @@
+---
+// The one article template (AES-31) for the long-form reference pages: /pairing,
+// /corrections, /privacy and the 404. It fixes four things so the pages cannot drift:
+// the title scale (PageTitle, passed in by the page), the spacing between subsections,
+// list indentation, and a reading measure of ~68 characters. A closing note goes in
+// the `foot` slot; when there is one, a hairline divider is drawn above it. Words are
+// never typed here: the page passes every sentence in.
+//
+//   <Article>
+//     <PageTitle>…</PageTitle>
+//     <Fragment slot="foot"><p>See also …</p></Fragment>
+//   </Article>
+interface Props { class?: string }
+const { class: cls } = Astro.props;
+const hasFoot = Astro.slots.has("foot");
+---
+<article class:list={["ui-article", cls]}>
+  <slot />
+  {hasFoot && (
+    <>
+      <hr class="ui-divider ui-article-rule" />
+      <div class="ui-article-foot"><slot name="foot" /></div>
+    </>
+  )}
+</article>

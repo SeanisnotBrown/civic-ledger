@@ -1,0 +1,41 @@
+---
+// A section index (AES-24): a two-level list of in-page links, built by the page from
+// the headings that exist, so it can never name a section the page does not have. The
+// page renders it twice, once inside a disclosure for a phone and once as the sticky
+// column from 1024 px; the page's CSS shows one of them. An item carrying `phase` is a
+// reserved place for an unbuilt phase: it renders only in a flag-on build, through
+// FutureSlot, so the phase that ships the feature finds it by its data-future-slot tag.
+// Labels are passed in; no word is typed here.
+import FutureSlot from "./FutureSlot.astro";
+import { showFutureSlot, type FuturePhase } from "../../lib/flags";
+
+interface Item { href?: string; label: string; phase?: FuturePhase; kids?: Item[] }
+interface Props { items: Item[] }
+const { items } = Astro.props;
+---
+<ul class="mx-toc">
+  {items.map((it) =>
+    it.phase ? (
+      showFutureSlot(it.phase) && (
+        <li><FutureSlot phase={it.phase} inline class="mx-index-slot">{it.label}</FutureSlot></li>
+      )
+    ) : (
+      <li>
+        <a href={it.href}>{it.label}</a>
+        {it.kids && it.kids.length > 0 && (
+          <ul>
+            {it.kids.map((k) =>
+              k.phase ? (
+                showFutureSlot(k.phase) && (
+                  <li><FutureSlot phase={k.phase} inline class="mx-index-slot">{k.label}</FutureSlot></li>
+                )
+              ) : (
+                <li><a href={k.href}>{k.label}</a></li>
+              ),
+            )}
+          </ul>
+        )}
+      </li>
+    ),
+  )}
+</ul>

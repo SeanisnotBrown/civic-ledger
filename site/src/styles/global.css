@@ -1311,3 +1311,427 @@
     }
   }
 }
+
+/* ===================================================================================
+   REFERENCE PAGES (P10 increment (e); components/ui/Article.astro, pages/methods,
+   pairing, corrections, privacy, 404). Layout and type only: no sentence is changed.
+   Mobile first; 640 px stacks the grade bands into a row, 1024 px adds the index column.
+   =================================================================================== */
+@layer components {
+  /* ---- Article template (AES-31): /pairing, /corrections, /privacy, 404 ---- */
+  .ui-article {
+    max-width: var(--measure);
+  }
+  .ui-article-sec {
+    margin-top: var(--space-7);
+  }
+  .ui-article .ui-pagetitle + .ui-article-sec {
+    margin-top: var(--space-6);
+  }
+  .ui-article .ui-lead {
+    max-width: var(--measure);
+  }
+  .ui-article-lede {
+    margin-top: var(--space-4);
+  }
+  .ui-article-rule {
+    margin: var(--space-7) 0 var(--space-4);
+  }
+  .ui-article-foot {
+    padding-bottom: var(--space-2);
+  }
+  .ui-article-foot a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  /* Lists and code inside running text: one indent, one rhythm, on every reference page. */
+  :is(.ui-article, .mx-body) .ui-prose ul {
+    list-style: disc;
+    padding-left: 1.25em;
+  }
+  :is(.ui-article, .mx-body) .ui-prose li + li {
+    margin-top: var(--space-3);
+  }
+  :is(.ui-article, .mx-body) .ui-prose li::marker {
+    color: var(--color-ink-2);
+  }
+  :is(.ui-article, .mx-body) .ui-prose code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.9em;
+    padding: 1px 4px;
+    background: var(--color-illus);
+    border-radius: 3px;
+    overflow-wrap: anywhere;
+  }
+  :is(.ui-article, .mx-body) .ui-prose strong {
+    font-weight: 600;
+  }
+  .ui-article .ui-lead code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.9em;
+  }
+
+  /* ---- Corrections log ---- */
+  .ui-log {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--color-rule);
+  }
+  .ui-log-row {
+    padding: var(--space-4) 0;
+    border-bottom: 1px solid var(--color-line-soft);
+  }
+  .ui-log-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-3);
+    margin: 0;
+    font-size: var(--text-meta);
+    line-height: 1.4;
+    color: var(--color-ink-2);
+  }
+  .ui-log-hash {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    overflow-wrap: anywhere;
+  }
+  .ui-log-subject {
+    margin: var(--space-1) 0 0;
+    font-size: var(--text-body);
+    line-height: 1.5;
+    color: var(--color-ink);
+  }
+
+  /* ---- Methodology: index beside the text (AES-24) and the body ---- */
+  .mx-layout {
+    margin-top: var(--space-6);
+  }
+  .mx-body {
+    min-width: 0;
+  }
+  .mx-sec {
+    margin-top: var(--space-7);
+  }
+  .mx-body > .mx-sec:first-child {
+    margin-top: 0;
+  }
+  .mx-body .ui-prose {
+    font-size: var(--text-body);
+  }
+  .mx-body .ui-prose a {
+    overflow-wrap: anywhere;
+  }
+  .mx-h3 {
+    margin: 0 0 var(--space-2);
+    font: 600 20px/1.3 var(--font-serif);
+    color: var(--color-ink);
+  }
+  .mx-h4 {
+    margin: 0 0 var(--space-2);
+    font: 500 var(--text-meta) / 1.3 var(--font-sans);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-ink-2);
+  }
+  .mx-stack > * + * {
+    margin-top: var(--space-5);
+  }
+  .mx-stack .ui-prose p + p {
+    margin-top: var(--space-3);
+  }
+
+  /* The section index: an expandable list on a phone, a sticky column from 1024 px. */
+  .mx-index-phone {
+    margin-top: var(--space-5);
+    max-width: none;
+  }
+  .mx-index-wide {
+    display: none;
+  }
+  .mx-toc,
+  .mx-toc ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .mx-toc a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: var(--text-small);
+    line-height: 1.3;
+    color: var(--color-interact);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  .mx-toc a:hover {
+    text-decoration-thickness: 2px;
+  }
+  .mx-toc > li > a {
+    font-weight: 500;
+    color: var(--color-ink);
+  }
+  .mx-toc ul {
+    padding-left: var(--space-4);
+    border-left: 1px solid var(--color-rule);
+    margin-left: 1px;
+  }
+  .mx-toc ul a {
+    min-height: 36px;
+    font-size: var(--text-meta);
+  }
+  .mx-toc .mx-index-slot {
+    display: flex;
+    align-items: center;
+    min-height: 36px;
+    font-size: var(--text-meta);
+    color: var(--color-ink-2);
+    border: 1px dashed var(--color-rule-strong);
+    border-radius: 4px;
+    padding: 0 var(--space-2);
+    margin: var(--space-1) 0;
+  }
+  @media (min-width: 1024px) {
+    .mx-layout {
+      display: grid;
+      grid-template-columns: 232px minmax(0, 1fr);
+      gap: var(--space-7);
+      align-items: start;
+    }
+    .mx-index-phone {
+      display: none;
+    }
+    .mx-index-wide {
+      display: block;
+      position: sticky;
+      top: var(--space-4);
+      max-height: calc(100vh - 2 * var(--space-4));
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding-right: var(--space-2);
+    }
+    .mx-toc a {
+      min-height: 32px;
+    }
+    .mx-toc ul a {
+      min-height: 28px;
+    }
+    .mx-body {
+      max-width: 860px;
+    }
+  }
+
+  /* The grade-band panel (AES-25). A band is one list row: on a phone the label and the
+     count share the first line, the range sits under them and the bar spans the width
+     beneath (nothing scrolls sideways); from 640 px the four columns return. */
+  .mx-grade {
+    margin-top: var(--space-5);
+  }
+  .mx-bands {
+    list-style: none;
+    margin: var(--space-4) 0 0;
+    padding: 0;
+    max-width: 760px;
+  }
+  .mx-band {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "name count" "range range" "bar bar";
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--color-line-soft);
+  }
+  .mx-band:first-child {
+    border-top: 1px solid var(--color-rule);
+  }
+  .mx-band-name {
+    grid-area: name;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--text-small);
+    color: var(--color-ink);
+  }
+  .mx-band-dot {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+  .mx-band-count {
+    grid-area: count;
+    text-align: right;
+    font-size: var(--text-small);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-ink);
+  }
+  .mx-band-range {
+    grid-area: range;
+    font-size: var(--text-meta);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-ink-2);
+  }
+  .mx-band-bar {
+    grid-area: bar;
+    display: block;
+    height: 10px;
+    border-radius: 2px;
+    background: var(--color-track);
+    overflow: hidden;
+  }
+  .mx-band-fill {
+    display: block;
+    height: 10px;
+  }
+  @media (min-width: 640px) {
+    .mx-band {
+      grid-template-columns: 170px 136px minmax(0, 1fr) 48px;
+      grid-template-areas: "name range bar count";
+      gap: var(--space-3);
+    }
+  }
+  .mx-grade-note {
+    margin: var(--space-3) 0 0;
+    max-width: var(--measure);
+    font-size: var(--text-small);
+    line-height: 1.55;
+    color: var(--color-ink-2);
+  }
+  .mx-aside {
+    margin-top: var(--space-5);
+    max-width: 760px;
+  }
+  .mx-aside-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--color-rule);
+  }
+  .mx-aside-list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-1) var(--space-3);
+    min-height: 44px;
+    padding: var(--space-2) 0;
+    border-bottom: 1px solid var(--color-line-soft);
+    font-size: var(--text-small);
+  }
+  .mx-aside-list a {
+    color: var(--color-interact);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  .mx-aside-list span {
+    font-size: var(--text-meta);
+    color: var(--color-ink-2);
+  }
+  @media (min-width: 768px) {
+    .mx-aside-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      column-gap: var(--space-6);
+    }
+  }
+
+  /* The motion table (rendered from lib/motions.ts): two columns that wrap, never scroll
+     on a phone; the wrapper only catches a long unbroken word. */
+  .mx-table-wrap {
+    margin-top: var(--space-4);
+    max-width: 80ch;
+    overflow-x: auto;
+  }
+  .mx-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: var(--text-small);
+  }
+  .mx-table thead th {
+    padding: var(--space-2) var(--space-3) var(--space-2) 0;
+    border-bottom: 2px solid var(--color-ink);
+    vertical-align: bottom;
+    font: 500 var(--text-meta) / 1.3 var(--font-sans);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-ink-2);
+  }
+  .mx-table tbody th,
+  .mx-table tbody td {
+    padding: var(--space-3) var(--space-3) var(--space-3) 0;
+    border-bottom: 1px solid var(--color-line-soft);
+    vertical-align: top;
+    line-height: 1.5;
+  }
+  .mx-table tbody th {
+    width: 34%;
+    min-width: 8.5rem;
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+  .mx-table tbody td {
+    color: var(--color-ink);
+  }
+  .mx-note {
+    margin: var(--space-3) 0 0;
+    max-width: var(--measure);
+    font-size: var(--text-small);
+    line-height: 1.55;
+    color: var(--color-ink-2);
+  }
+  .mx-dl {
+    margin: var(--space-3) 0 0;
+    max-width: var(--measure);
+  }
+  .mx-dl > div {
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--color-line-soft);
+  }
+  .mx-dl > div:first-child {
+    border-top: 1px solid var(--color-rule);
+  }
+  .mx-dl dt {
+    font-weight: 600;
+    font-size: var(--text-small);
+    color: var(--color-ink);
+  }
+  .mx-dl dd {
+    margin: var(--space-1) 0 0;
+    font-size: var(--text-small);
+    line-height: 1.55;
+    color: var(--color-ink-2);
+  }
+  .mx-ranking-who {
+    font-weight: 600;
+  }
+  .mx-ranking-extra {
+    color: var(--color-ink-2);
+  }
+  .mx-coverage {
+    margin: var(--space-7) 0 0;
+    font-size: var(--text-meta);
+    line-height: 1.5;
+    color: var(--color-ink-2);
+  }
+  /* Reserved outlines (flag-on builds only). */
+  .mx-slot-grid {
+    display: grid;
+    gap: var(--space-3);
+    margin-top: var(--space-5);
+    grid-template-columns: 1fr;
+  }
+  @media (min-width: 640px) {
+    .mx-slot-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .mx-slot-single {
+    margin-top: var(--space-7);
+    max-width: 760px;
+  }
+}

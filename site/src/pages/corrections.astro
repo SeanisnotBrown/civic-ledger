@@ -1,44 +1,61 @@
 ---
+// P10 (e): layout and type only, on the shared article template (components/ui/Article).
+// Every sentence is unchanged; the log is the same data in the same order.
 import Layout from "../components/Layout.astro";
+import Article from "../components/ui/Article.astro";
+import PageTitle from "../components/ui/PageTitle.astro";
+import SectionHead from "../components/ui/SectionHead.astro";
 import { getCorrections } from "../lib/data";
 import { formatDate } from "../lib/display";
 
 const corrections = getCorrections();
 ---
 <Layout title="Corrections — Civic Ledger">
-  <h1 class="text-2xl font-semibold tracking-tight">Corrections</h1>
-  <p class="mt-2 max-w-prose text-neutral-700">
-    Corrections are made as ordinary commits to the operator's dataset —
-    never silent edits, never force-pushes. Every commit tagged
-    <code>correction:</code> is listed below with the date, what changed, and
-    the primary source it was checked against. The dataset's repository is
-    not currently public, so this log is the public record of every
-    correction made.
-  </p>
+  <Article>
+    <PageTitle>
+      Corrections
+      <p slot="after" class="ui-lead">
+        Corrections are made as ordinary commits to the operator's dataset —
+        never silent edits, never force-pushes. Every commit tagged
+        <code>correction:</code> is listed below with the date, what changed, and
+        the primary source it was checked against. The dataset's repository is
+        not currently public, so this log is the public record of every
+        correction made.
+      </p>
+    </PageTitle>
 
-  <h2 class="mt-8 text-sm font-semibold uppercase tracking-wide text-neutral-500">Log</h2>
-  {corrections.length === 0 ? (
-    <p class="mt-2 text-neutral-600">No corrections have been issued yet.</p>
-  ) : (
-    <ul class="mt-2 divide-y divide-neutral-100">
-      {corrections.map((c) => (
-        <li class="py-3">
-          <div class="flex flex-wrap items-baseline gap-x-2 text-sm">
-            <span class="text-xs text-neutral-500">{formatDate(c.date)}</span>
-            <span class="font-mono text-xs text-neutral-600">{c.commit}</span>
-          </div>
-          <p class="mt-0.5 text-sm text-neutral-800">{c.subject}</p>
-        </li>
-      ))}
-    </ul>
-  )}
+    <section class="ui-article-sec">
+      <SectionHead>Log</SectionHead>
+      {corrections.length === 0 ? (
+        <div class="ui-prose">
+          <p>No corrections have been issued yet.</p>
+        </div>
+      ) : (
+        <ul class="ui-log">
+          {corrections.map((c) => (
+            <li class="ui-log-row">
+              <p class="ui-log-meta">
+                <span>{formatDate(c.date)}</span>
+                <span class="ui-log-hash">{c.commit}</span>
+              </p>
+              <p class="ui-log-subject">{c.subject}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
 
-  <h2 class="mt-8 text-sm font-semibold uppercase tracking-wide text-neutral-500">Report an error</h2>
-  <p class="mt-1 max-w-prose text-sm text-neutral-700">
-    Found something wrong? Every fact on this site links to the official
-    government record it came from — check the source first. This site does
-    not yet have a public channel for submitting a correction report; see
-    <a href="/methods" class="underline hover:text-neutral-800">methodology</a>
-    for how every figure is sourced and verified.
-  </p>
+    <section class="ui-article-sec">
+      <SectionHead>Report an error</SectionHead>
+      <div class="ui-prose">
+        <p>
+          Found something wrong? Every fact on this site links to the official
+          government record it came from — check the source first. This site does
+          not yet have a public channel for submitting a correction report; see
+          <a href="/methods">methodology</a>
+          for how every figure is sourced and verified.
+        </p>
+      </div>
+    </section>
+  </Article>
 </Layout>

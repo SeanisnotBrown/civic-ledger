@@ -1,11 +1,19 @@
 ---
+// P10 (e): restyled in the shell on the shared article template. Layout and type only;
+// the sentence and its three links are unchanged.
 import Layout from "../components/Layout.astro";
+import Article from "../components/ui/Article.astro";
+import PageTitle from "../components/ui/PageTitle.astro";
 ---
 <Layout title="Not found — Civic Ledger">
-  <h1 class="text-2xl font-semibold tracking-tight">Page not found</h1>
-  <p class="mt-2 text-neutral-700">
-    That page isn’t here. Try the <a href="/" class="underline hover:text-neutral-900">home page</a>,
-    the <a href="/federal" class="underline hover:text-neutral-900">federal members</a>,
-    or the <a href="/methods" class="underline hover:text-neutral-900">methodology</a>.
-  </p>
+  <Article>
+    <PageTitle>Page not found</PageTitle>
+    <div class="ui-prose ui-article-lede">
+      <p>
+        That page isn’t here. Try the <a href="/">home page</a>,
+        the <a href="/federal">federal members</a>,
+        or the <a href="/methods">methodology</a>.
+      </p>
+    </div>
+  </Article>
 </Layout>

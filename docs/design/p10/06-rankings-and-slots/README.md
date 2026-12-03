@@ -1,12 +1,13 @@
-# P10 increment (f): Rankings and the gated slots — DRAFT (parts 1 and 2 of 3, acceptance pending)
+# P10 increment (f): Rankings and the gated slots, built 2026-12-03, WAITING for the owner's yes
 
-Status, 2026-12-03:
-- **Part 1 built:** Rankings, the Phase 4 slots, the Phase 11 check.
-- **Part 2 built:** the Phase 5–9 slots, eight new gated pages, every state on
-  `/p10-preview`, the hand-off file `slots.md`, and a flag-on test suite.
-- **Part 3:** runs the full acceptance, takes the screenshots and finishes this README.
+Status, 2026-12-03: **built and accepted.** All twelve acceptance items of
+`docs/design/p10/prompts/06-rankings-and-slots.md` pass (results in "Acceptance (part 3)").
+Built in three turns: Rankings and the Phase 4 and 11 slots; the Phase 5 to 9 slots, the
+gated pages, `/p10-preview` and `slots.md`; then the acceptance, the screenshots and this
+README.
 
-Nothing here is approved. Every choice marked **YOUR CALL** is a proposal.
+Nothing here is approved. Every choice marked **YOUR CALL** is a proposal. The hand-off
+for Phases 4 to 9 and 11 is [`slots.md`](slots.md).
 
 ## For the owner, in plain words
 
@@ -33,6 +34,21 @@ Nothing here is approved. Every choice marked **YOUR CALL** is a proposal.
 - **None of this is on the public site.** It all appears only in the review build. The
   public build was checked file by file against the one from before this work: no
   page changed.
+
+## The slots, by phase
+
+Each is behind the one switch `PUBLIC_FUTURE_SLOTS`, tagged `data-future-slot="<phase>"`.
+Files, properties and release steps for every row are in [`slots.md`](slots.md).
+
+| Phase | What is in place | Where it sits |
+|---|---|---|
+| 4 | Overall grade, Consistency count line, five category cards that open to their math, weight sliders, directory cell, compare rows, one methodology section per category, the Rankings page | member page, `/federal`, `/compare`, `/methods`, `/rankings` |
+| 5 | Bill summary ("AI summary, reviewed" / "summary pending"), bundled items, stage tracker, what is left, odds as an estimate, upcoming items | bill page, homepage, `/congress` |
+| 6 | Context sentence, request-for-comment entry, logged absence result | member timeline |
+| 7 | Account control (signed out and in), follow a topic or a bill, six account pages, subscriptions with "Request a state" | header, topic pages, bill page, `/account/*` |
+| 8 | My Tools: four tools in the §2 order, each with an entry point and a result layout | `/tools`, header |
+| 9 | Fact-check method page in the article template, no method text | `/methods/fact-check`, pointer on `/methods` |
+| 11 | States nav item to the existing `/states` (built in (a); nothing under `/ms` or `/states` edited) | header |
 
 ## What part 1 built
 
@@ -136,6 +152,7 @@ is sent or stored." The fields can be typed in, but nothing reads them.
   - How this held: no `<style>` block in any slot component (all CSS in `global.css`);
     each reserved outline was replaced by exactly one `FutureSlot`; no code comment
     between elements.
+- **Fresh build in part 3** (from an emptied `dist`, after the last source edit): 16,575 files before and 16,575 after; the one difference is again the content of `_astro/_slug_.[hash].css`; 0 other differences.
 
 ## YOUR CALL — Rankings (proposals, not decided)
 
@@ -285,36 +302,70 @@ committed set.
 | AES-15 Balanced header | Filled only on the preview: the large overall grade with its label, then the Consistency count line. On the member page the overall place keeps its reserved height (see "Still open"). |
 | AES-30 Compare on a phone | Filled compare rows on the preview stack at 390 px: each member's name sits beside each grade, three members per measure, no sideways scroll. |
 
-## Quick checks, part 1 (2026-12-03)
+## Acceptance (part 3, 2026-12-03)
 
-The README's part-3 edit replaces this section with the full acceptance.
+Every item of `docs/design/p10/prompts/06-rankings-and-slots.md` was run on fresh builds
+made after the last source edit (HEAD `e50ee5494`, no file under `site/src` changed
+afterwards). Logs are in `%TEMP%\p10f`.
 
-- `uv run ruff check .`: All checks passed!
-- Flag-off `npm run build`: 13,193 pages; manifest comparison as above.
-- `test:flag-off`: OK, 13,200 files. `test:p10-contract`: OK, 70 anchors. `test:grade-labels`: OK. `test:metrics-sections`: OK.
-- Flag-on build to `site/dist-flag-on`: 13,195 pages. `check-flag-off --dist dist-flag-on` fails, as designed.
-- `npx playwright test e2e/widths.spec.ts`: 117 passed.
-- Scratch sanity on the flag-on build, not a committed test:
-  - axe WCAG 2 A and AA: 0 violations at 390 and 1440 px on `/rankings`, three member pages (graded, min-service exception, delegate), `/federal`, `/compare` and `/methods`.
-  - No sideways scroll at 320, 390, 768 or 1440 px on the same pages.
-  - Rankings filters, view switching and the JavaScript-off fallback (all six views stacked, filters hidden) behave as described.
+**Flag off**
 
-## Quick checks, part 2 (2026-12-03)
+| # | Item | Result |
+|---|---|---|
+| 1 | `uv run ruff check .` | All checks passed |
+| 2 | `cd site && npm run build` | 13,193 pages, built from an emptied `dist` |
+| 3 | Fresh manifest against the baseline (`dist-before.json`, HEAD `bde355d41`) | 16,575 files before, 16,575 after. One allowed difference: the content of `_astro/_slug_.[hash].css` (the `global.css` additions). **0 other differences.** Only hashed asset names and their contents differ. |
+| 4 | `uv run checks` | ALL CHECKS PASSED: banned words, symmetry, classification, integrity (10/10 House and 10/10 Senate rolls cross-checked), ms. About 20 min. |
+| 5 | The twelve `test:*` scripts | All OK: links, file-count (16,575 of 20,000), metrics-sections, grade-labels, feed-ids, action-rows, motions, priorities, senate-notice, ms-date, flag-off (13,200 files; none of the 10 gated routes, no link to one), p10-contract (70 anchors) |
+| 6 | `npx playwright test` (all of `site/e2e`, widths spec included) | 246 passed, 1 skipped. The skip is an existing data-conditional `test.skip` in a spec this increment did not touch. |
+| 7 | `npm run test:lighthouse` (3 runs per page, bar 0.90, not lowered) | Exit 0. Median performance / accessibility: `/` 1.00 / 1.00 · `/federal` 0.99 / 1.00 · `/states` 1.00 / 1.00 · `/m/A000055/1` 1.00 / 1.00 · `/v/h-118-1-0021` 1.00 / 1.00 · `/b/hres5-118` 1.00 / 1.00 · `/methods` 1.00 / 1.00 · `/ms` 1.00 / 1.00 · `/ms/m/ms-12068/1` 1.00 / 1.00. The lowest single run was 0.99. |
+| 8 | The five pytest files, `CI=true GITHUB_ACTIONS=true` | 176 passed, 1 skipped (17 min 53 s) |
 
-All run after the last source edit.
+**Flag on** (`PUBLIC_FUTURE_SLOTS=on npx astro build --outDir dist-flag-on`, from an emptied folder)
 
-- `uv run ruff check .`: All checks passed!
-- Flag-off `npm run build`: 13,193 pages; manifest comparison as above (1 allowed asset difference, 0 others).
-- `test:flag-off`: OK, 13,200 files, no slot, none of the 10 gated routes, no link to one.
-- `test:p10-contract`: OK (15 static routes, 21 page types, 70 anchors). `test:links`: OK. `test:file-count`: OK, 16,575 files (limit 20,000).
-- Flag-on build to `site/dist-flag-on`: 13,203 pages. `check-flag-off --dist dist-flag-on` fails, as required, and names all 10 gated routes: `/rankings`, `/p10-preview`, the six `/account/*` pages, `/tools`, `/methods/fact-check`.
-- `npx playwright test e2e/widths.spec.ts`: 117 passed.
-- Flag-on suite `npx playwright test -c playwright.flag-on.config.ts`: 94 passed. It covers the axe and sideways-scroll pass on every new flag-on page at 320, 390, 768 and 1440 px.
-- Defects found on the scratch screenshots and fixed: preview samples of one component ran together with no gap; 12 px labels (AES-04); sample cutoffs that read as numbers.
+| # | Item | Result |
+|---|---|---|
+| 9 | Build; `test:flag-off` pointed at it | 13,203 pages. The check **fails** (26,416 problems) and names every gated route: `/rankings`, `/p10-preview`, `/account/sign-up`, `/account/verify`, `/account/sign-in`, `/account/reset`, `/account/settings`, `/account/subscriptions`, `/tools`, `/methods/fact-check`. |
+| 10 | `npx playwright test -c playwright.flag-on.config.ts` | 94 passed. axe (WCAG 2 A and AA) and no sideways scroll at 320, 390, 768 and 1440 px on all 10 gated routes plus `/`, `/congress`, a bill, two member pages, `/federal`, `/compare`, `/methods` and a topic page. |
+| 11 | The banned-words patterns over every file in `site/dist-flag-on/` | 16,585 files in the folder. **13,265** are text files of the types the real check reads (13,203 `.html`, 48 `.json`, 7 `.js`, 5 `.css`, 2 `.txt`); I also scanned all 2,699 `.xml` feeds. **0 hits** with the real check's whole-word patterns. A plain-substring pass found 9 non-hits, all "Auxiliary" or "Domiciliary" inside real bill titles. 618 `.jpg` and 3 `.woff2` files are binary. |
+| 12 | No real member, bill or figure beside sample content; every sample labeled | See below. |
+
+### How item 12 was checked
+
+1. **On `/p10-preview`** (a script over the built HTML):
+   - 0 of the 638 member names, and 0 of their 473 distinct last names, appear. 0 bill numbers. 0 links to a member, bill or roll page.
+   - 0 `data-grade-label` stamps, so no sample is dressed as a ratified grade word.
+   - The page opens with "Every value below is a sample." All 29 state labels name what they show (sample, no data, or the state itself).
+   - Every figure on the page, listed: `00` (29 times: the placeholder for any value, including the grade cutoffs and the odds), `20` (the equal sample weights), `100`, `2 of 7` (the sample count), `4 of 5`, stage and heading numbers, and two fixed texts kept from earlier increments ("within 14 days", "44 pixels"). None is a real figure.
+2. **On the rest of the site** (13,202 other built pages): 0 contain any sample-content word ("Sample Member", "Sample label", and so on).
+3. **One real page of each slot type, with JavaScript off** (the text inside every `data-future-slot`): the homepage, `/congress`, a bill, two member pages, `/federal`, `/compare`, `/methods`, a topic page, `/rankings`, `/tools`, the fact-check page and three account pages.
+   - Each shows a no-data state ("summary pending", "No upcoming items yet.", "No overall grade yet.", "Not yet graded", "No requests for comment on record.", "The method is not written yet.", "Layout only.") or real data that exists today (the Attendance card, the Rankings lists).
+   - None shows sample text.
+4. **Pictures:** the 60 screenshots below were looked at as well.
+
+### Four-width result
+
+At 320, 390, 768 and 1440 px, every gated page, the preview and the pages that carry slots pass axe (WCAG 2 A and AA) and do not scroll sideways (item 10, above). The header with the sign-in control and the My Tools and States items is one row at all four widths (`flag-on-header-320.png` to `-1440.png`). The default suite's `e2e/widths.spec.ts` ran inside item 6 (flag off).
+
+## Screenshots
+
+60 PNGs in this folder, each reduced to 256 colors (3.2 MB in total), taken from `site/scripts/p10-shoot.mjs` (`--max 2400` at 390 px and `1800` at 1440 px, `--settle 3500`) and, for the two views it cannot reach, a small scratch script. The preview groups are shown whole, not cropped.
+
+- **Flag on, 390 and 1440 px (`flag-on-<page>-<width>.png`):**
+  - Rankings: the Attendance view (`rankings`), the overall no-data view (`rankings-rk-overall`), filtered to Republicans in Texas (`rankings-filtered`)
+  - `member-house`, `federal`, `compare`, `bill`, `congress`, `home`, `topic-policy-area`, `methods`
+  - the six account pages, `tools`, `methods-fact-check`
+  - `p10-preview-p4`, `-p5`, `-p6`, `-p7`, `-p8`, `-p9`, `-p11` (one per phase)
+- **Header at 320, 390, 768 and 1440 px:** `flag-on-header-<width>.png`.
+- **Flag off, 390 and 1440 px:** `flag-off-home-<width>.png` and `flag-off-member-house-<width>.png`. They show no sign-in control, no Rankings, States or My Tools item, and no report-card slot.
+
+## What I stopped on
+
+Nothing. No item failed, no fix was needed in part 3, and no file outside the May-touch list was edited. Part 2 changed part 1's flag-on-only label sizes (three labels, 12 px to 13 px) and made the preview's sample cutoffs read "00"; both are described above.
 
 ## Test edits
 
-None. No existing assertion or selector changed.
+None. No existing assertion or selector changed, in any of the three turns. The default suite (`site/e2e/`) was not edited and ran unchanged (246 passed).
 
 New, part 2: the flag-on suite (acceptance item 10), outside `site/e2e/` so the default
 suite keeps testing the public build.
@@ -339,4 +390,12 @@ suite keeps testing the public build.
   `data/config/thresholds.yaml`, so no real page passes them (rule 5, §6). Phase 4
   writes them there.
 - The member-page overall slot keeps its reserved 120 px height from (c), so its
-  no-data state leaves space under one line. Part 3's screenshots show it.
+  no-data state leaves space under one line (visible in `flag-on-member-house-390.png`).
+
+## Closing, for the owner
+
+**Open these first:** `flag-on-rankings-390.png`, `flag-on-member-house-390.png`, `flag-on-bill-390.png`, `flag-on-tools-1440.png` and `flag-on-p10-preview-p5-390.png`, in this folder. Then the three tables of choices below.
+
+**The yes or no I need:** may Phase 10 go ahead on increment (f) as built (everything hidden behind the switch, nothing new on the public site)? A "no" or a change on any item below is fine; none of them blocks the others.
+
+**The choices that are yours** (R1 to R8, S1 to S8 and the `/methods` section ids): each row of the two tables above gives the built proposal and the other options, each with its consequence in one line. Nothing was decided for you. Worth a look first: R8, where the ranking file ranks two members first and the grade file marks them "Too few votes to grade".

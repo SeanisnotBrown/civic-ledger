@@ -144,7 +144,7 @@ test.describe("AES-31: the article template on /pairing, /corrections, /privacy 
 
   test("the 404 keeps its three links", async ({ page }) => {
     await page.goto("/p10-no-such-page");
-    for (const [href, text] of [["/", "home page"], ["/federal", "federal members"], ["/methods", "methodology"]]) {
+    for (const [href, text] of [["/", "home page"], ["/federal", "Members"], ["/methods", "methodology"]]) {
       await expect(page.locator(`main a[href="${href}"]`).filter({ hasText: text })).toHaveCount(1);
     }
   });

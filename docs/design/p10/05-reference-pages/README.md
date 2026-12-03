@@ -1,7 +1,8 @@
 # P10 increment (e): methodology, pairing, corrections, privacy, 404
 
 Branch `p10-design`, worktree `../Civic-Ledger-p10`. Direction: **Newsroom**. Increments
-(a) to (d) approved by the owner (the last one on 2026-12-03). Built 2026-12-03.
+(a) to (d) approved by the owner (the last one on 2026-12-03); (e) approved 2026-12-03 (see
+"Owner answers, 2026-12-03"). Built 2026-12-03.
 
 ## For the owner (three minutes)
 
@@ -37,7 +38,7 @@ questions at the bottom.
 | `/pairing` | `site/src/pages/pairing.astro` | Shared article layout; sections under the shared section head; intro in the lead style; closing "See also" note under a rule. |
 | `/corrections` | `site/src/pages/corrections.astro` | Shared article layout. The log is a list of rows (date and commit on a small line, the subject under it); it is empty today, so only the empty-state sentence shows. |
 | `/privacy` | `site/src/pages/privacy.astro` | Shared article layout; the storage list is still rendered from `lib/storageDisclosure.ts`; the link to the threat model sits under the closing rule. |
-| 404 | `site/src/pages/404.astro` | Shared article layout; same sentence and same three links. |
+| 404 | `site/src/pages/404.astro` | Shared article layout; same sentence and same three links. After the owner's answer (below) the second link reads "Members" instead of "federal members"; nothing else changed. |
 
 Also: `components/ui/Article.astro` (new, the shared template), `components/ui/SectionIndex.astro`
 (new), `styles/global.css` (additions only: `ui-article*`, `ui-log*`, `mx-*`), and
@@ -130,9 +131,9 @@ None is evaluative. All are proposals until you approve them.
   "Consistency", "Effectiveness", "Bipartisanship", "Responsiveness" (the four grade
   categories without a file, from the ratified list of five) and "Fact-check method"
   (Phase 9). None is in the public build.
-- **Proposal, not applied:** the 404 page says "the federal members" where the navigation
-  says "Members". Changing it to "Members" would make the two agree; I left it.
-- **Proposal, not applied:** a label for the motion-table row that shows `table_reconsider`
+- **Applied on the owner's answer (2026-12-03):** the 404 page said "the federal members"
+  where the navigation says "Members"; the second link now reads "Members" (see below).
+- **Proposal, not applied (owner: fix later, outside Phase 10):** a label for the motion-table row that shows `table_reconsider`
   today: "Motion to table a motion to reconsider".
 
 ## Tests
@@ -235,7 +236,44 @@ every sentence on these pages stays as it was): the first row of the motion tabl
 has no entry for it. It was the same on the live site before this increment (it is in the
 "before" text). Raised as question 3.
 
-## Open questions for the owner
+## Owner answers, 2026-12-03
+
+Sean, about 14:30 CT, through the copilot (his own picks):
+
+1. **Increment (e), the reference pages: YES.**
+2. **"On this page" (the /methods index heading): APPROVED as written.**
+3. **The 404: change "the federal members" to "Members"**, so it matches the navigation.
+   This is the only sentence change in (e), and it is on the 404 page only. Built the same
+   day in `site/src/pages/404.astro`:
+   - Before: `That page isn’t here. Try the home page, the federal members, or the methodology.`
+   - After: `That page isn’t here. Try the home page, the Members, or the methodology.`
+   - Only the words inside the second link changed; the link (`/federal`), the other two
+     links and the rest of the sentence are exactly as before. "Members" is capitalised
+     because it is the navigation's own label; no article or other word needed to change.
+4. **The motion table row that shows the internal key `table_reconsider`: fix later,
+   outside Phase 10.** `motions.ts` and the motion table were not touched. Carried in
+   `STATUS.md`. My proposed label, **not ratified**: "Motion to table a motion to
+   reconsider".
+
+**Test edit.** One expected string, no assertion weakened: in `site/e2e/reference.spec.ts`,
+the test "the 404 keeps its three links" looked for the link text "federal members"; it now
+looks for "Members" (the same link, `/federal`, still must be on the page exactly once).
+No other test, check or script matched the old 404 text (searched `site/e2e`,
+`site/scripts`, `tests`, `ingest` and the contract baseline).
+
+**Screenshots retaken (flag off, 256 colors, same options):** `after-404-390.png` and
+`after-404-1440.png`. The "Item 8" result above (no sentence changed) was true when it was
+run; the 404 change above is the owner's and is the only difference since.
+
+**Checks after the change (2026-12-03, flag-off rebuild):** `uv run ruff check .` clean; build 13,193 pages;
+`test:links`, `test:flag-off`, `test:p10-contract` (70 anchors, none missing) and
+`test:file-count` (16,575 files) pass; `npx playwright test e2e/reference.spec.ts
+e2e/widths.spec.ts` 134 passed (no other spec touches the 404). The rendered text of the five
+pages, compared with the original, differs in exactly one text node: the 404's "federal
+members" became "Members". The full acceptance list of the previous section was not re-run;
+the change is one word inside one link and the build above is otherwise unchanged.
+
+## Open questions for the owner (all answered 2026-12-03; see above)
 
 1. **The new wording: "On this page", and the flag-only outline names above. Approve as
    written, or change a line?**

@@ -1173,7 +1173,7 @@
   ],
   "lifetime_counts": {
     "cosponsored": 130,
-    "sponsored": 5
+    "sponsored": 6
   },
   "member_id": "M001245",
   "source_url": "https://api.congress.gov/v3/member/M001245/sponsored-legislation",
@@ -1186,6 +1186,15 @@
       "introduced_date": "2026-11-11",
       "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/10991",
       "title": "SPARKS Act"
+    },
+    {
+      "became_law": false,
+      "bill_id": "hr11180-119",
+      "congress": 119,
+      "enacted_action": null,
+      "introduced_date": "2026-12-01",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/11180",
+      "title": "To award a Congressional Gold Medal to Gertrudejane Holliday Stone, in recognition of her contributions to the Nation."
     },
     {
       "became_law": false,

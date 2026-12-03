@@ -2973,7 +2973,7 @@
   ],
   "lifetime_counts": {
     "cosponsored": 2807,
-    "sponsored": 1090
+    "sponsored": 1091
   },
   "member_id": "T000250",
   "source_url": "https://api.congress.gov/v3/member/T000250/sponsored-legislation",
@@ -3940,6 +3940,15 @@
       "introduced_date": "2026-09-29",
       "source_url": "https://www.congress.gov/bill/119th-congress/senate-resolution/928",
       "title": "A resolution to authorize testimony, document production, and representation by the Senate Legal Counsel in the case of United States v. Terry."
+    },
+    {
+      "became_law": false,
+      "bill_id": "sres979-119",
+      "congress": 119,
+      "enacted_action": null,
+      "introduced_date": "2026-12-01",
+      "source_url": "https://www.congress.gov/bill/119th-congress/senate-resolution/979",
+      "title": "An executive resolution authorizing the en bloc consideration in Executive Session of certain nominations on the Executive Calendar."
     }
   ]
 }

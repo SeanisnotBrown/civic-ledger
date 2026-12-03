@@ -1299,7 +1299,7 @@
   ],
   "lifetime_counts": {
     "cosponsored": 144,
-    "sponsored": 17
+    "sponsored": 18
   },
   "member_id": "F000482",
   "source_url": "https://api.congress.gov/v3/member/F000482/sponsored-legislation",
@@ -1330,6 +1330,15 @@
       "introduced_date": "2026-10-01",
       "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/10666",
       "title": "FCHIP Extension Act"
+    },
+    {
+      "became_law": false,
+      "bill_id": "hr11176-119",
+      "congress": 119,
+      "enacted_action": null,
+      "introduced_date": "2026-12-01",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/11176",
+      "title": "To improve the safety of infant formula through testing of infant formula for microorganisms, and for other purposes."
     },
     {
       "became_law": false,

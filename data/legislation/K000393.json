@@ -1370,6 +1370,15 @@
     },
     {
       "became_law": false,
+      "bill_id": "s3285-119",
+      "congress": 119,
+      "enacted_action": null,
+      "introduced_date": "2026-12-01",
+      "source_url": "https://www.congress.gov/bill/119th-congress/senate-bill/3285",
+      "title": "ADOPT Act of 2025"
+    },
+    {
+      "became_law": false,
       "bill_id": "s3302-119",
       "congress": 119,
       "enacted_action": null,
@@ -4043,8 +4052,8 @@
     }
   ],
   "lifetime_counts": {
-    "cosponsored": 1185,
-    "sponsored": 700
+    "cosponsored": 1186,
+    "sponsored": 701
   },
   "member_id": "K000393",
   "source_url": "https://api.congress.gov/v3/member/K000393/sponsored-legislation",
@@ -5595,6 +5604,15 @@
       "enacted_action": null,
       "introduced_date": "2024-05-23",
       "source_url": "https://www.congress.gov/bill/118th-congress/senate-resolution/714",
+      "title": "A resolution recognizing and supporting individuals born with congenital disabilities or malformations due to thalidomide exposure."
+    },
+    {
+      "became_law": false,
+      "bill_id": "sres975-119",
+      "congress": 119,
+      "enacted_action": null,
+      "introduced_date": "2026-12-01",
+      "source_url": "https://www.congress.gov/bill/119th-congress/senate-resolution/975",
       "title": "A resolution recognizing and supporting individuals born with congenital disabilities or malformations due to thalidomide exposure."
     }
   ]

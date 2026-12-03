@@ -32,6 +32,11 @@ import { STATE_NAME } from "../../../lib/states";
 import { rateBesideGrade, gradeRange, type GradeBar } from "../../../lib/display";
 import { showFutureSlot } from "../../../lib/flags";
 import FutureSlot from "../../../components/ui/FutureSlot.astro";
+import OverallGrade from "../../../components/slots/OverallGrade.astro";
+import VerdictLine from "../../../components/slots/VerdictLine.astro";
+import CategoryCard from "../../../components/slots/CategoryCard.astro";
+import WeightSliders from "../../../components/slots/WeightSliders.astro";
+import { CATEGORIES as SLOT_CATEGORIES, categoryByKey, type CardState } from "../../../components/slots/categories";
 import PartySideBars from "../../../components/charts/PartySideBars.astro";
 
 // The reader turns pages of 50 (owner, 2026-10-07). The URL carries 300 rows and
@@ -127,16 +132,9 @@ const dist = isFirstPage
 // P10-Q2 (owner, 2026-12-01): the four "Not yet graded" cards and the sentences about
 // the planned categories are part of the Phase 4 slot: shown only in a flag-on build,
 // kept here word for word. Consistency is first and the most prominent (ruling 5).
-const CATEGORIES: { name: string; measures: string }[] = [
-  { name: "Consistency",
-    measures: "Votes against the priorities the member has stated publicly, with compromises accounted for." },
-  { name: "Effectiveness",
-    measures: "How far the bills they introduced actually moved, and how many became law." },
-  { name: "Bipartisanship",
-    measures: "Cross-aisle cosponsors on their own bills, and votes cast with the other party's majority." },
-  { name: "Responsiveness",
-    measures: "The share of requests for comment their office answers within 14 days." },
-];
+// P10 (f): the names and measure lines now live in components/slots/categories.ts, word
+// for word, shared with /methods, /compare and /rankings.
+const CATEGORIES = SLOT_CATEGORIES.filter((c) => c.key !== "attendance");
 
 // Stated priorities (P3 task 6): Q-B decides whether a list shows at all, Q-J which topics
 // are on it — both applied in Python (ingest/priorities.py). Below the Q-B bar the page
@@ -200,8 +198,37 @@ const periodLabel = `${getManifest().congresses.map((c) => `${c}th`).join("–")
 const slot6 = showFutureSlot(6);
 const ctxIdx = slot6 ? rows.findIndex((r) => r.kind === "vote" && (r.position === "yea" || r.position === "nay")) : -1;
 const absIdx = slot6 ? rows.findIndex((r) => r.kind === "vote" && r.position === "not_voting") : -1;
-const consistency = CATEGORIES[0];
+const consistency = categoryByKey("consistency");
 const otherCategories = CATEGORIES.slice(1);
+
+// P10 (f): the Phase 4 report card, flag-on only (§5 Phase 10 "Slots by phase"). Real data
+// where it exists today: the Attendance card, from data/grades/attendance.json and the
+// member's metrics, opening to its math. Every other part is in its no-data state: no
+// overall grade, no Consistency count, no published default weights (they are not in
+// data/config/thresholds.yaml yet). Placeholder wording until Phase 4 ratifies its own.
+const p4 = showFutureSlot(4);
+const attGrades = p4 ? getGrades().attendance : undefined;
+const CONSISTENCY_HELD = "Not graded until the site can tell a compromise from a vote against a stated priority, so no member is marked down for a compromise.";
+let attendanceState: CardState = { kind: "none" };
+if (p4 && grade?.grade && grade.label && att && att.pct != null) {
+  attendanceState = {
+    kind: "graded",
+    grade: { letter: grade.grade, label: grade.label },
+    figure: attRate,
+    math: {
+      formula: "Recorded votes cast, divided by the recorded votes they were eligible for, as a percentage.",
+      inputs: [`${n(att.cast)} recorded votes cast`, `${n(att.eligible)} recorded votes they were eligible for`],
+      denominator: `${n(att.eligible)} eligible recorded votes`,
+      covered: `${n(Object.keys(attGrades?.members ?? {}).length)} members graded on attendance (formula version ${attGrades?.formula_version})`,
+    },
+  };
+} else if (p4 && isDelegate) {
+  attendanceState = { kind: "exception", label: "Non-voting delegate — cannot vote on final passage, so attendance is not comparable to a full member's.",
+    figure: att?.pct != null ? `Attendance on record: ${att.pct}%` : undefined };
+} else if (p4 && grade?.exceptionLabel) {
+  attendanceState = { kind: "exception", label: grade.exceptionLabel,
+    figure: att?.pct != null ? `Attendance on record: ${att.pct}%` : undefined };
+}
 ---
 <Layout
   title={`${member.name} — Civic Ledger`}
@@ -246,8 +273,8 @@ const otherCategories = CATEGORIES.slice(1);
       </div>
 
       <div class="mp-grades-top">
-        <FutureSlot phase={4} outline label="Overall grade" class="mp-slot-overall" />
-        <FutureSlot phase={4} outline label="Consistency verdict" class="mp-slot-verdict" />
+        <FutureSlot phase={4} class="mp-slot-overall"><OverallGrade grade={null} /></FutureSlot>
+        <FutureSlot phase={4} class="mp-slot-verdict"><VerdictLine against={null} of={null} /></FutureSlot>
 
         <!-- The one grade that exists today, named for what it measures -->
         <div class="mp-att">
@@ -328,15 +355,12 @@ const otherCategories = CATEGORIES.slice(1);
         </p>
       </FutureSlot>
 
-      <FutureSlot phase={4} class="mp-cat mp-cat-lead">
-        <div class="mp-cat-head">
-          <h3>{consistency.name}</h3>
-          <span>Not yet graded</span>
-        </div>
-        <p>{consistency.measures}</p>
-      </FutureSlot>
+      <FutureSlot phase={4} class="mp-slot-cat"><CategoryCard category={consistency} state={{ kind: "held", note: CONSISTENCY_HELD }} lead href="/methods#grade-consistency" /></FutureSlot>
 
       <div class="mp-cats">
+        {p4 ? (
+          <CategoryCard category={categoryByKey("attendance")} state={attendanceState} href="/methods#grade-attendance" ratified={!isDelegate} />
+        ) : (
         <div class="mp-cat">
           <div class="mp-cat-head">
             <h3>Attendance</h3>
@@ -345,17 +369,12 @@ const otherCategories = CATEGORIES.slice(1);
           <p>Recorded votes cast, out of the recorded votes they were eligible for.</p>
           <p class="mp-cat-link"><a href="/methods#grade-attendance" class="ui-link">Open the formula</a></p>
         </div>
+        )}
         {otherCategories.map((cat) => (
-          <FutureSlot phase={4} class="mp-cat">
-            <div class="mp-cat-head">
-              <h3>{cat.name}</h3>
-              <span>Not yet graded</span>
-            </div>
-            <p>{cat.measures}</p>
-          </FutureSlot>
+          <FutureSlot phase={4} class="mp-slot-cat"><CategoryCard category={cat} state={{ kind: "none" }} href={`/methods#grade-${cat.key}`} /></FutureSlot>
         ))}
       </div>
-      <FutureSlot phase={4} outline label="Weight sliders" class="mp-slot-sliders" />
+      <FutureSlot phase={4} class="mp-slot-sliders"><WeightSliders id="mp-weights" categories={SLOT_CATEGORIES} defaults={null} /></FutureSlot>
 
       {tally && tally.placed + tally.unplaced > 0 && (
         <section class="mp-sec" aria-labelledby="sides-h">

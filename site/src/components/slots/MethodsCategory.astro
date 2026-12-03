@@ -1,0 +1,50 @@
+---
+// Phase 4 slot (P10 (f)): one category's section on /methods (Phase 4 task 5: the formula
+// and the ratified bars). Its id follows the existing #grade-attendance pattern
+// (#grade-<key>), so the section index and the member-page cards can link to it.
+//   formula + bars given   the formula text and one row per bar, read from the phase's
+//                          grades export (never typed here)
+//   both null              the no-data state
+// It carries no data-metric attribute: that attribute belongs to the metric sections that
+// npm run test:metrics-sections matches against data/metrics.json.
+// Placeholder wording. No <style> (CSS in styles/global.css, .sl-*).
+import SectionHead from "../ui/SectionHead.astro";
+import type { Category } from "./categories";
+
+interface Bar { grade: string; label: string; min: number }
+interface Props {
+  category: Category;
+  formula: string | null;
+  bars: Bar[] | null;
+  ratified?: boolean;
+}
+const { category, formula, bars, ratified = true } = Astro.props;
+const range = (i: number): string => {
+  const lo = bars![i].min;
+  const hi = i === 0 ? null : bars![i - 1].min;
+  if (hi == null) return `${lo} or above`;
+  return lo === 0 ? `below ${hi}` : `${lo} to under ${hi}`;
+};
+---
+<section id={`grade-${category.key}`} class="mx-grade sl-mcat" aria-labelledby={`grade-h-${category.key}`}>
+  <SectionHead level={3} id={`grade-h-${category.key}`}>{category.name}</SectionHead>
+  <p class="sl-mcat-measures">{category.measures}</p>
+  {formula ? (
+    <div class="ui-prose"><p>{formula}</p></div>
+  ) : (
+    <p class="sl-none">No formula published yet.</p>
+  )}
+  {bars && bars.length > 0 ? (
+    <ul class="sl-mcat-bars">
+      {bars.map((b, i) => (
+        <li>
+          <span class={`sl-letter sl-letter-sm sl-g-${b.grade}`} aria-hidden="true">{b.grade}</span>
+          {ratified ? <span data-grade-label>{b.label}</span> : <span>{b.label}</span>}
+          <span class="sl-mcat-range tabular-nums">{range(i)}</span>
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <p class="sl-none">No grade bars ratified yet.</p>
+  )}
+</section>

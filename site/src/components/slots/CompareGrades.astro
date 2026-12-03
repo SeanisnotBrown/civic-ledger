@@ -1,0 +1,69 @@
+---
+// Phase 4 slot (P10 (f)): the grades as compare rows (§5 Phase 10 "Slots by phase":
+// overall and per-category grades in compare), in the two positions /compare reserved:
+// part="overall" (the overall row) and part="categories" (Consistency first, ruling 5).
+// One block per row; inside each block every member's grade,
+// with the member's name beside it, so a phone reads it top to bottom (AES-30).
+//   members given   each member's grades (the preview page's labeled sample)
+//   members null    the no-data state: no category but Attendance has grades yet, and
+//                   Attendance is already compared above by the island
+// /compare picks its members in the browser, so a real page has no member list at build
+// time; the phase that ships the grades wires them into the island's data. Placeholder
+// wording. No <style> (CSS in styles/global.css, .sl-*).
+import type { Category, GradeValue } from "./categories";
+
+interface MemberGrades { name: string; overall: GradeValue | null; cats: Record<string, GradeValue | null> }
+interface Props {
+  /** The two reserved positions on /compare: the overall row, then the category rows. */
+  part: "overall" | "categories";
+  categories: Category[];
+  members: MemberGrades[] | null;
+  /** Category keys to leave out because the page already compares them. */
+  skip?: string[];
+  ratified?: boolean;
+}
+const { part, categories, members, skip = [], ratified = true } = Astro.props;
+const rows = part === "overall"
+  ? [{ key: "overall", name: "Overall grade" }]
+  : categories.filter((c) => !skip.includes(c.key));
+const hid = `sl-cmp-${part}-h`;
+---
+<section class:list={["sl-cmp", `sl-cmp-${part}`]} aria-labelledby={hid}>
+  <h2 id={hid} class="sl-k">{part === "overall" ? "Overall grade, side by side" : "Categories, side by side"}</h2>
+  {members ? (
+    <div class="sl-cmp-rows">
+      {rows.map((r) => (
+        <div class:list={["sl-cmp-row", r.key === "consistency" && "sl-cmp-lead"]}>
+          <h3 class="sl-cmp-name">{r.name}</h3>
+          <ul class="sl-cmp-cells">
+            {members.map((m) => {
+              const g = r.key === "overall" ? m.overall : m.cats[r.key] ?? null;
+              return (
+                <li>
+                  <span class="sl-cmp-who">{m.name}</span>
+                  {g ? (
+                    <span class="sl-cmp-g">
+                      <span class={`sl-letter sl-letter-sm sl-g-${g.letter}`} aria-hidden="true">{g.letter}</span>
+                      {ratified ? <span data-grade-label>{g.label}</span> : <span>{g.label}</span>}
+                    </span>
+                  ) : (
+                    <span class="sl-none">Not yet graded</span>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
+    </div>
+  ) : (
+    <>
+      <ul class="sl-cmp-empty">
+        {rows.map((r) => (
+          <li class:list={[r.key === "consistency" && "sl-cmp-lead"]}><span class="sl-cmp-name">{r.name}</span><span class="sl-none">Not yet graded</span></li>
+        ))}
+      </ul>
+      {skip.length > 0 && <p class="sl-cmp-note">Attendance, the one graded category, is compared above.</p>}
+    </>
+  )}
+</section>

@@ -24,6 +24,8 @@ import SectionHead from "../components/ui/SectionHead.astro";
 import Disclosure from "../components/ui/Disclosure.astro";
 import SectionIndex from "../components/ui/SectionIndex.astro";
 import FutureSlot from "../components/ui/FutureSlot.astro";
+import MethodsCategory from "../components/slots/MethodsCategory.astro";
+import { CATEGORIES } from "../components/slots/categories";
 import { getManifest, getMetrics, getMsManifest, getRankings, getGrades, getMembers } from "../lib/data";
 import { VOTE_CLASS_LABEL, VOTE_CLASS_TOOLTIP } from "../lib/display";
 import { MOTIONS } from "../lib/motions";
@@ -136,6 +138,9 @@ const HEAD = {
 // ratifies its own (the four are the §2 category names that have no grade file yet).
 const PHASE4_CATEGORIES = ["Consistency", "Effectiveness", "Bipartisanship", "Responsiveness"];
 const PHASE9_LABEL = "Fact-check method";
+// P10 (f): the Phase 4 sections on this page (MethodsCategory), one per category with no
+// grade file yet, in their no-data state: no formula or bar exists for them, so none is
+// passed. (Kept up here: a comment between elements would add whitespace to the HTML.)
 
 const toc = [
   ...(gradeView.length > 0
@@ -144,7 +149,7 @@ const toc = [
         label: HEAD.grades,
         kids: [
           ...gradeView.map(({ cat, g }) => ({ href: `#grade-${cat}`, label: cap(g.category) })),
-          ...PHASE4_CATEGORIES.map((label) => ({ label, phase: 4 as const })),
+          ...PHASE4_CATEGORIES.map((label) => ({ label, phase: 4 as const, href: `#grade-${label.toLowerCase()}` })),
         ],
       }]
     : []),
@@ -256,12 +261,10 @@ const toc = [
               )}
             </section>
           ))}
-          <FutureSlot phase={4}>
-            <div class="mx-slot-grid">
-              {PHASE4_CATEGORIES.map((label) => (
-                <div class="ui-slot-outline"><span class="ui-slot-label">{label}</span></div>
-              ))}
-            </div>
+          <FutureSlot phase={4} class="mx-stack">
+            {CATEGORIES.filter((c) => PHASE4_CATEGORIES.includes(c.name)).map((c) => (
+              <MethodsCategory category={c} formula={null} bars={null} />
+            ))}
           </FutureSlot>
         </section>
       )}

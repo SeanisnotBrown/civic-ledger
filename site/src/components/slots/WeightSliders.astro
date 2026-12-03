@@ -1,0 +1,72 @@
+---
+// Phase 4 slot (P10 (f)): the weight sliders (§4.2 scroll 1, §4.3, Phase 4 task 4).
+// One slider per category, the published default shown beside the reader's weight, and
+// "Reset to defaults". INERT: no form, no submission, nothing stored, no grade computed
+// (§5 Phase 10: "nothing here may look like a working feature that is not there").
+//   defaults given   the sliders, starting at the defaults
+//   defaults null    the no-data state: no published default weights to start from
+// The defaults are a PROPERTY. They are ratified in §2 but not yet in
+// data/config/thresholds.yaml, the only place an evaluative constant lives (§6), so a real
+// page passes null until Phase 4 writes them there and wires them in. Only the preview
+// page passes numbers, from its labeled sample data. Placeholder wording.
+// The script is inline and renders only with the component, so a flag-off build carries
+// no trace of it. No <style> (CSS in styles/global.css, .sl-*).
+interface Props {
+  id: string;
+  categories: { key: string; name: string }[];
+  defaults: Record<string, number> | null;
+}
+const { id, categories, defaults } = Astro.props;
+---
+<section class="sl-weights" aria-labelledby={`${id}-h`} data-sl-weights={defaults ? "" : undefined}>
+  <h3 id={`${id}-h`} class="sl-k">Weights</h3>
+  {defaults ? (
+    <>
+      <p class="sl-weights-note">Slide to set your own weight for each category. The published default stays shown beside it.</p>
+      <ul class="sl-weights-list">
+        {categories.map((c) => (
+          <li class="sl-weight">
+            <label for={`${id}-${c.key}`} class="sl-weight-name">{c.name}</label>
+            <input
+              type="range" id={`${id}-${c.key}`} min="0" max="100" step="5"
+              value={String(defaults[c.key] ?? 0)} data-default={String(defaults[c.key] ?? 0)}
+              aria-describedby={`${id}-${c.key}-d`}
+            />
+            <span class="sl-weight-vals tabular-nums">
+              <span>Yours <output for={`${id}-${c.key}`} data-out>{defaults[c.key] ?? 0}</output></span>
+              <span id={`${id}-${c.key}-d`}>Default {defaults[c.key] ?? 0}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p class="sl-weights-foot">
+        <span class="tabular-nums">Your total <span data-total>{Object.values(defaults).reduce((a, b) => a + b, 0)}</span></span>
+        <button type="button" class="ui-btn ui-btn-secondary" data-reset>Reset to defaults</button>
+      </p>
+      <script is:inline>
+        (() => {
+          for (const box of document.querySelectorAll("[data-sl-weights]:not([data-wired])")) {
+            box.setAttribute("data-wired", "");
+            const inputs = [...box.querySelectorAll('input[type="range"]')];
+            const total = box.querySelector("[data-total]");
+            const sync = () => {
+              let sum = 0;
+              for (const i of inputs) {
+                i.closest("li").querySelector("[data-out]").textContent = i.value;
+                sum += Number(i.value);
+              }
+              total.textContent = String(sum);
+            };
+            for (const i of inputs) i.addEventListener("input", sync);
+            box.querySelector("[data-reset]").addEventListener("click", () => {
+              for (const i of inputs) i.value = i.dataset.default;
+              sync();
+            });
+          }
+        })();
+      </script>
+    </>
+  ) : (
+    <p class="sl-none">No published default weights yet, so there is nothing to adjust.</p>
+  )}
+</section>

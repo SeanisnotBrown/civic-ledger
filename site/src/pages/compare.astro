@@ -13,6 +13,8 @@ import Compare from "../components/Compare.tsx";
 import { getMembers, getMemberGrade, getMemberRanks, getGrades } from "../lib/data";
 import { getExplorerColumns } from "../lib/columns";
 import FutureSlot from "../components/ui/FutureSlot.astro";
+import CompareGrades from "../components/slots/CompareGrades.astro";
+import { CATEGORIES } from "../components/slots/categories";
 
 const members = getMembers(); // name-sorted
 const columns = getExplorerColumns(members.map((m) => m.id));
@@ -88,9 +90,9 @@ const PARTY_LABEL: Record<string, string> = { D: "D", R: "R", I: "I" };
   <script type="application/json" id="cmp-data" is:inline set:html={blobJson}></script>
   <Compare client:load />
 
-  <!-- Phase 4 places (§5 Phase 10 "Slots by phase"): flag-on outlines only. -->
-  <FutureSlot phase={4} outline label="Overall grade, each member" class="cmp-slot" />
-  <FutureSlot phase={4} outline label="Five categories, each member (Consistency first)" class="cmp-slot" />
+  <!-- Phase 4 places (§5 Phase 10 "Slots by phase"), flag-on only: the overall row, then the category rows (P10 (f), CompareGrades). -->
+  <FutureSlot phase={4} class="cmp-slot"><CompareGrades part="overall" categories={CATEGORIES} members={null} /></FutureSlot>
+  <FutureSlot phase={4} class="cmp-slot"><CompareGrades part="categories" categories={CATEGORIES} members={null} skip={["attendance"]} /></FutureSlot>
 
   <noscript>
     <p class="cmp-empty">

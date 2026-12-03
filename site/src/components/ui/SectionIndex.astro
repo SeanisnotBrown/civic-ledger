@@ -5,7 +5,8 @@
 // column from 1024 px; the page's CSS shows one of them. An item carrying `phase` is a
 // reserved place for an unbuilt phase: it renders only in a flag-on build, through
 // FutureSlot, so the phase that ships the feature finds it by its data-future-slot tag.
-// Labels are passed in; no word is typed here.
+// Labels are passed in; no word is typed here. A reserved item with an href links to the
+// section its phase built (P10 (f): the Phase 4 category sections on /methods).
 import FutureSlot from "./FutureSlot.astro";
 import { showFutureSlot, type FuturePhase } from "../../lib/flags";
 
@@ -17,7 +18,7 @@ const { items } = Astro.props;
   {items.map((it) =>
     it.phase ? (
       showFutureSlot(it.phase) && (
-        <li><FutureSlot phase={it.phase} inline class="mx-index-slot">{it.label}</FutureSlot></li>
+        <li><FutureSlot phase={it.phase} inline class="mx-index-slot">{it.href ? <a href={it.href}>{it.label}</a> : it.label}</FutureSlot></li>
       )
     ) : (
       <li>
@@ -27,7 +28,7 @@ const { items } = Astro.props;
             {it.kids.map((k) =>
               k.phase ? (
                 showFutureSlot(k.phase) && (
-                  <li><FutureSlot phase={k.phase} inline class="mx-index-slot">{k.label}</FutureSlot></li>
+                  <li><FutureSlot phase={k.phase} inline class="mx-index-slot">{k.href ? <a href={k.href}>{k.label}</a> : k.label}</FutureSlot></li>
                 )
               ) : (
                 <li><a href={k.href}>{k.label}</a></li>

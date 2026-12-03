@@ -1,0 +1,21 @@
+---
+// Phase 4 slot (P10 (f)): the overall grade as one cell of a directory row (§5 Phase 10
+// "Slots by phase": "the same grades as a directory row"). The letter on its grade fill,
+// the label for assistive tech; with no grade, a dash and "No overall grade yet".
+// The page places it inside its own cell; the letter and label are properties.
+// No <style> (CSS in styles/global.css, .sl-*). Placeholder wording.
+import type { GradeValue } from "./categories";
+
+interface Props { grade: GradeValue | null; ratified?: boolean }
+const { grade, ratified = true } = Astro.props;
+---
+{grade ? (
+  <span class="sl-rowgrade">
+    <span class={`sl-letter sl-letter-sm sl-g-${grade.letter}`} aria-hidden="true">{grade.letter}</span>
+    {ratified ? <span class="sr-only" data-grade-label>{grade.label}</span> : <span class="sr-only">{grade.label}</span>}
+  </span>
+) : (
+  <span class="sl-rowgrade sl-rowgrade-none">
+    <span aria-hidden="true">—</span><span class="sr-only">No overall grade yet</span>
+  </span>
+)}

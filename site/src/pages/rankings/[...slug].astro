@@ -1,18 +1,375 @@
 ---
-// /rankings: FLAG-ONLY stub (P10 increment (a), ruling 6). The title in the shell and
-// nothing else; increment (f) builds the page, and Phase 4 grades fill it. A flag-off
-// build has no file here: getStaticPaths returns no path (lib/flags.ts gatedPaths).
+// /rankings: FLAG-ONLY (ruling 6; P10 increment (f)). Overall and one view per grade
+// category (§2, Consistency first among the five), each with the top and the bottom of
+// the ranking, filtered in the browser on ONE page (no page per filter: the file-count
+// limit). A flag-off build has no file here: getStaticPaths returns no path
+// (lib/flags.ts gatedPaths), and the nav item is gated in Layout.astro.
+//
+// What is real today, in a flag-on build: the Attendance view, from
+// data/rankings/attendance.json (rank, ties, value, per chamber) and
+// data/grades/attendance.json (the letter, its ratified label, the exception label).
+// The overall view and the other four categories are in their no-data state. The five
+// metric rankings in data/rankings/ are measures, not grade categories, and none is
+// presented as one.
+//
+// Rules carried from the data, none added:
+// - Ranked within a chamber, never across chambers (the ranking file's own rule).
+// - Rank and ties come from the ranking file. Filtering by party or state narrows the
+//   rows shown; it never re-ranks: every row keeps its chamber rank from the file.
+//   Members who share a rank are listed by name, a display order, not a tie-break.
+// - Non-voting delegates are not ranked on attendance (the file's excluded_delegates);
+//   a member with a ratified grade exception and no rank (no_record) is not ranked.
+//   Both are listed under "Not ranked" with the reason, and the file's own methodology
+//   text says why. Two members carry a min_service exception AND a rank in the file;
+//   they are shown at the rank the file gives, with the exception label beside the name
+//   (README: an open choice for the owner).
+//
+// YOUR CALL, OWNER (proposals, not decided; README lists each with its alternatives):
+// TOP_N, the two list headings, the filters (chamber, party, state), the default view.
 import Layout from "../../components/Layout.astro";
 import PageTitle from "../../components/ui/PageTitle.astro";
 import FutureSlot from "../../components/ui/FutureSlot.astro";
+import Disclosure from "../../components/ui/Disclosure.astro";
 import { gatedPaths } from "../../lib/flags";
+import { getGrades, getMembers, getRankings } from "../../lib/data";
+import { STATE_NAME } from "../../lib/states";
+import { CATEGORIES } from "../../components/slots/categories";
 
 export function getStaticPaths() {
   return gatedPaths();
 }
+
+// Proposal: how many members each list shows (ties at the edge are kept, so a list can
+// run longer: a rank is never cut in two).
+const TOP_N = 10;
+// Proposal: the default view while only Attendance has data.
+const DEFAULT_VIEW = "attendance";
+
+const ranking = getRankings().attendance ?? null;
+const grades = getGrades().attendance ?? null;
+const members = getMembers();
+const byId = new Map(members.map((m) => [m.id, m]));
+
+type Chamber = "house" | "senate";
+const CHAMBERS: { key: Chamber; name: string }[] = [
+  { key: "house", name: "House" },
+  { key: "senate", name: "Senate" },
+];
+const PARTY_NAME: Record<string, string> = { D: "Democrat", R: "Republican", I: "Independent" };
+// Same words as the reason list on /methods (REASON_LABEL there) for a delegate.
+const DELEGATE_LABEL = "Non-voting delegate";
+
+interface Row {
+  id: string; name: string; party: string; state: string; seat: string; chamber: Chamber;
+  rank: number | null; tied: boolean; value: string | null;
+  letter: string | null; label: string | null; exc: string | null;
+}
+const seatOf = (id: string): string => {
+  const m = byId.get(id)!;
+  return `${m.party} · ${m.state}${m.district != null ? `-${m.district}` : ""}`;
+};
+const rowOf = (id: string, chamber: Chamber, rank: number | null, tied: boolean, value: number | null, exc: string | null): Row => {
+  const m = byId.get(id)!;
+  const g = grades?.members[id];
+  return {
+    id, name: m.name, party: m.party, state: m.state, seat: seatOf(id), chamber,
+    rank, tied, value: value == null ? null : `${value}%`,
+    letter: g?.grade ?? null, label: g?.label ?? null, exc,
+  };
+};
+
+const ranked: Row[] = [];
+const notRanked: Row[] = [];
+if (ranking && grades) {
+  for (const { key } of CHAMBERS) {
+    const ch = ranking.chambers[key];
+    if (!ch) continue;
+    const rankCount = new Map<number, number>();
+    for (const e of Object.values(ch.members)) rankCount.set(e.rank, (rankCount.get(e.rank) ?? 0) + 1);
+    for (const [id, e] of Object.entries(ch.members)) {
+      if (!byId.has(id)) continue;
+      const reason = grades.exceptions[id];
+      ranked.push(rowOf(id, key, e.rank, (rankCount.get(e.rank) ?? 0) > 1, e.value,
+        reason && reason !== "delegate" ? grades.exception_label : null));
+    }
+    for (const id of ch.excluded_delegates) {
+      if (byId.has(id)) notRanked.push(rowOf(id, key, null, false, null, DELEGATE_LABEL));
+    }
+  }
+  // A ratified grade exception with no rank in the file (e.g. no eligible record).
+  const rankedIds = new Set(ranked.map((r) => r.id));
+  const listed = new Set(notRanked.map((r) => r.id));
+  for (const [id, reason] of Object.entries(grades.exceptions)) {
+    if (rankedIds.has(id) || listed.has(id) || !byId.has(id)) continue;
+    const m = byId.get(id)!;
+    notRanked.push(rowOf(id, m.chamber as Chamber, null, false, null,
+      reason === "delegate" ? DELEGATE_LABEL : grades.exception_label));
+  }
+}
+const byName = (a: Row, b: Row) => a.name.localeCompare(b.name);
+ranked.sort((a, b) => a.rank! - b.rank! || byName(a, b));
+notRanked.sort(byName);
+
+// The same split the browser script makes for a filtered set (kept in step with it).
+function split(rows: Row[]): { all: Row[] | null; top: Row[]; bottom: Row[] } {
+  if (rows.length <= TOP_N * 2) return { all: rows, top: [], bottom: [] };
+  const topEdge = rows[TOP_N - 1].rank!;
+  const bottomEdge = rows[rows.length - TOP_N].rank!;
+  const top = rows.filter((r) => r.rank! <= topEdge);
+  const bottom = rows.filter((r) => r.rank! >= bottomEdge).sort((a, b) => b.rank! - a.rank! || byName(a, b));
+  return { all: null, top, bottom };
+}
+const initial = CHAMBERS.map((c) => ({
+  ...c,
+  ...split(ranked.filter((r) => r.chamber === c.key)),
+  count: ranked.filter((r) => r.chamber === c.key).length,
+  notRanked: notRanked.filter((r) => r.chamber === c.key),
+}));
+
+const states = [...new Set(members.map((m) => m.state))]
+  .sort((a, b) => (STATE_NAME[a] ?? a).localeCompare(STATE_NAME[b] ?? b));
+const parties = [...new Set(members.map((m) => m.party))].sort();
+
+// Views: overall first, then the five categories in the §2 order.
+const VIEWS = [{ key: "overall", name: "Overall" }, ...CATEGORIES.map((c) => ({ key: c.key, name: c.name }))];
+const hasData = (key: string) => key === "attendance" && ranked.length > 0;
+
+// Proposed headings (owner's call): "Highest <view>" / "Lowest <view>", per chamber.
+const topHead = (view: string) => `Highest ${view.toLowerCase()}`;
+const bottomHead = (view: string) => `Lowest ${view.toLowerCase()}`;
+
+const blob = JSON.stringify({
+  topN: TOP_N,
+  rows: ranked.map((r) => [r.id, r.name, r.party, r.state, r.seat, r.chamber, r.rank, r.tied ? 1 : 0, r.value, r.letter, r.label, r.exc]),
+  notRanked: notRanked.map((r) => [r.id, r.name, r.party, r.state, r.seat, r.chamber, r.exc]),
+}).replace(/</g, "\\u003c");
 ---
 <Layout title="Rankings — Civic Ledger">
-  <FutureSlot phase={4}>
-    <PageTitle>Rankings</PageTitle>
+  <FutureSlot phase={4} class="rk">
+    <PageTitle lead="Members ranked on each grade, always within their own chamber. Pick a view, then narrow the list by chamber, party or state.">
+      Rankings
+    </PageTitle>
+
+    <nav class="rk-views" aria-label="Ranking views">
+      <ul>
+        {VIEWS.map((v) => (
+          <li><a href={`#rk-${v.key}`} data-view={v.key} aria-current={v.key === DEFAULT_VIEW ? "true" : undefined}>{v.name}</a></li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="rk-filters" data-rk-filters hidden>
+      <div class="ui-field">
+        <label for="rk-chamber" class="ui-field-label">Chamber</label>
+        <div class="ui-select-wrap">
+          <select id="rk-chamber" class="ui-select">
+            <option value="">Both, ranked separately</option>
+            {CHAMBERS.map((c) => <option value={c.key}>{c.name}</option>)}
+          </select>
+        </div>
+      </div>
+      <div class="ui-field">
+        <label for="rk-party" class="ui-field-label">Party</label>
+        <div class="ui-select-wrap">
+          <select id="rk-party" class="ui-select">
+            <option value="">All parties</option>
+            {parties.map((p) => <option value={p}>{PARTY_NAME[p] ?? p}</option>)}
+          </select>
+        </div>
+      </div>
+      <div class="ui-field">
+        <label for="rk-state" class="ui-field-label">State</label>
+        <div class="ui-select-wrap">
+          <select id="rk-state" class="ui-select">
+            <option value="">All states</option>
+            {states.map((s) => <option value={s}>{STATE_NAME[s] ?? s}</option>)}
+          </select>
+        </div>
+      </div>
+      <p class="rk-filter-note">A filter narrows the list. It never changes a rank: each member keeps their rank in their whole chamber.</p>
+    </div>
+
+    {VIEWS.map((v) => (
+      <section id={`rk-${v.key}`} class="rk-view" data-view={v.key} aria-labelledby={`rk-${v.key}-h`}>
+        <h2 id={`rk-${v.key}-h`} class="rk-h2">{v.name}</h2>
+        {!hasData(v.key) ? (
+          <p class="sl-none rk-none">
+            {v.key === "overall" ? "No overall grade yet, so there is no overall ranking." : `No ${v.name} grades yet, so there is no ${v.name} ranking.`}
+          </p>
+        ) : (
+          <>
+            <p class="rk-note">
+              Ranked by the share of eligible recorded votes cast, within each chamber. Members
+              with the same figure share a rank and are listed by name.
+            </p>
+            <div class="rk-chambers" data-rk-lists>
+              {initial.map((c) => (
+                <section class="rk-chamber" data-chamber={c.key} aria-labelledby={`rk-${c.key}-h`}>
+                  <h3 id={`rk-${c.key}-h`} class="rk-h3">{c.name}</h3>
+                  <p class="rk-count tabular-nums" data-count aria-live="polite">{c.count} ranked members</p>
+                  <div data-body>
+                    {c.all ? (
+                      <>
+                        <h4 class="rk-h4">All, by rank</h4>
+                        <ol class="rk-list">{c.all.map((r) => (
+                          <li class="rk-row">
+                            <span class="rk-rank tabular-nums">{r.rank}{r.tied && <span class="rk-tie">tied</span>}</span>
+                            <span class="rk-who"><a href={`/m/${r.id}/1`}>{r.name}</a><span class="rk-seat">{r.seat}</span>{r.exc && <span class="rk-exc" data-grade-label>{r.exc}</span>}</span>
+                            <span class="rk-val tabular-nums">{r.value}</span>
+                            <span class="rk-grade">{r.letter ? <><span class={`sl-letter sl-letter-sm sl-g-${r.letter}`} aria-hidden="true">{r.letter}</span><span class="sr-only" data-grade-label>{r.label}</span></> : null}</span>
+                          </li>
+                        ))}</ol>
+                      </>
+                    ) : (
+                      <>
+                        <h4 class="rk-h4">{topHead(v.name)}</h4>
+                        <ol class="rk-list">{c.top.map((r) => (
+                          <li class="rk-row">
+                            <span class="rk-rank tabular-nums">{r.rank}{r.tied && <span class="rk-tie">tied</span>}</span>
+                            <span class="rk-who"><a href={`/m/${r.id}/1`}>{r.name}</a><span class="rk-seat">{r.seat}</span>{r.exc && <span class="rk-exc" data-grade-label>{r.exc}</span>}</span>
+                            <span class="rk-val tabular-nums">{r.value}</span>
+                            <span class="rk-grade">{r.letter ? <><span class={`sl-letter sl-letter-sm sl-g-${r.letter}`} aria-hidden="true">{r.letter}</span><span class="sr-only" data-grade-label>{r.label}</span></> : null}</span>
+                          </li>
+                        ))}</ol>
+                        <h4 class="rk-h4">{bottomHead(v.name)}</h4>
+                        <ol class="rk-list">{c.bottom.map((r) => (
+                          <li class="rk-row">
+                            <span class="rk-rank tabular-nums">{r.rank}{r.tied && <span class="rk-tie">tied</span>}</span>
+                            <span class="rk-who"><a href={`/m/${r.id}/1`}>{r.name}</a><span class="rk-seat">{r.seat}</span>{r.exc && <span class="rk-exc" data-grade-label>{r.exc}</span>}</span>
+                            <span class="rk-val tabular-nums">{r.value}</span>
+                            <span class="rk-grade">{r.letter ? <><span class={`sl-letter sl-letter-sm sl-g-${r.letter}`} aria-hidden="true">{r.letter}</span><span class="sr-only" data-grade-label>{r.label}</span></> : null}</span>
+                          </li>
+                        ))}</ol>
+                      </>
+                    )}
+                  </div>
+                  <div data-not-ranked>
+                    {c.notRanked.length > 0 && (
+                      <>
+                        <h4 class="rk-h4">Not ranked</h4>
+                        <ul class="rk-list rk-list-plain">{c.notRanked.map((r) => (
+                          <li class="rk-row rk-row-nr">
+                            <span class="rk-who"><a href={`/m/${r.id}/1`}>{r.name}</a><span class="rk-seat">{r.seat}</span></span>
+                            <span class="rk-reason">{r.exc === DELEGATE_LABEL ? r.exc : <span data-grade-label>{r.exc}</span>}</span>
+                          </li>
+                        ))}</ul>
+                      </>
+                    )}
+                  </div>
+                </section>
+              ))}
+            </div>
+            {ranking && (
+              <Disclosure summary="How this ranking works, and who is not ranked">
+                <p>{ranking.methodology}</p>
+              </Disclosure>
+            )}
+          </>
+        )}
+      </section>
+    ))}
+
+    <script type="application/json" id="rk-data" is:inline set:html={blob}></script>
+    <script is:inline>
+      (() => {
+        const data = JSON.parse(document.getElementById("rk-data").textContent);
+        const N = data.topN;
+        const views = [...document.querySelectorAll(".rk-view")];
+        const links = [...document.querySelectorAll(".rk-views a[data-view]")];
+        const DEFAULT = "attendance";
+        const show = (key) => {
+          if (!views.some((v) => v.dataset.view === key)) key = DEFAULT;
+          for (const v of views) v.hidden = v.dataset.view !== key;
+          for (const a of links) {
+            if (a.dataset.view === key) a.setAttribute("aria-current", "true");
+            else a.removeAttribute("aria-current");
+          }
+        };
+        for (const a of links) a.addEventListener("click", (e) => {
+          e.preventDefault();
+          history.replaceState(null, "", a.getAttribute("href"));
+          show(a.dataset.view);
+        });
+        show(location.hash.replace("#rk-", ""));
+        addEventListener("hashchange", () => show(location.hash.replace("#rk-", "")));
+
+        const filters = document.querySelector("[data-rk-filters]");
+        filters.hidden = false;
+        const ch = document.getElementById("rk-chamber");
+        const pa = document.getElementById("rk-party");
+        const st = document.getElementById("rk-state");
+        const el = (tag, cls, text) => {
+          const n = document.createElement(tag);
+          if (cls) n.className = cls;
+          if (text != null) n.textContent = text;
+          return n;
+        };
+        const row = (r) => {
+          const [id, name, , , seat, , rank, tied, value, letter, label, exc] = r;
+          const li = el("li", "rk-row");
+          const rk = el("span", "rk-rank tabular-nums", String(rank));
+          if (tied) rk.append(el("span", "rk-tie", "tied"));
+          const who = el("span", "rk-who");
+          const a = el("a", null, name); a.href = "/m/" + id + "/1";
+          who.append(a, el("span", "rk-seat", seat));
+          if (exc) { const x = el("span", "rk-exc", exc); x.setAttribute("data-grade-label", ""); who.append(x); }
+          const g = el("span", "rk-grade");
+          if (letter) {
+            const l = el("span", "sl-letter sl-letter-sm sl-g-" + letter, letter); l.setAttribute("aria-hidden", "true");
+            const s = el("span", "sr-only", label); s.setAttribute("data-grade-label", "");
+            g.append(l, s);
+          }
+          li.append(rk, who, el("span", "rk-val tabular-nums", value), g);
+          return li;
+        };
+        const list = (head, rows) => {
+          const frag = document.createDocumentFragment();
+          const ol = el("ol", "rk-list");
+          for (const r of rows) ol.append(row(r));
+          frag.append(el("h4", "rk-h4", head), ol);
+          return frag;
+        };
+        const byName = (a, b) => a[1].localeCompare(b[1]);
+        const render = () => {
+          const keep = (r) => (!pa.value || r[2] === pa.value) && (!st.value || r[3] === st.value);
+          for (const sec of document.querySelectorAll("[data-rk-lists] .rk-chamber")) {
+            const c = sec.dataset.chamber;
+            sec.hidden = !!ch.value && ch.value !== c;
+            const rows = data.rows.filter((r) => r[5] === c && keep(r));
+            const body = sec.querySelector("[data-body]");
+            body.replaceChildren();
+            sec.querySelector("[data-count]").textContent =
+              rows.length === 1 ? "1 ranked member matches" : rows.length + " ranked members match";
+            if (rows.length === 0) {
+              body.append(el("p", "sl-none", "No ranked member matches these filters."));
+            } else if (rows.length <= N * 2) {
+              body.append(list("All, by rank", rows));
+            } else {
+              const topEdge = rows[N - 1][6];
+              const bottomEdge = rows[rows.length - N][6];
+              body.append(list("Highest attendance", rows.filter((r) => r[6] <= topEdge)));
+              body.append(list("Lowest attendance", rows.filter((r) => r[6] >= bottomEdge).sort((a, b) => b[6] - a[6] || byName(a, b))));
+            }
+            const nr = data.notRanked.filter((r) => r[5] === c && keep(r));
+            const box = sec.querySelector("[data-not-ranked]");
+            box.replaceChildren();
+            if (nr.length) {
+              const ul = el("ul", "rk-list rk-list-plain");
+              for (const [id, name, , , seat, , exc] of nr) {
+                const li = el("li", "rk-row rk-row-nr");
+                const who = el("span", "rk-who");
+                const a = el("a", null, name); a.href = "/m/" + id + "/1";
+                who.append(a, el("span", "rk-seat", seat));
+                const why = el("span", "rk-reason", exc);
+                li.append(who, why);
+                ul.append(li);
+              }
+              box.append(el("h4", "rk-h4", "Not ranked"), ul);
+            }
+          }
+        };
+        for (const s of [ch, pa, st]) s.addEventListener("change", render);
+      })();
+    </script>
   </FutureSlot>
 </Layout>

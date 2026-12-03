@@ -23,6 +23,7 @@ import MemberBrowser from "../../components/MemberBrowser.tsx";
 import Histogram from "../../components/charts/Histogram.astro";
 import BandLegend from "../../components/charts/BandLegend.astro";
 import FutureSlot from "../../components/ui/FutureSlot.astro";
+import GradeRowCell from "../../components/slots/GradeRowCell.astro";
 import { getMembers, getMemberGrade, getManifest, getGrades } from "../../lib/data";
 import { getExplorerColumns } from "../../lib/columns";
 import { ordinal, gradeRange, type GradeBar } from "../../lib/display";
@@ -187,7 +188,7 @@ const p4 = showFutureSlot(4);
             >{c.display}{c.fraction && <i>{c.fraction}</i>}</div>
           ))}
           {p4 && (
-            <div role="cell" class="cell c-p4"><FutureSlot phase={4} inline outline label="—" /></div>
+            <div role="cell" class="cell c-p4"><FutureSlot phase={4} inline><GradeRowCell grade={null} /></FutureSlot></div>
           )}
         </div>
       ))}

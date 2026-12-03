@@ -1,0 +1,21 @@
+---
+// Phase 4 slot (P10 (f)): the Consistency verdict line, in the §2 factual-count form
+// (owner, 2026-10-07, "Verdict wording"): "Voted against N of M stated priorities."
+// No label and no character word, ever. N and M are properties; the phase that ships
+// Consistency wires them. With no count, the no-data state (placeholder wording).
+// No <style> (CSS in styles/global.css, .sl-*).
+interface Props {
+  against: number | null;
+  of: number | null;
+}
+const { against, of } = Astro.props;
+const has = against != null && of != null && of > 0;
+---
+<div class:list={["sl-verdict", !has && "sl-verdict-none"]}>
+  <p class="sl-k">Consistency</p>
+  {has ? (
+    <p class="sl-verdict-line tabular-nums">Voted against {against} of {of} stated priorities.</p>
+  ) : (
+    <p class="sl-none">No count yet.</p>
+  )}
+</div>

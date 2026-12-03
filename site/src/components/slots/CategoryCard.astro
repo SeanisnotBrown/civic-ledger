@@ -1,0 +1,75 @@
+---
+// Phase 4 slot (P10 (f)): one category of the report card, in one of its four states.
+//   graded     the letter, its ratified label, an optional figure, and a disclosure that
+//              opens to the math (formula, inputs, denominator, covered set; §4.3)
+//   exception  a ratified exception label in place of a letter (§4.3 "exception label")
+//   held       graded later by rule; the note says why (Consistency, §2 "Consistency timing")
+//   none       no grade exists yet
+// `lead` makes it the most prominent card (Consistency, ruling 5).
+// Every word that names a grade arrives as a property: the letter and label from a grades
+// file (or the preview page's labeled sample), never typed here. `ratified` stamps
+// data-grade-label so npm run test:grade-labels can check a real label; the preview page
+// passes false for its samples. Wording in this file is a placeholder until Phase 4
+// ratifies its own (listed in docs/design/p10/06-rankings-and-slots/README.md).
+// No <style> here: the CSS is in styles/global.css (.sl-*), so importing this component
+// changes no stylesheet in a flag-off build.
+import type { Category, CardState } from "./categories";
+
+interface Props {
+  category: Category;
+  state: CardState;
+  lead?: boolean;
+  /** The heading level the page needs (the card sits under an h2). */
+  level?: 3 | 4;
+  /** Where its formula is published; omitted on the preview page. */
+  href?: string;
+  ratified?: boolean;
+}
+const { category, state, lead = false, level = 3, href, ratified = true } = Astro.props;
+const H = `h${level}`;
+const stateWord =
+  state.kind === "graded" ? null
+  : state.kind === "exception" ? "Not graded"
+  : state.kind === "held" ? "Held"
+  : "Not yet graded";
+---
+<article class:list={["sl-card", lead && "sl-card-lead", `sl-card-${state.kind}`]} data-category={category.key}>
+  <div class="sl-card-head">
+    <H class="sl-card-name">{category.name}</H>
+    {stateWord && <span class="sl-card-state">{stateWord}</span>}
+  </div>
+
+  {state.kind === "graded" && (
+    <div class="sl-card-grade">
+      <span class={`sl-letter sl-g-${state.grade.letter}`} aria-hidden="true">{state.grade.letter}</span>
+      <span class="sl-card-label">
+        {ratified ? <span data-grade-label>{state.grade.label}</span> : <span>{state.grade.label}</span>}
+        {state.figure && <span class="sl-card-figure tabular-nums">{state.figure}</span>}
+      </span>
+    </div>
+  )}
+  {state.kind === "exception" && (
+    <p class="sl-card-exc">
+      {ratified ? <span data-grade-label>{state.label}</span> : <span>{state.label}</span>}
+      {state.figure && <span class="sl-card-figure tabular-nums">{state.figure}</span>}
+    </p>
+  )}
+  {state.kind === "held" && <p class="sl-card-note">{state.note}</p>}
+
+  <p class="sl-card-measures">{category.measures}</p>
+
+  {state.kind === "graded" && state.math && (
+    <details class="sl-math">
+      <summary>Show the math</summary>
+      <dl class="sl-math-list">
+        <div><dt>Formula</dt><dd>{state.math.formula}</dd></div>
+        <div><dt>Inputs</dt><dd><ul>{state.math.inputs.map((i) => <li class="tabular-nums">{i}</li>)}</ul></dd></div>
+        <div><dt>Denominator</dt><dd class="tabular-nums">{state.math.denominator}</dd></div>
+        <div><dt>Covered set</dt><dd class="tabular-nums">{state.math.covered}</dd></div>
+      </dl>
+    </details>
+  )}
+  {href && (
+    <p class="sl-card-link"><a href={href} class="ui-link">{state.kind === "graded" ? "Open the formula" : `${category.name} on the methodology page`}</a></p>
+  )}
+</article>

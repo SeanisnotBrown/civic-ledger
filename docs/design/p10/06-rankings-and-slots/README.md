@@ -1,13 +1,37 @@
-# P10 increment (f): Rankings and the gated slots, built 2026-12-03, WAITING for the owner's yes
+# P10 increment (f): Rankings and the gated slots, built 2026-12-03, APPROVED 2026-12-10
 
-Status, 2026-12-03: **built and accepted.** All twelve acceptance items of
+Status, 2026-12-10: **approved by the owner**, with one change (R8, below). Answers are in
+"Owner answers 2026-12-10". Earlier status, 2026-12-03: **built and accepted.** All twelve acceptance items of
 `docs/design/p10/prompts/06-rankings-and-slots.md` pass (results in "Acceptance (part 3)").
 Built in three turns: Rankings and the Phase 4 and 11 slots; the Phase 5 to 9 slots, the
 gated pages, `/p10-preview` and `slots.md`; then the acceptance, the screenshots and this
 README.
 
-Nothing here is approved. Every choice marked **YOUR CALL** is a proposal. The hand-off
-for Phases 4 to 9 and 11 is [`slots.md`](slots.md).
+Every choice marked **YOUR CALL** below was a proposal; the owner's answers of 2026-12-10
+are recorded next. The hand-off for Phases 4 to 9 and 11 is [`slots.md`](slots.md).
+
+## Owner answers 2026-12-10
+
+Sean, 2026-12-10 (asked through the copilot):
+
+- **Increment (f) is approved as built**, with the R8 change below.
+- **R8 = changed: exception members under Not ranked.** A member who carries a grade
+  exception label (today `B001328` and `W000832`, "Too few votes to grade") is left out of
+  the Highest, Lowest and All lists and is listed under that chamber's "Not ranked" list
+  with their exception label. Everyone else keeps exactly the rank the ranking file gives:
+  nothing is renumbered, re-tied or re-cut (rank 1 stays rank 1, even with fewer people in
+  it), and the edge-tie rule (R2) applies to the members who remain. The page reads the
+  exception from `data/grades/attendance.json`; no member id is written in the code. The
+  file's rank is not shown beside the label (the member page already shows it).
+- **R1 to R7, S1 to S8 and the `/methods` section ids (`#grade-consistency` and the rest):
+  accepted as built.**
+- The strings listed in this README stay placeholders until the phase that owns each
+  ratifies them (unchanged).
+
+What changed in the build: `pages/rankings/[...slug].astro` (the exception rule),
+`e2e-flag-on/rankings.spec.ts` (a new assertion for R8; the edge-tie assertion now counts
+the members who remain). Rankings screenshots retaken: `flag-on-rankings-*`,
+`-filtered-*`, `-rk-overall-*`.
 
 ## For the owner, in plain words
 
@@ -154,7 +178,10 @@ is sent or stored." The fields can be typed in, but nothing reads them.
     between elements.
 - **Fresh build in part 3** (from an emptied `dist`, after the last source edit): 16,575 files before and 16,575 after; the one difference is again the content of `_astro/_slug_.[hash].css`; 0 other differences.
 
-## YOUR CALL — Rankings (proposals, not decided)
+## Rankings choices (answered 2026-12-10: R1 to R7 accepted as built; R8 changed)
+
+The "Built as (proposal)" column below is the 2026-12-03 text. R8's row is superseded by
+the owner's answer above.
 
 | # | Question | Built as (proposal) | Other options, each with its consequence |
 |---|---|---|---|
@@ -165,16 +192,17 @@ is sent or stored." The fields can be typed in, but nothing reads them.
 | R5 | Default view | **Attendance** while it is the only one with data | Overall: the page opens on an empty state until Phase 4 ships |
 | R6 | The bottom list's order | **Lowest first** (rank 512, then 511…) | Rank order (503…512): the lowest name sits at the end of the list |
 | R7 | Former members | **Shown, as the ranking file ranks them** (the file covers the 118th–119th Congresses; the Senate's lowest today is a member who is no longer serving) | Add a "serving now" filter: one more control · leave former members out: needs a rule the data does not have yet |
-| R8 | Two members ranked by the file but under a grade exception (`B001328`, `W000832`: "Too few votes to grade", both rank 1 at 100%) | **Shown at the rank the file gives, with "Too few votes to grade" beside the name** (the member page already shows each of them as "1st of 512 in the House" beside that label) | Leave them out of the lists but list them under "Not ranked" with their rank: matches "exceptions are not ranked" more strictly · leave them out entirely: the lists hide two people the file ranks |
+| R8 | Two members ranked by the file but under a grade exception (`B001328`, `W000832`: "Too few votes to grade", both rank 1 at 100%) | **CHANGED by the owner, 2026-12-10: exception members under "Not ranked".** They are out of the lists and listed under "Not ranked" with "Too few votes to grade"; everyone else's rank is untouched. (Was: shown at the rank the file gives, with the label beside the name.) | (Alternatives, not chosen: leave them in the lists with the label · leave them out entirely) |
 
 **Not ranked.** Each chamber ends with a "Not ranked" list: the 8 House delegates
-("Non-voting delegate", the same words as the reason list on `/methods`) and one
-senator with no eligible record ("Too few votes to grade", the data's exception label).
+("Non-voting delegate", the same words as the reason list on `/methods`), the two House
+members under a grade exception (R8, since 2026-12-10) and one senator with no eligible
+record (both "Too few votes to grade", the data's exception label).
 A disclosure under the lists shows the ranking file's own methodology text, word for
 word. That text explains the chamber rule, the ties, and why delegates are not ranked
 on attendance.
 
-## YOUR CALL — part 2 (proposals, not decided)
+## Part 2 choices (answered 2026-12-10: S1 to S8 accepted as built)
 
 | # | Question | Built as (proposal) | Other options, each with its consequence |
 |---|---|---|---|
@@ -238,7 +266,7 @@ on release (see `slots.md`).
 
 - Sections: "Consistency", "Effectiveness", "Bipartisanship" and "Responsiveness", each with its measure line (kept from (c)).
 - No-data lines: "No formula published yet." and "No grade bars ratified yet."
-- New section ids, flag-on only: `#grade-consistency`, `#grade-effectiveness`, `#grade-bipartisanship`, `#grade-responsiveness` (the `#grade-attendance` pattern). **YOUR CALL**, with the route names (S1).
+- New section ids, flag-on only: `#grade-consistency`, `#grade-effectiveness`, `#grade-bipartisanship`, `#grade-responsiveness` (the `#grade-attendance` pattern). **Accepted as built, 2026-12-10**, with the route names (S1).
 
 ### Part 2 strings
 
@@ -385,7 +413,7 @@ suite keeps testing the public build.
 
 ## Still open
 
-- **R1 to R8**, **S1 to S8**, the strings above, and the `/methods` section ids.
+- The strings above stay placeholders until their owning phase ratifies them. (R1 to R7, S1 to S8 and the `/methods` section ids: accepted as built; R8: changed. See "Owner answers 2026-12-10".)
 - **Default weights.** §2 ratifies 40/20/15/15/10, but they are not in
   `data/config/thresholds.yaml`, so no real page passes them (rule 5, §6). Phase 4
   writes them there.
@@ -396,6 +424,4 @@ suite keeps testing the public build.
 
 **Open these first:** `flag-on-rankings-390.png`, `flag-on-member-house-390.png`, `flag-on-bill-390.png`, `flag-on-tools-1440.png` and `flag-on-p10-preview-p5-390.png`, in this folder. Then the three tables of choices below.
 
-**The yes or no I need:** may Phase 10 go ahead on increment (f) as built (everything hidden behind the switch, nothing new on the public site)? A "no" or a change on any item below is fine; none of them blocks the others.
-
-**The choices that are yours** (R1 to R8, S1 to S8 and the `/methods` section ids): each row of the two tables above gives the built proposal and the other options, each with its consequence in one line. Nothing was decided for you. Worth a look first: R8, where the ranking file ranks two members first and the grade file marks them "Too few votes to grade".
+**Answered 2026-12-10:** (f) approved as built; R1 to R7, S1 to S8 and the `/methods` section ids accepted as built; R8 changed (exception members under "Not ranked"). See "Owner answers 2026-12-10" at the top. The text above this line is the 2026-12-03 hand-off, kept as written.

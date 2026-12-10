@@ -18,14 +18,15 @@
 //   rows shown; it never re-ranks: every row keeps its chamber rank from the file.
 //   Members who share a rank are listed by name, a display order, not a tie-break.
 // - Non-voting delegates are not ranked on attendance (the file's excluded_delegates);
-//   a member with a ratified grade exception and no rank (no_record) is not ranked.
-//   Both are listed under "Not ranked" with the reason, and the file's own methodology
-//   text says why. Two members carry a min_service exception AND a rank in the file;
-//   they are shown at the rank the file gives, with the exception label beside the name
-//   (README: an open choice for the owner).
+//   a member who carries a grade exception label (min_service, no_record) is not ranked
+//   either, whether or not the file gives them a rank (R8, owner 2026-12-10). All are
+//   listed under "Not ranked" with the reason, and the file's own methodology text says
+//   why. The exception is read from data/grades/attendance.json, never by member id.
+//   Everyone who remains keeps the rank and tie flag the file gives (no renumbering).
 //
 // YOUR CALL, OWNER (proposals, not decided; README lists each with its alternatives):
 // TOP_N, the two list headings, the filters (chamber, party, state), the default view.
+// Answered 2026-12-10: R1-R7 accepted as built; R8 = exception members under Not ranked.
 import Layout from "../../components/Layout.astro";
 import PageTitle from "../../components/ui/PageTitle.astro";
 import FutureSlot from "../../components/ui/FutureSlot.astro";
@@ -90,8 +91,14 @@ if (ranking && grades) {
     for (const [id, e] of Object.entries(ch.members)) {
       if (!byId.has(id)) continue;
       const reason = grades.exceptions[id];
-      ranked.push(rowOf(id, key, e.rank, (rankCount.get(e.rank) ?? 0) > 1, e.value,
-        reason && reason !== "delegate" ? grades.exception_label : null));
+      // R8 (owner, 2026-12-10): a member with a grade exception label is left out of the
+      // ranked lists and listed under "Not ranked" with that label. Nobody else's rank,
+      // tie flag or count is recomputed: `rankCount` above still counts the whole file.
+      if (reason && reason !== "delegate") {
+        notRanked.push(rowOf(id, key, null, false, null, grades.exception_label));
+        continue;
+      }
+      ranked.push(rowOf(id, key, e.rank, (rankCount.get(e.rank) ?? 0) > 1, e.value, null));
     }
     for (const id of ch.excluded_delegates) {
       if (byId.has(id)) notRanked.push(rowOf(id, key, null, false, null, DELEGATE_LABEL));

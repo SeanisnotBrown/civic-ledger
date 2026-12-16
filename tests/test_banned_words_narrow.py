@@ -124,7 +124,7 @@ def test_exclusions_and_allowlist_unchanged(tmp_path):
         "data/quality/samples/x.json",
         "data/quality/absence-queue/x.json",
         "site/src/content/glossary.md",
-        "data/members/skipped.xml",  # suffix not in TEXT_SUFFIXES, as before
+        "data/members/skipped.bin",  # suffix not in TEXT_SUFFIXES (.xml now IS scanned)
         "repo-root.md",
     ):
         _write(tmp_path, rel, "hypocrisy")

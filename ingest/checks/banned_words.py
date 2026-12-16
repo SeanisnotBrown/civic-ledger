@@ -56,6 +56,7 @@ TEXT_SUFFIXES: frozenset[str] = frozenset(
         ".html",
         ".css",
         ".txt",
+        ".xml",
     }
 )
 

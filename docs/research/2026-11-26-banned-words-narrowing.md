@@ -44,12 +44,16 @@ on clean text, not a reader-visible surface.
 weaker. Not merging leaves things as they are (slow, and it crashed once on 2026-10-29).
 Nothing else is waiting on this.
 
-**Separate thing I noticed, not changed (your call, optional).** The check looks only at
-file types `.json .yaml .yml .md .astro .ts .tsx .js .jsx .html .css .txt`. The built
-site also holds `.xml` files (2,695 in the build I looked at, including `feed.xml`). Those
-are not scanned today and are not scanned after this change either. If a reader can see
-the feed text, you may want `.xml` added. That would be stricter than today, so I did not
-do it without you.
+**`.xml` is now scanned (copilot call, 2026-12-16, under Sean's 2026-12-15 grant; not
+reviewed by Sean).** The check used to look only at `.json .yaml .yml .md .astro .ts .tsx
+.js .jsx .html .css .txt`. The built site also holds `.xml` files (feeds). The suffix list now
+includes `.xml`: stricter than before, so a banned word in a feed would now fail the build.
+Checked 2026-12-16 on a fresh `site/dist` build of this branch (master `687646ff3` merged
+in): 2,706 `.xml` files (51 MB), **0 hits, so nothing needed fixing**; the 6 tracked `.xml`
+files under `data/` all sit in already-excluded subtrees. (A whole-repo timing was not
+re-run: the machine was loaded by another job, and the full scan did not finish inside
+550 s, versus 40.6-44.5 s measured on 11-30 on an idle machine. The `.xml`-only part took
+3.2 s.)
 
 ---
 

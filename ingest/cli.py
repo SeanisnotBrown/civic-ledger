@@ -24,6 +24,12 @@ def _members() -> int:
     current_raw = yaml.safe_load(legislators.current().text)
     historical_raw = yaml.safe_load(legislators.historical().text)
     raw = legislators.merge_raw(current_raw, historical_raw)
+    # Official departure dates upstream has not recorded yet (Clerk-sourced, committed).
+    raw, notes = legislators.apply_term_end_overrides(
+        raw, legislators.load_term_end_overrides()
+    )
+    for note in notes:
+        print(note)
     current_ids = {e["id"]["bioguide"] for e in current_raw}
     members = legislators.covered_members(raw, config.CONGRESSES, current_ids)
 
@@ -125,6 +131,10 @@ def main(argv: list[str] | None = None) -> int:
         from ingest import statements_press
 
         return statements_press.run(args[1:])
+    if args and args[0] == "statements-campaign":
+        from ingest import statements_campaign
+
+        return statements_campaign.run(args[1:])
     if args and args[0] == "press-render":
         from ingest import press_render
 
@@ -167,6 +177,8 @@ def main(argv: list[str] | None = None) -> int:
     print("                  --keep-limit N (default 60) | --limit-issues N | --members IDS")
     print("  statements-press P3 task 2a member press releases for the pilot 40")
     print("                  --index-only | --limit-pages N | --members IDS")
+    print("  statements-campaign P3 task 2c campaign issue pages for the pilot 40")
+    print("                  --members IDS")
     print("  press-render  P3 task 2a rendered fetch for the 11 client-side press lists")
     print("  prefilter     P3 decision 2 the free rule-based pre-filter (no AI, no network)")
     print("                  --dry-run: counts only, writes no drop log")

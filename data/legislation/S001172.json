@@ -425,6 +425,15 @@
     },
     {
       "became_law": false,
+      "bill_id": "hr10582-119",
+      "congress": 119,
+      "enacted_action": null,
+      "introduced_date": "2026-11-30",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/10582",
+      "title": "Motion Picture, Television, and Entertainment Revitalization Act"
+    },
+    {
+      "became_law": false,
       "bill_id": "hr10773-119",
       "congress": 119,
       "enacted_action": null,
@@ -2143,10 +2152,10 @@
       "title": "Promotion and Expansion of Private Employee Ownership Act of 2023"
     },
     {
-      "became_law": false,
+      "became_law": true,
       "bill_id": "hr4930-119",
       "congress": 119,
-      "enacted_action": null,
+      "enacted_action": "Became Public Law No: 119-148.",
       "introduced_date": "2025-11-07",
       "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/4930",
       "title": "To expand the sharing of information with respect to suspected violations of intellectual property rights in trade."
@@ -4565,7 +4574,7 @@
     }
   ],
   "lifetime_counts": {
-    "cosponsored": 1828,
+    "cosponsored": 1829,
     "sponsored": 145
   },
   "member_id": "S001172",

@@ -42,7 +42,7 @@ jobs:
           --cov=ingest.scoring --cov=ingest.classify
           --cov=ingest.legislation_stats --cov=ingest.events --cov=ingest.topics
           --cov=ingest.ai --cov=ingest.pilot --cov=ingest.statements_crec
-          --cov=ingest.prefilter --cov=ingest.statements_press --cov=ingest.press_render --cov=ingest.triage_run
+          --cov=ingest.prefilter --cov=ingest.statements_press --cov=ingest.statements_campaign --cov=ingest.press_render --cov=ingest.triage_run
           --cov=ingest.prompt_eval --cov=ingest.priorities --cov=ingest.capture
           --cov-branch --cov-fail-under=100 --cov-report=term-missing
       - name: Verify-recompute (recompute-and-match over the dataset)
@@ -99,6 +99,9 @@ jobs:
       - name: Senate outage notice (owner's line iff data/quality/senate-outage.json exists)
         working-directory: site
         run: npm run test:senate-notice
+      - name: Mississippi pages state their own data date
+        working-directory: site
+        run: npm run test:ms-date
       - name: Install Playwright browser
         working-directory: site
         run: npx playwright install --with-deps chromium

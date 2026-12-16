@@ -1,6 +1,110 @@
 {
   "actions": [
     {
+      "action_code": null,
+      "committees": null,
+      "date": "2026-12-10",
+      "rollcall_id": null,
+      "source_system": "Senate",
+      "text": "Received in the Senate.",
+      "time": null,
+      "type": "IntroReferral"
+    },
+    {
+      "action_code": "H38310",
+      "committees": null,
+      "date": "2026-12-09",
+      "rollcall_id": null,
+      "source_system": "House floor actions",
+      "text": "Motion to reconsider laid on the table Agreed to without objection.",
+      "time": "20:09:38",
+      "type": "Floor"
+    },
+    {
+      "action_code": "H37300",
+      "committees": null,
+      "date": "2026-12-09",
+      "rollcall_id": null,
+      "source_system": "House floor actions",
+      "text": "On motion to suspend the rules and pass the bill, as amended Agreed to by voice vote. (text: CR H6707-6708)",
+      "time": "20:09:34",
+      "type": "Floor"
+    },
+    {
+      "action_code": "8000",
+      "committees": null,
+      "date": "2026-12-09",
+      "rollcall_id": null,
+      "source_system": "Library of Congress",
+      "text": "Passed/agreed to in House: On motion to suspend the rules and pass the bill, as amended Agreed to by voice vote.",
+      "time": "20:09:34",
+      "type": "Floor"
+    },
+    {
+      "action_code": "H8D000",
+      "committees": null,
+      "date": "2026-12-09",
+      "rollcall_id": null,
+      "source_system": "House floor actions",
+      "text": "DEBATE - The House proceeded with forty minutes of debate on H.R. 7031.",
+      "time": "20:03:36",
+      "type": "Floor"
+    },
+    {
+      "action_code": "H30000",
+      "committees": null,
+      "date": "2026-12-09",
+      "rollcall_id": null,
+      "source_system": "House floor actions",
+      "text": "Considered under suspension of the rules. (consideration: CR H6707-6708)",
+      "time": "20:03:35",
+      "type": "Floor"
+    },
+    {
+      "action_code": "H30300",
+      "committees": null,
+      "date": "2026-12-09",
+      "rollcall_id": null,
+      "source_system": "House floor actions",
+      "text": "Mr. Westerman moved to suspend the rules and pass the bill, as amended.",
+      "time": "20:03:24",
+      "type": "Floor"
+    },
+    {
+      "action_code": "H12410",
+      "committees": null,
+      "date": "2026-12-08",
+      "rollcall_id": null,
+      "source_system": "House floor actions",
+      "text": "Placed on the Union Calendar, Calendar No. 802.",
+      "time": null,
+      "type": "Calendars"
+    },
+    {
+      "action_code": "H12200",
+      "committees": [
+        "Natural Resources Committee"
+      ],
+      "date": "2026-12-08",
+      "rollcall_id": null,
+      "source_system": "House floor actions",
+      "text": "Reported (Amended) by the Committee on Natural Resources. H. Rept. 119-914.",
+      "time": null,
+      "type": "Committee"
+    },
+    {
+      "action_code": "5000",
+      "committees": [
+        "Natural Resources Committee"
+      ],
+      "date": "2026-12-08",
+      "rollcall_id": null,
+      "source_system": "Library of Congress",
+      "text": "Reported (Amended) by the Committee on Natural Resources. H. Rept. 119-914.",
+      "time": null,
+      "type": "Committee"
+    },
+    {
       "action_code": "H19000",
       "committees": [
         "Natural Resources Committee"
@@ -100,8 +204,8 @@
   ],
   "id": "hr7031-119",
   "jurisdiction": "us",
-  "latest_action": "Ordered to be Reported in the Nature of a Substitute by Unanimous Consent.",
-  "latest_action_date": "2026-11-18",
+  "latest_action": "Received in the Senate.",
+  "latest_action_date": "2026-12-10",
   "number": 7031,
   "policy_area": "Public Lands and Natural Resources",
   "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/7031",

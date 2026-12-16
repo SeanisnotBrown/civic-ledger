@@ -53546,7 +53546,7 @@
         "Education and Workforce Committee"
       ],
       "date": "2025-09-17",
-      "has_page": false,
+      "has_page": true,
       "id": "hr3495-119--2025-09-17--35815cf535d3",
       "policy_area": "Labor and Employment",
       "rollcall_id": null,
@@ -53566,7 +53566,7 @@
         "Education and Workforce Committee"
       ],
       "date": "2025-09-17",
-      "has_page": false,
+      "has_page": true,
       "id": "hr3495-119--2025-09-17--ec5960f96981",
       "policy_area": "Labor and Employment",
       "rollcall_id": null,
@@ -68299,21 +68299,6 @@
       "type": "IntroReferral"
     },
     {
-      "action_code": "10000",
-      "bill_id": "sres389-119",
-      "committees": null,
-      "date": "2025-09-16",
-      "has_page": false,
-      "id": "sres389-119--2025-09-16--27f1e704a9cb",
-      "policy_area": "Health",
-      "rollcall_id": null,
-      "source_system": "Library of Congress",
-      "source_url": "https://www.congress.gov/bill/119th-congress/senate-resolution/389",
-      "subjects": [],
-      "text": "Introduced in Senate",
-      "type": "IntroReferral"
-    },
-    {
       "action_code": null,
       "bill_id": "sres389-119",
       "committees": [
@@ -68328,6 +68313,23 @@
       "source_url": "https://www.congress.gov/bill/119th-congress/senate-resolution/389",
       "subjects": [],
       "text": "Referred to the Committee on Health, Education, Labor, and Pensions. (text: CR S6650)",
+      "type": "IntroReferral"
+    },
+    {
+      "action_code": "10025",
+      "bill_id": "sres389-119",
+      "committees": [
+        "Health, Education, Labor, and Pensions Committee"
+      ],
+      "date": "2025-09-16",
+      "has_page": false,
+      "id": "sres389-119--2025-09-16--b7831db9e1b5",
+      "policy_area": "Health",
+      "rollcall_id": null,
+      "source_system": "Library of Congress",
+      "source_url": "https://www.congress.gov/bill/119th-congress/senate-resolution/389",
+      "subjects": [],
+      "text": "Submitted in Senate",
       "type": "IntroReferral"
     },
     {

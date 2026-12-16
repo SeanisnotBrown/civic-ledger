@@ -569,3 +569,122 @@ def test_a_sheet_with_no_marked_row_never_yields_a_bar_verdict_or_opens_the_gate
     gate = review.publish_gate(tmp_path)
     assert gate.open is False
     assert any("rests on 60 labels the owner has not reviewed" in r for r in gate.reasons)
+
+
+# --- the copilot's mark (2026-12-16): distinct from OWNER-REVIEWED, never opens the gate ---
+
+
+COPILOT = "COPILOT-REVIEWED"
+
+
+@pytest.mark.parametrize(("notes", "review"), [
+    ("", None),
+    (COPILOT, "copilot"),
+    ("copilot-reviewed 2026-12-16; blind: yes/for", "copilot"),   # case-insensitive
+    (f"{MARK}; {COPILOT}", "owner"),                               # the owner's mark wins
+    (f"COPILOT-LABELED 2026-10-29; {COPILOT}", None),              # a flag beats the mark
+    (f"owner-unreviewed (copilot-labeled); {COPILOT}", None),
+    ("not-copilot-reviewed", None),                                # a whole token only
+    ("COPILOT-REVIEWED-pending", None),
+])
+def test_copilot_reviewed_is_its_own_mark_and_never_owner_reviewed(
+    tmp_path: Path, notes: str, review: str | None,
+) -> None:
+    assert prompt_eval.review_of(notes) == review
+    (row,), _ = prompt_eval.read_labels(_csv(tmp_path / "l.csv", [_yes(1, notes=notes)]))
+    assert row.copilot_reviewed is (review == "copilot")
+    assert row.unreviewed is (review != "owner")  # the gate's sense is unchanged
+
+
+def test_a_copilot_reviewed_run_is_assessed_says_so_in_its_header_and_keeps_the_gate_shut(
+    tmp_path: Path,
+) -> None:
+    from curation import review
+
+    rows = [_yes(i, "D" if i % 2 else "R", notes=f"{COPILOT}; blind agrees")
+            for i in range(1, 61)]
+    labels = _csv(tmp_path / "labels.csv", rows)
+    out = tmp_path / "r.md"
+    code = prompt_eval.run(["--labels", str(labels), "--out", str(out), "--cap", "5.00"],
+                           completer=FakeApi(), data_dir=tmp_path)
+    assert code == prompt_eval.EXIT_OK
+    report = out.read_text(encoding="utf-8")
+    first = report.splitlines()[0]
+    assert "copilot-reviewed labels, not owner-reviewed" in first
+    assert "- Review mark: **copilot** (0 `OWNER-REVIEWED`, 60 `COPILOT-REVIEWED`, 0 neither)" \
+        in report
+    assert "**Copilot-reviewed labels, not owner-reviewed.** 60 of 60 labels" in report
+    assert "| meets (copilot-reviewed labels) |" in report
+    assert "| BELOW (copilot-reviewed labels) |" in report  # fake says priority yes, label no
+    assert "| meets |" not in report and "| BELOW |" not in report
+    assert "| ... of which copilot-reviewed (`COPILOT-REVIEWED`) | 60 |" in report
+    assert "###" not in report  # one kind of label: no split tables
+    recorded = json.loads(prompt_eval.measurement_path(tmp_path).read_text(encoding="utf-8"))
+    assert recorded["review_mark"] == "copilot"
+    assert recorded["header"] == "copilot-reviewed labels, not owner-reviewed"
+    assert recorded["unreviewed_labels"] == 60
+    assert recorded["copilot_reviewed_labels"] == 60
+    assert recorded["fields"]["stance"]["status"] == "meets (copilot-reviewed labels)"
+    gate = review.publish_gate(tmp_path)
+    assert gate.open is False
+    assert any("rests on 60 labels the owner has not reviewed" in r for r in gate.reasons)
+
+
+def test_a_run_mixing_marks_and_unmarked_rows_assesses_nothing_and_splits_three_ways(
+    tmp_path: Path,
+) -> None:
+    rows = [_yes(i, "D" if i % 2 else "R", notes=MARK) for i in range(1, 11)]
+    rows += [_yes(i, "D" if i % 2 else "R", notes=COPILOT) for i in range(11, 51)]
+    rows += [_yes(i, "D" if i % 2 else "R") for i in range(51, 61)]
+    labels = _csv(tmp_path / "labels.csv", rows)
+    out = tmp_path / "r.md"
+    prompt_eval.run(["--labels", str(labels), "--out", str(out), "--cap", "5.00"],
+                    completer=FakeApi(), data_dir=tmp_path)
+    report = out.read_text(encoding="utf-8")
+    assert "not a Q-K measurement" in report.splitlines()[0]
+    assert "- Review mark: **none** (10 `OWNER-REVIEWED`, 40 `COPILOT-REVIEWED`, 10 neither)" \
+        in report
+    assert "not assessed (50 labels not owner-reviewed)" in report
+    for heading in ("### Owner-reviewed rows (10 rows)", "### Copilot-reviewed rows (40 rows)",
+                    "### Rows with neither mark (10 rows)"):
+        assert heading in report
+    recorded = json.loads(prompt_eval.measurement_path(tmp_path).read_text(encoding="utf-8"))
+    assert recorded["review_mark"] == "none" and "header" not in recorded
+    assert recorded["copilot_reviewed_labels"] == 40
+
+
+def test_owner_and_copilot_marks_together_are_a_copilot_run(tmp_path: Path) -> None:
+    rows = [_yes(i, "D" if i % 2 else "R", notes=MARK) for i in range(1, 11)]
+    rows += [_yes(i, "D" if i % 2 else "R", notes=COPILOT) for i in range(11, 61)]
+    labels = _csv(tmp_path / "labels.csv", rows)
+    out = tmp_path / "r.md"
+    prompt_eval.run(["--labels", str(labels), "--out", str(out), "--cap", "5.00"],
+                    completer=FakeApi(), data_dir=tmp_path)
+    report = out.read_text(encoding="utf-8")
+    assert "copilot-reviewed labels, not owner-reviewed" in report.splitlines()[0]
+    assert "### Owner-reviewed rows (10 rows)" in report
+    assert "### Copilot-reviewed rows (50 rows)" in report
+    assert "Rows with neither mark" not in report
+    recorded = json.loads(prompt_eval.measurement_path(tmp_path).read_text(encoding="utf-8"))
+    assert recorded["review_mark"] == "copilot" and recorded["unreviewed_labels"] == 50
+
+
+def test_an_owner_reviewed_run_carries_no_copilot_header(tmp_path: Path) -> None:
+    result = prompt_eval.score([_row(i, "D", YES) for i in range(60)], {}, [])
+    assert result.review_mark == "owner"
+    recorded = prompt_eval.measurement(result, prompt_eval.load_bar(), ai.load_config(),
+                                       generated="now")
+    assert recorded["review_mark"] == "owner" and "header" not in recorded
+    assert recorded["copilot_reviewed_labels"] == 0
+
+
+def test_a_wide_gap_on_copilot_labels_is_flagged_for_the_owner_never_accepted(
+    tmp_path: Path,
+) -> None:
+    result = _gap_result(25)
+    result.unreviewed = [*result.per_row]
+    result.copilot_reviewed = [*result.per_row]
+    report = _render(result, tmp_path)
+    assert "STOP for owner review" not in report
+    assert "**D/R gap flag (copilot-reviewed labels, not owner-reviewed):**" in report
+    assert "the copilot never accepts one on his behalf" in report

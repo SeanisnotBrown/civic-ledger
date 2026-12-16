@@ -163,19 +163,35 @@ class Row:
     # Such a label can be scored for information, but it can never count toward Q-K: only
     # owner-reviewed labels measure precision.
     unreviewed: bool = False
+    # True when the row is not owner-reviewed but carries the copilot's `COPILOT-REVIEWED`
+    # mark and no unreviewed flag (2026-12-16). Still `unreviewed` for the publish gate.
+    copilot_reviewed: bool = False
 
 
 # The bias flag the labeling sheet puts in `notes` on a label the owner has not reviewed.
-# It wins over the mark below: a row carrying both is unreviewed.
+# It wins over both marks below: a row carrying a flag and a mark is unreviewed.
 UNREVIEWED_FLAG = re.compile(r"copilot-labeled|owner-unreviewed", re.IGNORECASE)
 # The mark only the owner adds to `notes` on a label he has reviewed (owner ruling
 # 2026-11-04). Case-insensitive, a whole token: `not-owner-reviewed` is not the mark.
 OWNER_REVIEWED_MARK = re.compile(r"(?<![\w-])owner-reviewed(?![\w-])", re.IGNORECASE)
+# The copilot's mark on a label IT reviewed (2026-12-16, under the owner's 2026-12-15
+# grant). A distinct token: it never stands in for OWNER-REVIEWED, which stays the
+# owner's alone, and a measurement resting on it never opens the publish gate.
+COPILOT_REVIEWED_MARK = re.compile(r"(?<![\w-])copilot-reviewed(?![\w-])", re.IGNORECASE)
+# The words every report and precision file built on copilot marks carries in its header.
+COPILOT_HEADER = "copilot-reviewed labels, not owner-reviewed"
 
 
-def is_unreviewed(notes: str) -> bool:
-    """A label counts as owner-reviewed ONLY with the explicit mark and no unreviewed flag."""
-    return bool(UNREVIEWED_FLAG.search(notes)) or not OWNER_REVIEWED_MARK.search(notes)
+def review_of(notes: str) -> str | None:
+    """Who reviewed a label: "owner", "copilot", or None. An unreviewed flag beats both
+    marks; the owner's mark beats the copilot's."""
+    if UNREVIEWED_FLAG.search(notes):
+        return None
+    if OWNER_REVIEWED_MARK.search(notes):
+        return "owner"
+    if COPILOT_REVIEWED_MARK.search(notes):
+        return "copilot"
+    return None
 
 
 def _yes_no(value: str, *, column: str, row_id: str) -> bool | None:
@@ -246,9 +262,10 @@ def read_labels(path: Path, ids: set[str] | None = None) -> tuple[list[Row], lis
             if label is None:
                 unlabeled.append(raw["id"])
                 continue
+            review = review_of(raw.get("notes") or "")
             rows.append(Row(id=raw["id"], party=raw["party"].strip(), text=raw["text"],
-                            label=label,
-                            unreviewed=is_unreviewed(raw.get("notes") or "")))
+                            label=label, unreviewed=review != "owner",
+                            copilot_reviewed=review == "copilot"))
     return rows, unlabeled
 
 
@@ -314,6 +331,21 @@ class Score:
     mixed_calls: int
     triage_rejected_owner_yes: int
     unreviewed: list[str] = field(default_factory=list)  # ids not marked OWNER-REVIEWED
+    # The subset of `unreviewed` the copilot marked COPILOT-REVIEWED.
+    copilot_reviewed: list[str] = field(default_factory=list)
+
+    @property
+    def unmarked(self) -> int:
+        """Rows with neither mark (or a flag): no bar is assessed while any remain."""
+        return len(self.unreviewed) - len(self.copilot_reviewed)
+
+    @property
+    def review_mark(self) -> str:
+        """Which mark the run's labels rest on: "owner" (every row OWNER-REVIEWED),
+        "copilot" (every row reviewed, at least one only by the copilot), or "none"."""
+        if not self.unreviewed:
+            return "owner"
+        return "copilot" if self.unmarked == 0 else "none"
 
 
 def score(rows: Iterable[Row], preds: dict[str, Prediction], unlabeled: list[str]) -> Score:
@@ -340,7 +372,8 @@ def score(rows: Iterable[Row], preds: dict[str, Prediction], unlabeled: list[str
                 tally.correct += int(ok)
     return Score(rows=len(rows), unlabeled=unlabeled, by_field=by_field, per_row=per_row,
                  no_answer=no_answer, mixed_calls=mixed, triage_rejected_owner_yes=missed,
-                 unreviewed=[r.id for r in rows if r.unreviewed])
+                 unreviewed=[r.id for r in rows if r.unreviewed],
+                 copilot_reviewed=[r.id for r in rows if r.unreviewed and r.copilot_reviewed])
 
 
 def party_gap_points(tallies: dict[str, Tally]) -> float | None:
@@ -352,16 +385,25 @@ def party_gap_points(tallies: dict[str, Tally]) -> float | None:
 
 
 def bar_status(name: str, tally: Tally, bar: PrecisionBar, rows: int,
-               unreviewed: int = 0) -> str:
+               unreviewed: int = 0, copilot: int = 0) -> str:
+    """`copilot` = how many of the `unreviewed` rows carry COPILOT-REVIEWED. When every
+    unreviewed row does, the bar is assessed against the copilot's labels and the verdict
+    says so; it is never the bare "meets" the publish gate reads as a pass."""
     if name not in bar.fields:
         return "no bar"
-    if unreviewed:
+    if unreviewed > copilot:
         return f"not assessed ({unreviewed} labels not owner-reviewed)"
     if rows < bar.min_labeled_rows:
         return f"not assessed (n={rows} < {bar.min_labeled_rows})"
     if tally.precision is None:
         return "not assessed (no calls)"
-    return "meets" if tally.precision >= bar.fields[name] else "BELOW"
+    verdict = "meets" if tally.precision >= bar.fields[name] else "BELOW"
+    return f"{verdict} (copilot-reviewed labels)" if unreviewed else verdict
+
+
+def _status(name: str, result: Score, bar: PrecisionBar) -> str:
+    return bar_status(name, result.by_field[name]["all"], bar, result.rows,
+                      len(result.unreviewed), len(result.copilot_reviewed))
 
 
 def gap_flags(result: Score, bar: PrecisionBar) -> list[str]:
@@ -430,7 +472,7 @@ def _field_table(result: Score, bar: PrecisionBar) -> list[str]:
         gap = party_gap_points(t)
         bar_text = f"{bar.fields[name]:.0%}" if name in bar.fields else "none"
         gap_text = "—" if gap is None else f"{gap:.0f} pts"
-        status = bar_status(name, t["all"], bar, result.rows, len(result.unreviewed))
+        status = _status(name, result, bar)
         lines.append(
             f"| `{name}` | {bar_text} | {_pct(t['all'])} | {_pct(t['D'])} | {_pct(t['R'])} | "
             f"{gap_text} | {status} |"
@@ -438,7 +480,9 @@ def _field_table(result: Score, bar: PrecisionBar) -> list[str]:
     return lines
 
 
-def title(rows: int, bar: PrecisionBar, unreviewed: int = 0) -> str:
+def title(rows: int, bar: PrecisionBar, unreviewed: int = 0, copilot: int = 0) -> str:
+    if unreviewed and unreviewed == copilot:
+        return f"Precision on {rows} statements ({COPILOT_HEADER})"
     if unreviewed:
         return (f"{rows} rows, {unreviewed} with labels not owner-reviewed: agreement check, "
                 "not a Q-K measurement")
@@ -462,14 +506,18 @@ def render(
     tri = run.config.task(TRIAGE)
     cat = run.config.task(CATEGORIZE)
     unreviewed = len(result.unreviewed)
+    copilot = len(result.copilot_reviewed)
+    mark = result.review_mark
     smoke = result.rows < bar.min_labeled_rows and not unreviewed
     bar_state = f"RATIFIED {bar.ratified_on}" if bar.ratified else "NOT ratified"
     lines = [
-        f"# Prompt evaluation — {title(result.rows, bar, unreviewed)}",
+        f"# Prompt evaluation — {title(result.rows, bar, unreviewed, copilot)}",
         "",
         f"Generated {generated} by `uv run ingest prompt-eval`. Labels: `{labels_path}`"
         + (f", rows `{ids}`" if ids else "") + ".",
         "",
+        f"- Review mark: **{mark}** ({result.rows - unreviewed} `OWNER-REVIEWED`, "
+        f"{copilot} `COPILOT-REVIEWED`, {result.unmarked} neither)",
         f"- Triage: `{tri.model}`, prompt `{tri.prompt_version}` "
         f"(sha256 `{tri.prompt_sha256[:12]}`), effort `{tri.effort}`",
         f"- Categorizer: `{cat.model}`, prompt `{cat.prompt_version}` "
@@ -486,7 +534,16 @@ def render(
             "parties on this few rows is noise, not a finding.",
             "",
         ]
-    if unreviewed:
+    if mark == "copilot":
+        lines += [
+            f"**{COPILOT_HEADER[0].upper()}{COPILOT_HEADER[1:]}.** {copilot} of "
+            f"{result.rows} labels carry only the copilot's `COPILOT-REVIEWED` mark: the "
+            "copilot's judgment, not a person's. The bars below are assessed against those "
+            "labels and say so. The publish gate stays closed: it accepts only labels the "
+            "owner marked `OWNER-REVIEWED`.",
+            "",
+        ]
+    elif unreviewed:
         lines += [
             f"**{unreviewed} of {result.rows} labels are not owner-reviewed (no "
             "`OWNER-REVIEWED` mark in `notes`, or flagged copilot-labeled / owner-unreviewed). "
@@ -514,6 +571,13 @@ def render(
             f"**STOP for owner review:** the D/R gap passes {bar.party_gap_max_points:.0f} "
             f"points on {', '.join(f'`{f}`' for f in flags)}."
         )
+    elif flags and mark == "copilot" and not smoke:
+        lines.append(
+            f"**D/R gap flag ({COPILOT_HEADER}):** the gap passes "
+            f"{bar.party_gap_max_points:.0f} points on "
+            f"{', '.join(f'`{f}`' for f in flags)}. A fairness flag is the owner's to "
+            "accept or reject; the copilot never accepts one on his behalf."
+        )
     elif flags and unreviewed:
         lines.append(
             f"Gap over {bar.party_gap_max_points:.0f} points on "
@@ -537,6 +601,7 @@ def render(
         f"| Labeled rows scored | {result.rows} |",
         f"| Rows skipped as not yet labeled | {len(result.unlabeled)} |",
         f"| Rows whose label is not owner-reviewed | {len(result.unreviewed)} |",
+        f"| ... of which copilot-reviewed (`COPILOT-REVIEWED`) | {copilot} |",
         f"| Rows with no answer (refusal or malformed) | {len(result.no_answer)}"
         + (f": {', '.join(result.no_answer)}" if result.no_answer else "") + " |",
         f"| Label said yes, triage said no (missed; not a precision error) | "
@@ -597,15 +662,22 @@ def measurement(result: Score, bar: PrecisionBar, config: ai.AiConfig, *,
         fields[name] = {
             "called": {k: t.called for k, t in sorted(tallies.items())},
             "correct": {k: t.correct for k, t in sorted(tallies.items())},
-            "status": bar_status(name, tallies["all"], bar, result.rows,
-                                 len(result.unreviewed)),
+            "status": _status(name, result, bar),
         }
     # How many labels are NOT marked owner-reviewed (no `OWNER-REVIEWED` mark, or flagged).
     # The publish gate stays closed while this is above zero: only owner-reviewed labels
-    # satisfy Q-K.
-    return {"generated": generated, "labeled_rows": result.rows, "tasks": tasks,
-            "fields": fields, "party_gap_flags": gap_flags(result, bar),
-            "unreviewed_labels": len(result.unreviewed)}
+    # satisfy Q-K. Copilot-reviewed rows count here too; `review_mark` says which mark the
+    # run rests on, and a copilot run carries `header` in plain words.
+    recorded: dict[str, Any] = {
+        "generated": generated, "labeled_rows": result.rows, "tasks": tasks,
+        "fields": fields, "party_gap_flags": gap_flags(result, bar),
+        "unreviewed_labels": len(result.unreviewed),
+        "copilot_reviewed_labels": len(result.copilot_reviewed),
+        "review_mark": result.review_mark,
+    }
+    if result.review_mark == "copilot":
+        recorded["header"] = COPILOT_HEADER
+    return recorded
 
 
 # --- command ---------------------------------------------------------------------------
@@ -644,11 +716,21 @@ def run(
     preds, outcome = predict(airun, rows)
     result = score(rows, preds, unlabeled)
     splits: tuple[tuple[str, Score], ...] = ()
-    if result.unreviewed:
-        owner = [r for r in rows if not r.unreviewed]
+    owner = [r for r in rows if not r.unreviewed]
+    if result.copilot_reviewed:
+        groups = (("Owner-reviewed rows", owner),
+                  ("Copilot-reviewed rows", [r for r in rows if r.copilot_reviewed]),
+                  ("Rows with neither mark",
+                   [r for r in rows if r.unreviewed and not r.copilot_reviewed]))
+        if any(group for name, group in groups if name != "Copilot-reviewed rows"):
+            splits = tuple((name, score(group, preds, [])) for name, group in groups if group)
+    elif result.unreviewed:
         unmarked = [r for r in rows if r.unreviewed]
         splits = (("Owner-reviewed rows", score(owner, preds, [])),
                   ("Rows not owner-reviewed", score(unmarked, preds, [])))
+    print(f"prompt-eval: review mark {result.review_mark} "
+          f"({len(owner)} OWNER-REVIEWED, {len(result.copilot_reviewed)} COPILOT-REVIEWED, "
+          f"{result.unmarked} neither)")
     now = datetime.now(UTC)
     out = Path(args.out) if args.out else (
         repo_root() / "docs" / "research" / f"{now:%Y-%m-%d}-prompt-eval.md"

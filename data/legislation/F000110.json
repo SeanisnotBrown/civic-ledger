@@ -775,10 +775,10 @@
       "title": "Health Care Affordability Act of 2025"
     },
     {
-      "became_law": false,
+      "became_law": true,
       "bill_id": "hr2478-119",
       "congress": 119,
-      "enacted_action": null,
+      "enacted_action": "Became Public Law No: 119-159.",
       "introduced_date": "2025-06-04",
       "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/2478",
       "title": "Financial Exploitation Prevention Act of 2025"
@@ -1204,7 +1204,7 @@
       "enacted_action": null,
       "introduced_date": "2025-05-20",
       "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/3514",
-      "title": "Improving Seniors’ Timely Access to Care Act of 2025"
+      "title": "Improving Seniors’ Timely Access to Care Act of 2026"
     },
     {
       "became_law": false,
@@ -2747,6 +2747,15 @@
     },
     {
       "became_law": false,
+      "bill_id": "hr6960-119",
+      "congress": 119,
+      "enacted_action": null,
+      "introduced_date": "2026-12-15",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/6960",
+      "title": "Thomas M. Conway Veterans Access to Resources in the Workplace Act"
+    },
+    {
+      "became_law": false,
       "bill_id": "hr6963-119",
       "congress": 119,
       "enacted_action": null,
@@ -2771,6 +2780,15 @@
       "introduced_date": "2026-02-10",
       "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/7206",
       "title": "Farm and Family Relief Act"
+    },
+    {
+      "became_law": false,
+      "bill_id": "hr7209-119",
+      "congress": 119,
+      "enacted_action": null,
+      "introduced_date": "2026-12-09",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/7209",
+      "title": "TRAIN Act"
     },
     {
       "became_law": false,
@@ -3440,7 +3458,7 @@
     }
   ],
   "lifetime_counts": {
-    "cosponsored": 604,
+    "cosponsored": 606,
     "sponsored": 28
   },
   "member_id": "F000110",

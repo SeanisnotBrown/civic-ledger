@@ -1,0 +1,25 @@
+# Term-end overrides: official departure dates congress-legislators has not
+# recorded yet. Read by `uv run ingest members` (ingest/sources/legislators.py,
+# `apply_term_end_overrides`) before member records are built, so the roster,
+# the House/Senate gap checks, checks/symmetry and verify-recompute all agree.
+#
+# Why this exists: data/members/ comes from congress-legislators, which records
+# resignations and deaths by hand, sometimes days or weeks late. Until it does,
+# the departed member stays "expected" on every roll and the nightly fails on a
+# covered-member gap, holding back ALL data (2026-12-04 to 12-14: Gomez, below).
+#
+# Rules:
+# - Facts only, from an official source (the House Clerk's MemberData.xml
+#   vacancy footnote, or the Senate's equivalent). Never a guess.
+# - `end` uses congress-legislators' usual convention: the vacate date itself.
+# - Once upstream records the same or an earlier end, the ingest prints
+#   "redundant ... remove it" (never fails). Delete the entry then.
+# - An entry that matches no upstream term fails `ingest members` loudly.
+#
+# Added 2026-12-15, copilot call under the owner's 2026-12-15 grant (Sean away).
+- bioguide: G000585
+  chamber: house
+  term_start: "2025-01-03"
+  end: "2026-12-03"
+  source: https://clerk.house.gov/xml/lists/MemberData.xml
+  fact: "House Clerk MemberData.xml (publish-date December 3, 2026), CA-34: Vacancy due to the resignation of Jimmy Gomez, December 3, 2026."

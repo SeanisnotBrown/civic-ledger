@@ -2,6 +2,60 @@
   "actions": [
     {
       "action_code": null,
+      "committees": null,
+      "date": "2026-12-11",
+      "rollcall_id": null,
+      "source_system": "Senate",
+      "text": "Resolution agreed to in Senate without amendment and an amended preamble by Unanimous Consent. (text: CR S6405)",
+      "time": null,
+      "type": "Floor"
+    },
+    {
+      "action_code": "17000",
+      "committees": null,
+      "date": "2026-12-11",
+      "rollcall_id": null,
+      "source_system": "Library of Congress",
+      "text": "Passed/agreed to in Senate: Resolution agreed to in Senate without amendment and an amended preamble by Unanimous Consent.",
+      "time": null,
+      "type": "Floor"
+    },
+    {
+      "action_code": null,
+      "committees": null,
+      "date": "2026-12-11",
+      "rollcall_id": null,
+      "source_system": "Senate",
+      "text": "Measure laid before Senate by unanimous consent. (consideration: CR S6404-6405)",
+      "time": null,
+      "type": "Floor"
+    },
+    {
+      "action_code": null,
+      "committees": [
+        "Veterans' Affairs Committee"
+      ],
+      "date": "2026-12-11",
+      "rollcall_id": null,
+      "source_system": "Senate",
+      "text": "Senate Committee on Veterans' Affairs discharged by Unanimous Consent.",
+      "time": null,
+      "type": "Discharge"
+    },
+    {
+      "action_code": "14500",
+      "committees": [
+        "Veterans' Affairs Committee"
+      ],
+      "date": "2026-12-11",
+      "rollcall_id": null,
+      "source_system": "Library of Congress",
+      "text": "Senate Committee on Veterans' Affairs discharged by Unanimous Consent.",
+      "time": null,
+      "type": "Committee"
+    },
+    {
+      "action_code": null,
       "committees": [
         "Veterans' Affairs Committee"
       ],
@@ -36,8 +90,8 @@
   ],
   "id": "sres954-119",
   "jurisdiction": "us",
-  "latest_action": "Referred to the Committee on Veterans' Affairs. (text: CR S5416)",
-  "latest_action_date": "2026-11-10",
+  "latest_action": "Resolution agreed to in Senate without amendment and an amended preamble by Unanimous Consent. (text: CR S6405)",
+  "latest_action_date": "2026-12-11",
   "number": 954,
   "policy_area": null,
   "source_url": "https://www.congress.gov/bill/119th-congress/senate-resolution/954",

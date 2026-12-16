@@ -236,6 +236,15 @@
     },
     {
       "became_law": false,
+      "bill_id": "hr10642-119",
+      "congress": 119,
+      "enacted_action": null,
+      "introduced_date": "2026-12-02",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/10642",
+      "title": "Stop the Settlements Act"
+    },
+    {
+      "became_law": false,
       "bill_id": "hr1065-119",
       "congress": 119,
       "enacted_action": null,
@@ -2320,7 +2329,7 @@
       "enacted_action": null,
       "introduced_date": "2026-02-20",
       "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/7613",
-      "title": "ALERT Act"
+      "title": "ROTOR Act"
     },
     {
       "became_law": false,
@@ -2665,10 +2674,10 @@
       "title": "Housing Unhoused Disabled Veterans Act"
     },
     {
-      "became_law": false,
+      "became_law": true,
       "bill_id": "hr973-119",
       "congress": 119,
-      "enacted_action": null,
+      "enacted_action": "Became Public Law No: 119-156.",
       "introduced_date": "2025-03-04",
       "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/973",
       "title": "Setting Consumer Standards for Lithium-Ion Batteries Act"
@@ -3152,8 +3161,8 @@
     }
   ],
   "lifetime_counts": {
-    "cosponsored": 350,
-    "sponsored": 12
+    "cosponsored": 351,
+    "sponsored": 13
   },
   "member_id": "F000483",
   "source_url": "https://api.congress.gov/v3/member/F000483/sponsored-legislation",
@@ -3166,6 +3175,15 @@
       "introduced_date": "2026-10-19",
       "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/10846",
       "title": "Pay Your TAB Act of 2026"
+    },
+    {
+      "became_law": false,
+      "bill_id": "hr11439-119",
+      "congress": 119,
+      "enacted_action": null,
+      "introduced_date": "2026-12-15",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/11439",
+      "title": "To make certain requirements for Build America, Buy America procurements, and for other purposes."
     },
     {
       "became_law": false,

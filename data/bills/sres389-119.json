@@ -13,12 +13,14 @@
       "type": "IntroReferral"
     },
     {
-      "action_code": "10000",
-      "committees": null,
+      "action_code": "10025",
+      "committees": [
+        "Health, Education, Labor, and Pensions Committee"
+      ],
       "date": "2025-09-16",
       "rollcall_id": null,
       "source_system": "Library of Congress",
-      "text": "Introduced in Senate",
+      "text": "Submitted in Senate",
       "time": null,
       "type": "IntroReferral"
     }

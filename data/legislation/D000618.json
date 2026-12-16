@@ -893,6 +893,15 @@
     },
     {
       "became_law": false,
+      "bill_id": "s1600-119",
+      "congress": 119,
+      "enacted_action": null,
+      "introduced_date": "2026-12-15",
+      "source_url": "https://www.congress.gov/bill/119th-congress/senate-bill/1600",
+      "title": "Save Healthcare Workers Act"
+    },
+    {
+      "became_law": false,
       "bill_id": "s161-118",
       "congress": 118,
       "enacted_action": null,
@@ -4610,6 +4619,15 @@
     },
     {
       "became_law": false,
+      "bill_id": "s5951-119",
+      "congress": 119,
+      "enacted_action": null,
+      "introduced_date": "2026-12-14",
+      "source_url": "https://www.congress.gov/bill/119th-congress/senate-bill/5951",
+      "title": "A bill to amend title XIX of the Social Security Act to provide for a State option to provide qualifying community-based mobile crisis intervention services under the Medicaid program."
+    },
+    {
+      "became_law": false,
       "bill_id": "s6-119",
       "congress": 119,
       "enacted_action": null,
@@ -7289,11 +7307,20 @@
       "introduced_date": "2026-11-20",
       "source_url": "https://www.congress.gov/bill/119th-congress/senate-resolution/969",
       "title": "A resolution recognizing National Native American Heritage Month and celebrating the heritages and cultures of Native Americans and the contributions of Native Americans to the United States."
+    },
+    {
+      "became_law": false,
+      "bill_id": "sres999-119",
+      "congress": 119,
+      "enacted_action": null,
+      "introduced_date": "2026-12-10",
+      "source_url": "https://www.congress.gov/bill/119th-congress/senate-resolution/999",
+      "title": "A resolution designating the week of October 18 through 24, 2026, as \"National Chemistry Week\"."
     }
   ],
   "lifetime_counts": {
-    "cosponsored": 2548,
-    "sponsored": 645
+    "cosponsored": 2551,
+    "sponsored": 648
   },
   "member_id": "D000618",
   "source_url": "https://api.congress.gov/v3/member/D000618/sponsored-legislation",
@@ -8413,6 +8440,24 @@
       "introduced_date": "2026-08-06",
       "source_url": "https://www.congress.gov/bill/119th-congress/senate-resolution/837",
       "title": "A resolution designating the week of August 22 through August 30, 2026, as \"National Park Week\"."
+    },
+    {
+      "became_law": false,
+      "bill_id": "sres992-119",
+      "congress": 119,
+      "enacted_action": null,
+      "introduced_date": "2026-12-10",
+      "source_url": "https://www.congress.gov/bill/119th-congress/senate-resolution/992",
+      "title": "A resolution restoring historical norms on cloture."
+    },
+    {
+      "became_law": false,
+      "bill_id": "sres993-119",
+      "congress": 119,
+      "enacted_action": null,
+      "introduced_date": "2026-12-10",
+      "source_url": "https://www.congress.gov/bill/119th-congress/senate-resolution/993",
+      "title": "A resolution amending the Standing Rules of the Senate to provide for special procedures relating to consideration of bipartisan bills."
     }
   ]
 }

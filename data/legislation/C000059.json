@@ -3837,11 +3837,20 @@
   ],
   "lifetime_counts": {
     "cosponsored": 5241,
-    "sponsored": 286
+    "sponsored": 287
   },
   "member_id": "C000059",
   "source_url": "https://api.congress.gov/v3/member/C000059/sponsored-legislation",
   "sponsored": [
+    {
+      "became_law": false,
+      "bill_id": "hr11171-119",
+      "congress": 119,
+      "enacted_action": null,
+      "introduced_date": "2026-12-01",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/11171",
+      "title": "To preserve the designation of John Wayne Airport in Orange County, California, modify the location identifiers of such airport, and for other purposes."
+    },
     {
       "became_law": false,
       "bill_id": "hr1154-119",

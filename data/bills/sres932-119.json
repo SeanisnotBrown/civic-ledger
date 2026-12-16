@@ -5,6 +5,18 @@
       "committees": [
         "Foreign Relations Committee"
       ],
+      "date": "2026-12-10",
+      "rollcall_id": "s-119-2-0302",
+      "source_system": "Senate",
+      "text": "Motion to discharge Senate Committee on Foreign Relations rejected by Yea-Nay Vote. 46 - 50. Record Vote Number: 302. (CR S6138)",
+      "time": null,
+      "type": "Discharge"
+    },
+    {
+      "action_code": null,
+      "committees": [
+        "Foreign Relations Committee"
+      ],
       "date": "2026-09-30",
       "rollcall_id": null,
       "source_system": "Senate",
@@ -28,14 +40,17 @@
   "cbo_estimates": [],
   "congress": 119,
   "cosponsor_ids": [
-    "K000384"
+    "K000384",
+    "M001176",
+    "P000145",
+    "W000800"
   ],
   "id": "sres932-119",
   "jurisdiction": "us",
-  "latest_action": "Referred to the Committee on Foreign Relations. (text: CR S5266-5267)",
-  "latest_action_date": "2026-09-30",
+  "latest_action": "Motion to discharge Senate Committee on Foreign Relations rejected by Yea-Nay Vote. 46 - 50. Record Vote Number: 302. (CR S6138)",
+  "latest_action_date": "2026-12-10",
   "number": 932,
-  "policy_area": null,
+  "policy_area": "International Affairs",
   "source_url": "https://www.congress.gov/bill/119th-congress/senate-resolution/932",
   "sponsor_id": "S001150",
   "subjects": [],

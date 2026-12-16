@@ -893,6 +893,15 @@
     },
     {
       "became_law": false,
+      "bill_id": "hr4706-119",
+      "congress": 119,
+      "enacted_action": null,
+      "introduced_date": "2026-12-15",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/4706",
+      "title": "Protecting Our Farms and Homes from China Act"
+    },
+    {
+      "became_law": false,
       "bill_id": "hr478-119",
       "congress": 119,
       "enacted_action": null,
@@ -1379,6 +1388,15 @@
     },
     {
       "became_law": false,
+      "bill_id": "hr8700-119",
+      "congress": 119,
+      "enacted_action": null,
+      "introduced_date": "2026-12-15",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/8700",
+      "title": "Protecting U.S. Farmland and Sensitive Sites From Foreign Adversaries Act"
+    },
+    {
+      "became_law": false,
       "bill_id": "hr875-119",
       "congress": 119,
       "enacted_action": null,
@@ -1649,8 +1667,8 @@
     }
   ],
   "lifetime_counts": {
-    "cosponsored": 183,
-    "sponsored": 27
+    "cosponsored": 185,
+    "sponsored": 28
   },
   "member_id": "D000634",
   "source_url": "https://api.congress.gov/v3/member/D000634/sponsored-legislation",
@@ -1675,9 +1693,18 @@
     },
     {
       "became_law": false,
-      "bill_id": "hr1190-119",
+      "bill_id": "hr11315-119",
       "congress": 119,
       "enacted_action": null,
+      "introduced_date": "2026-12-10",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/11315",
+      "title": "NFIP Solvency Act"
+    },
+    {
+      "became_law": true,
+      "bill_id": "hr1190-119",
+      "congress": 119,
+      "enacted_action": "Became Public Law No: 119-158.",
       "introduced_date": "2025-02-11",
       "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/1190",
       "title": "Expanding Access to Capital for Rural Job Creators Act"

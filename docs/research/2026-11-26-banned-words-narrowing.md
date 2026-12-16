@@ -50,10 +50,7 @@ reviewed by Sean).** The check used to look only at `.json .yaml .yml .md .astro
 includes `.xml`: stricter than before, so a banned word in a feed would now fail the build.
 Checked 2026-12-16 on a fresh `site/dist` build of this branch (master `687646ff3` merged
 in): 2,706 `.xml` files (51 MB), **0 hits, so nothing needed fixing**; the 6 tracked `.xml`
-files under `data/` all sit in already-excluded subtrees. (A whole-repo timing was not
-re-run: the machine was loaded by another job, and the full scan did not finish inside
-550 s, versus 40.6-44.5 s measured on 11-30 on an idle machine. The `.xml`-only part took
-3.2 s.)
+files under `data/` all sit in already-excluded subtrees. (Whole-repo timing re-measured 2026-12-16: see the first paragraph under "Timing, re-measured 2026-12-16" at the bottom; the `.xml`-only part took 3.2 s.)
 
 ---
 
@@ -174,3 +171,23 @@ list. Hit-for-hit equivalence on planted words is what `tests/test_banned_words_
 
 Sample (11-26, 5,521 files / 75.6 MB, noisy because a gate was running): old 16.6-19.0 s,
 new 1.6-1.9 s.
+
+### Timing, re-measured 2026-12-16 (copilot, `find_hits()` on the real repo, one run each)
+
+Same checkout (master `0ac84abca` merged in), one Python process, machine busy (another
+agent's jobs, Windows Defender; **not idle**), `data/` + `site/src` + a fresh `site/dist`:
+
+| | old (master) | new (this branch, `.xml` scanned too) |
+|---|---|---|
+| `find_hits()` whole repo | 1,179.9 s | 640.0 s |
+| hits | 0 | 0 (identical result: `True`) |
+| `test_banned_words_passes_on_clean_repo` inside the full gate (pytest-reported) | not run | 355.2 s |
+
+**What this changes:** the 2026-11-30 "about 15x" did NOT reproduce. Today the gain is about
+**1.8x** on the whole repo (new run first on a colder cache, old run second, so if anything
+this favours the old code). The scan is mostly file I/O across ~100,000 files, and I/O time
+varies a lot with machine load, which swamps the saving from the in-memory prefilter. The
+5,521-file sample result (about 9-11x) is a CPU-bound measurement and still stands for the
+CPU part. Treat "faster" as proven (never slower, same answers), the size of the gain as
+load-dependent, and do not expect a 40 s scan on a busy machine. Merging is still safe: same
+hits, never slower.

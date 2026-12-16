@@ -21,14 +21,39 @@ cosponsorship and drops another between two nightlies, leaving the lifetime coun
 unchanged. Whether `cosponsoredLegislation.count` even moves on a withdrawal is NOT
 confirmed live (header auth, no offline check) — if it does not, case (2) collapses
 into the same 7-day bound.
+
+Deadline (2026-12-16): `--deadline-epoch <unix seconds>` stops the member loop once
+the clock passes it, keeps every not-yet-reached member's committed record, and
+returns 0. Catch-up nightly 49663905723 (after the 12-04..12-14 outage) re-paged 344
+of the first 499 members in 4.5 h and hit GitHub's 6 h job limit, so the whole night
+published nothing. With the deadline the night publishes what it reached; members
+run in sorted bioguide order, and the next night's count probe skips the ones already
+refreshed, so the rest catch up on their own.
 """
 
 from __future__ import annotations
 
 import html
+import time
 from collections import Counter
 
 from ingest.models import LegItem, MemberLegislation
+
+
+def _now() -> float:
+    """Wall clock for the `--deadline-epoch` check; a seam so tests can fake time."""
+    return time.time()
+
+
+def _deadline_from(argv: list[str]) -> float | None:
+    """`--deadline-epoch N` -> N (unix seconds); absent -> None. Malformed -> ValueError."""
+    if "--deadline-epoch" not in argv:
+        return None
+    i = argv.index("--deadline-epoch")
+    try:
+        return float(argv[i + 1])
+    except (IndexError, ValueError) as exc:
+        raise ValueError("--deadline-epoch needs a number of unix seconds") from exc
 
 
 def _count_regressions(
@@ -197,6 +222,12 @@ def run(argv: list[str] | None = None) -> int:
     }
     member_ids = sorted(members)
     full = "--full" in (argv or [])
+    try:
+        deadline = _deadline_from(argv or [])
+    except ValueError as exc:
+        print(f"FAIL: {exc}")
+        return 2
+    deferred: list[str] = []
 
     # Two lists, deliberately NOT one (2026-10-07, nightly 37652899299): a fetch
     # that timed out is transient and tolerated under a ceiling; a count regression
@@ -206,7 +237,12 @@ def run(argv: list[str] | None = None) -> int:
     regressions: list[str] = []
     exported = 0
     reused = 0
-    for mid in member_ids:
+    for i, mid in enumerate(member_ids):
+        if deadline is not None and _now() >= deadline:
+            # Out of time: everyone not reached keeps the committed record (the same
+            # thing a tolerated fetch failure does) and is picked up next night.
+            deferred = member_ids[i:]
+            break
         prior = _prior_record(leg_dir / f"{mid}.json")
         try:
             live_counts = congress_gov.member_lifetime_counts(mid)
@@ -252,6 +288,10 @@ def run(argv: list[str] | None = None) -> int:
     mode = " [--full]" if full else ""
     print(f"civic-ledger legislation: {exported} re-fetched + {reused} unchanged (kept) "
           f"of {len(member_ids)} members -> data/legislation/{mode}.")
+    if deferred:
+        print(f"note: --deadline-epoch reached: {len(deferred)} member(s) deferred to the "
+              f"next night, committed records kept, not a failure "
+              f"({deferred[0]} .. {deferred[-1]}).")
     # A regression is never transient — bills do not un-sponsor — so it fails the
     # run whatever the count, and it is reported before the fetch failures so the
     # real signal is the first thing in the log.

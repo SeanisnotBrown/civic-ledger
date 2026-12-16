@@ -83,6 +83,13 @@ jobs:
           SINCE_HOURS: ${{ github.event.inputs.since_hours || '' }}
         run: |
           set -euo pipefail
+          #    Legislation deadline (2026-12-16): this step's start + 320 min. GitHub
+          #    kills a job at 6 h; the 12-15 catch-up (12 days of activity) spent
+          #    4.5 h in `ingest legislation` and was cancelled with nothing published.
+          #    Past the deadline legislation defers the remaining members (their
+          #    committed records stay) and exits 0, leaving ~38 min for the steps
+          #    below (~8 min on 12-03). The next night's count probe resumes them.
+          LEG_DEADLINE=$(( $(date -u +%s) + 320 * 60 ))
 
           # 1) Roster refresh FIRST (R-2/D46): the covered-member set drives vote
           #    coverage and the unknown-member alarms, so a mid-Congress delegation
@@ -173,9 +180,9 @@ jobs:
           #    action moved to "Became Public Law" (invisible to the count probe) is
           #    never more than 7 days stale.
           if [ "$(date -u +%u)" = "7" ]; then
-            uv run ingest legislation --full
+            uv run ingest legislation --full --deadline-epoch "$LEG_DEADLINE"
           else
-            uv run ingest legislation
+            uv run ingest legislation --deadline-epoch "$LEG_DEADLINE"
           fi
 
           #    Mississippi state layer (INC-12/D55): hash-gated — one getDatasetList

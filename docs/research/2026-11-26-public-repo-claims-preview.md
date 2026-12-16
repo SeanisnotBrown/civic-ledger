@@ -14,10 +14,15 @@ open row in `IMPLEMENTATIONv3.md` §2 ("Repo visibility"). Nothing else changes.
 Three smaller things to know first:
 
 1. **Reports go to GitHub issues.** The page now tells readers to open an issue
-   (needs a free GitHub account). The tracker is open today, but nobody has
-   said it is watched. The page promises no reply time. If you would rather
-   not offer that channel yet, delete the "Report a correction" link and the
-   "open an issue" sentence and keep the rest.
+   (needs a free GitHub account). The tracker is open today, but **nobody is
+   assigned to watch the issue tracker** (2026-12-16: no named owner, no
+   notification rule, no review cadence). A reader's report can sit unseen. The
+   page promises no reply time. **Copilot call, 2026-12-16, under Sean's
+   2026-12-15 grant: keep the "Report a correction" link** (not reviewed by
+   Sean). Whoever merges should know the link is live with no watcher. If you
+   would rather not offer that channel until someone is assigned, delete the
+   "Report a correction" link and the "open an issue" sentence and keep the
+   rest.
 2. **Two old claims were not restored, on purpose.** They are false today
    (details below).
 3. **One doc changed too:** `docs/correction-process.md` still said "the

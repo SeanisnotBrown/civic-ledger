@@ -147,3 +147,82 @@ def test_regression_outranks_a_tolerated_fetch_failure(tmp_path, monkeypatch, ca
     assert "count regression(s)" in out
     # The tolerated-fetch-failure line must not be what decided the exit code.
     assert "not a failure" not in out
+
+
+# --- --deadline-epoch (2026-12-16) -----------------------------------------
+# Catch-up nightly 49663905723 re-paged 344 of the first 499 members in 4.5 h and hit
+# GitHub's 6 h job limit: nothing published. Past the deadline the loop stops, the rest
+# keep their committed records, and the run still returns 0 so the night publishes.
+
+
+def _fake_clock(monkeypatch, times: list[float]):
+    it = iter(times)
+    monkeypatch.setattr(legislation, "_now", lambda: next(it))
+
+
+def test_deadline_defers_remaining_members_and_still_succeeds(tmp_path, monkeypatch, capsys):
+    ids = [f"A{i:06d}" for i in range(5)]
+    data = _setup(tmp_path, monkeypatch, member_ids=ids, failing=set())
+    before = {m: (data / "legislation" / f"{m}.json").read_text(encoding="utf-8") for m in ids}
+    _fake_clock(monkeypatch, [100.0, 101.0, 200.0])  # 3rd check is past the deadline
+
+    assert legislation.run(["--deadline-epoch", "150"]) == 0
+
+    out = capsys.readouterr().out
+    assert "2 re-fetched + 0 unchanged (kept) of 5 members" in out
+    assert ("note: --deadline-epoch reached: 3 member(s) deferred to the next night, "
+            "committed records kept, not a failure (A000002 .. A000004).") in out
+    for m in ids[:2]:  # reached: refreshed
+        assert (data / "legislation" / f"{m}.json").read_text(encoding="utf-8") != before[m]
+    for m in ids[2:]:  # deferred: byte-identical
+        assert (data / "legislation" / f"{m}.json").read_text(encoding="utf-8") == before[m]
+
+
+def test_deadline_not_reached_processes_everyone(tmp_path, monkeypatch, capsys):
+    ids = [f"A{i:06d}" for i in range(3)]
+    _setup(tmp_path, monkeypatch, member_ids=ids, failing=set())
+    _fake_clock(monkeypatch, [1.0, 2.0, 3.0])
+
+    assert legislation.run(["--deadline-epoch", "150"]) == 0
+
+    out = capsys.readouterr().out
+    assert "3 re-fetched + 0 unchanged (kept) of 3 members" in out
+    assert "deferred" not in out
+
+
+def test_no_deadline_never_reads_the_clock(tmp_path, monkeypatch):
+    ids = [f"A{i:06d}" for i in range(2)]
+    _setup(tmp_path, monkeypatch, member_ids=ids, failing=set())
+    monkeypatch.setattr(legislation, "_now", lambda: (_ for _ in ()).throw(AssertionError))
+
+    assert legislation.run([]) == 0
+
+
+def test_deadline_does_not_mask_a_count_regression(tmp_path, monkeypatch, capsys):
+    ids = [f"A{i:06d}" for i in range(3)]
+    _setup(tmp_path, monkeypatch, member_ids=ids, failing=set(), drop_118=True)
+    _fake_clock(monkeypatch, [1.0, 200.0])
+
+    assert legislation.run(["--deadline-epoch", "150"]) == 1
+    assert "count regression(s)" in capsys.readouterr().out
+
+
+def test_deadline_counts_deferred_against_the_whole_roster_ceiling(tmp_path, monkeypatch):
+    # Fetch-failure ceiling still uses the whole roster, deferral or not.
+    ids = [f"A{i:06d}" for i in range(10)]
+    _setup(tmp_path, monkeypatch, member_ids=ids, failing={ids[0], ids[1]})
+    _fake_clock(monkeypatch, [1.0, 2.0, 3.0, 200.0])
+
+    assert legislation.run(["--deadline-epoch", "150"]) == 0
+
+
+def test_malformed_deadline_fails_fast(tmp_path, monkeypatch, capsys):
+    _setup(tmp_path, monkeypatch, member_ids=["A000000"], failing=set())
+    for argv in (["--deadline-epoch"], ["--deadline-epoch", "soon"]):
+        assert legislation.run(argv) == 2
+        assert "FAIL: --deadline-epoch needs a number of unix seconds" in capsys.readouterr().out
+
+
+def test_now_is_the_wall_clock():
+    import time
+    assert abs(legislation._now() - time.time()) < 5

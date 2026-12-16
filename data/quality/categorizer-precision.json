@@ -1,89 +1,106 @@
 {
+  "copilot_reviewed_labels": 60,
   "fields": {
     "priority_signal": {
       "called": {
-        "D": 2,
-        "R": 4,
-        "all": 6
+        "D": 4,
+        "R": 5,
+        "all": 9
       },
       "correct": {
-        "D": 2,
-        "R": 4,
-        "all": 6
+        "D": 3,
+        "R": 2,
+        "all": 5
       },
-      "status": "meets"
+      "status": "BELOW (copilot-reviewed labels)"
     },
     "specificity": {
       "called": {
-        "D": 22,
-        "R": 20,
-        "all": 42
+        "D": 18,
+        "R": 19,
+        "all": 37
+      },
+      "correct": {
+        "D": 16,
+        "R": 19,
+        "all": 35
+      },
+      "status": "meets (copilot-reviewed labels)"
+    },
+    "stance": {
+      "called": {
+        "D": 18,
+        "R": 19,
+        "all": 37
+      },
+      "correct": {
+        "D": 15,
+        "R": 19,
+        "all": 34
+      },
+      "status": "meets (copilot-reviewed labels)"
+    },
+    "takes_policy_position": {
+      "called": {
+        "D": 19,
+        "R": 19,
+        "all": 38
       },
       "correct": {
         "D": 17,
         "R": 19,
         "all": 36
       },
-      "status": "meets"
-    },
-    "stance": {
-      "called": {
-        "D": 22,
-        "R": 20,
-        "all": 42
-      },
-      "correct": {
-        "D": 19,
-        "R": 19,
-        "all": 38
-      },
-      "status": "meets"
-    },
-    "takes_policy_position": {
-      "called": {
-        "D": 24,
-        "R": 20,
-        "all": 44
-      },
-      "correct": {
-        "D": 19,
-        "R": 20,
-        "all": 39
-      },
       "status": "no bar"
     },
     "topic": {
       "called": {
-        "D": 22,
-        "R": 20,
-        "all": 42
+        "D": 18,
+        "R": 19,
+        "all": 37
       },
       "correct": {
         "D": 17,
-        "R": 20,
+        "R": 18,
+        "all": 35
+      },
+      "status": "meets (copilot-reviewed labels)"
+    },
+    "topic_primary_only": {
+      "called": {
+        "D": 18,
+        "R": 19,
         "all": 37
       },
-      "status": "BELOW"
+      "correct": {
+        "D": 17,
+        "R": 15,
+        "all": 32
+      },
+      "status": "no bar"
     }
   },
-  "generated": "2026-10-23",
+  "generated": "2026-12-16",
+  "header": "copilot-reviewed labels, not owner-reviewed",
   "labeled_rows": 60,
   "party_gap_flags": [
-    "topic",
+    "stance",
+    "priority_signal",
     "specificity",
     "takes_policy_position"
   ],
+  "review_mark": "copilot",
   "tasks": {
     "categorize_statement": {
       "model": "claude-opus-5-5",
-      "prompt_sha256": "7fb86e15aba74aa9ae8d58d95075daf1354231e7516171e066f0a5fabca85a02",
-      "prompt_version": "v2"
+      "prompt_sha256": "2b4352e05ff17aa370fac578cb23b4f8b32927fda1060e89d8174d0100dc13c1",
+      "prompt_version": "v3"
     },
     "triage_statement": {
       "model": "claude-haiku-5-5",
-      "prompt_sha256": "b49a776f73a17679a259b512b958130f1657a0083ed5c1cfb8c0171054cb051c",
-      "prompt_version": "v1"
+      "prompt_sha256": "02263e1507114f088b10481306a3d81979a1ea9fbeecb762f7e9f19244a4d4dd",
+      "prompt_version": "v2"
     }
   },
-  "unreviewed_labels": 0
+  "unreviewed_labels": 60
 }

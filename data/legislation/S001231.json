@@ -6483,7 +6483,7 @@
   ],
   "lifetime_counts": {
     "cosponsored": 720,
-    "sponsored": 15
+    "sponsored": 16
   },
   "member_id": "S001231",
   "source_url": "https://api.congress.gov/v3/member/S001231/sponsored-legislation",
@@ -6622,6 +6622,15 @@
       "introduced_date": "2026-10-22",
       "source_url": "https://www.congress.gov/bill/119th-congress/house-resolution/1637",
       "title": "Recognizing the significance of equal pay and the pay disparity between disabled women and nondisabled men."
+    },
+    {
+      "became_law": false,
+      "bill_id": "hres1677-119",
+      "congress": 119,
+      "enacted_action": null,
+      "introduced_date": "2026-11-30",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-resolution/1677",
+      "title": "Supporting the goals and ideals of \"Eye Donation Month\"."
     }
   ]
 }

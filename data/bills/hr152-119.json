@@ -2,6 +2,60 @@
   "actions": [
     {
       "action_code": null,
+      "committees": null,
+      "date": "2026-12-14",
+      "rollcall_id": null,
+      "source_system": "Senate",
+      "text": "Message on Senate action sent to the House.",
+      "time": null,
+      "type": "Floor"
+    },
+    {
+      "action_code": null,
+      "committees": null,
+      "date": "2026-12-11",
+      "rollcall_id": null,
+      "source_system": "Senate",
+      "text": "Passed Senate without amendment by Unanimous Consent. (consideration: CR S6399)",
+      "time": null,
+      "type": "Floor"
+    },
+    {
+      "action_code": "17000",
+      "committees": null,
+      "date": "2026-12-11",
+      "rollcall_id": null,
+      "source_system": "Library of Congress",
+      "text": "Passed/agreed to in Senate: Passed Senate without amendment by Unanimous Consent.",
+      "time": null,
+      "type": "Floor"
+    },
+    {
+      "action_code": null,
+      "committees": [
+        "Homeland Security and Governmental Affairs Committee"
+      ],
+      "date": "2026-12-11",
+      "rollcall_id": null,
+      "source_system": "Senate",
+      "text": "Senate Committee on Homeland Security and Governmental Affairs discharged by Unanimous Consent.",
+      "time": null,
+      "type": "Discharge"
+    },
+    {
+      "action_code": "14500",
+      "committees": [
+        "Homeland Security and Governmental Affairs Committee"
+      ],
+      "date": "2026-12-11",
+      "rollcall_id": null,
+      "source_system": "Library of Congress",
+      "text": "Senate Committee on Homeland Security and Governmental Affairs discharged by Unanimous Consent.",
+      "time": null,
+      "type": "Committee"
+    },
+    {
+      "action_code": null,
       "committees": [
         "Homeland Security and Governmental Affairs Committee"
       ],
@@ -145,8 +199,8 @@
   ],
   "id": "hr152-119",
   "jurisdiction": "us",
-  "latest_action": "Received in the Senate and Read twice and referred to the Committee on Homeland Security and Governmental Affairs.",
-  "latest_action_date": "2025-01-14",
+  "latest_action": "Message on Senate action sent to the House.",
+  "latest_action_date": "2026-12-14",
   "number": 152,
   "policy_area": "Emergency Management",
   "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/152",

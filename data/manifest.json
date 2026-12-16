@@ -1,44 +1,44 @@
 {
-  "commit": "d3a7ac964",
+  "commit": "0ac84abca",
   "congresses": [
     118,
     119
   ],
   "counts": {
-    "absences": 36453,
-    "bills": 39571,
+    "absences": 37052,
+    "bills": 40057,
     "event_months": 48,
-    "events": 171297,
+    "events": 174323,
     "legislation": {
-      "became_law_without_rollcall": 272,
-      "sponsored_became_law": 422,
-      "sponsored_bills": 39588,
-      "sponsored_with_rollcall": 1058,
-      "sponsored_without_rollcall": 38530
+      "became_law_without_rollcall": 274,
+      "sponsored_became_law": 425,
+      "sponsored_bills": 39767,
+      "sponsored_with_rollcall": 1075,
+      "sponsored_without_rollcall": 38692
     },
-    "member_votes": 995658,
+    "member_votes": 1009084,
     "members": 640,
     "non_position_rollcalls": 20,
-    "rollcalls": 3574,
+    "rollcalls": 3622,
     "rollcalls_by_chamber": {
-      "house": 1937,
-      "senate": 1637
+      "house": 1963,
+      "senate": 1659
     },
     "rollcalls_by_vote_class": {
       "amendment": 818,
-      "nomination": 461,
+      "nomination": 464,
       "non_position": 20,
       "other": 4,
-      "passage": 931,
-      "procedural": 1326,
+      "passage": 948,
+      "procedural": 1354,
       "veto_override": 14
     },
     "statements": 0,
     "topics": {
-      "bills": 39571,
+      "bills": 40057,
       "policy_areas": 33,
       "subjects": 974
     }
   },
-  "generated_at": "2026-12-03T06:29:13Z"
+  "generated_at": "2026-12-16T22:35:12Z"
 }

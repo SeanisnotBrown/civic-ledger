@@ -2,6 +2,8 @@
 
 2026-11-26, copilot overnight turn (Sean away). **No AI was called, no network request was made, and nothing was changed** in any prompt, `ai.yaml`, `data/config/`, `ingest/` or tests. Row-level outputs and the script are in the gitignored `data/raw/analysis/triage_party_gap_v2.*`. No statement text, title or per-statement answer is quoted here. Counts by member are given; nothing here says why anyone wrote anything (rule 6).
 
+**Where the code this cites lives (copilot call, 2026-12-16):** `ingest/categorize_run.py` (its `triage_rows` and the `categorize-run` command), the triage v2 and categorizer v3 prompts, and the `ai.yaml` config_version 5 values exist only on branch `p3-categorize-queue`, not on master. This document is read-only analysis and needs none of that code to be read; `data/raw/` files it names are local and gitignored.
+
 ## For Sean: one-screen brief (plain language)
 
 **What the gap is today.** The first AI check asks of each statement: "does this take a position on a policy?" On Congressional Record items (floor speeches and Extensions of Remarks) it says yes to **80.9% of Democrats' (1,411 of 1,745)** and **68.7% of Republicans' (814 of 1,185)**: a **12.2-point difference**. On press releases it is the other way and small: D 73.4%, R 75.5% (-2.1). The "19.1% / 31.3%" in STATUS are the same Record numbers seen from the rejected side (D rejected 334 of 1,745 = 19.1%; R rejected 371 of 1,185 = 31.3%). They measure the Record only, per statement, under v2, and match the saved 2026-11-11 report exactly. The run's own stop rule fires because R is rejected 1.64 times as often as D (the stop is at 1.5 times). The old stub prompt had a 10.4-point gap, so v2 widened it by 1.8 points.

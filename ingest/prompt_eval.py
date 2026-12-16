@@ -178,6 +178,9 @@ OWNER_REVIEWED_MARK = re.compile(r"(?<![\w-])owner-reviewed(?![\w-])", re.IGNORE
 # grant). A distinct token: it never stands in for OWNER-REVIEWED, which stays the
 # owner's alone, and a measurement resting on it never opens the publish gate.
 COPILOT_REVIEWED_MARK = re.compile(r"(?<![\w-])copilot-reviewed(?![\w-])", re.IGNORECASE)
+# A mark written in the negative ("not owner-reviewed", "NOT COPILOT-REVIEWED") is a
+# statement that the row is unreviewed, never the mark: it is removed before matching.
+NEGATED_MARK = re.compile(r"\bnot\s+(?:owner|copilot)-reviewed", re.IGNORECASE)
 # The words every report and precision file built on copilot marks carries in its header.
 COPILOT_HEADER = "copilot-reviewed labels, not owner-reviewed"
 
@@ -187,6 +190,7 @@ def review_of(notes: str) -> str | None:
     marks; the owner's mark beats the copilot's."""
     if UNREVIEWED_FLAG.search(notes):
         return None
+    notes = NEGATED_MARK.sub("", notes)
     if OWNER_REVIEWED_MARK.search(notes):
         return "owner"
     if COPILOT_REVIEWED_MARK.search(notes):

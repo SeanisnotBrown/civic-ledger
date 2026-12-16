@@ -586,6 +586,13 @@ COPILOT = "COPILOT-REVIEWED"
     (f"owner-unreviewed (copilot-labeled); {COPILOT}", None),
     ("not-copilot-reviewed", None),                                # a whole token only
     ("COPILOT-REVIEWED-pending", None),
+    # A mark written in the negative is never the mark (found 2026-12-16: "not
+    # owner-reviewed" with a space used to count as the owner's review).
+    ("copilot call, not owner-reviewed", None),
+    ("NOT  OWNER-REVIEWED yet", None),
+    ("not copilot-reviewed", None),
+    (f"{COPILOT}; not owner-reviewed", "copilot"),
+    (f"not owner-reviewed before 12-16; {MARK} 12-17", "owner"),
 ])
 def test_copilot_reviewed_is_its_own_mark_and_never_owner_reviewed(
     tmp_path: Path, notes: str, review: str | None,

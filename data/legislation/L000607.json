@@ -182,6 +182,15 @@
     },
     {
       "became_law": false,
+      "bill_id": "hr10642-119",
+      "congress": 119,
+      "enacted_action": null,
+      "introduced_date": "2026-11-30",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/10642",
+      "title": "Stop the Settlements Act"
+    },
+    {
+      "became_law": false,
       "bill_id": "hr1065-119",
       "congress": 119,
       "enacted_action": null,
@@ -359,6 +368,15 @@
       "introduced_date": "2025-11-18",
       "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/20",
       "title": "Richard L. Trumka Protecting the Right to Organize Act of 2025"
+    },
+    {
+      "became_law": false,
+      "bill_id": "hr2048-119",
+      "congress": 119,
+      "enacted_action": null,
+      "introduced_date": "2026-11-24",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/2048",
+      "title": "Metastatic Breast Cancer Access to Care Act"
     },
     {
       "became_law": false,
@@ -701,6 +719,15 @@
       "introduced_date": "2025-05-13",
       "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/3368",
       "title": "Born in the USA Act of 2025"
+    },
+    {
+      "became_law": false,
+      "bill_id": "hr3562-119",
+      "congress": 119,
+      "enacted_action": null,
+      "introduced_date": "2026-11-30",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/3562",
+      "title": "DEFIANCE Act of 2025"
     },
     {
       "became_law": false,
@@ -1829,12 +1856,21 @@
     }
   ],
   "lifetime_counts": {
-    "cosponsored": 203,
-    "sponsored": 17
+    "cosponsored": 206,
+    "sponsored": 18
   },
   "member_id": "L000607",
   "source_url": "https://api.congress.gov/v3/member/L000607/sponsored-legislation",
   "sponsored": [
+    {
+      "became_law": false,
+      "bill_id": "hr11064-119",
+      "congress": 119,
+      "enacted_action": null,
+      "introduced_date": "2026-11-18",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/11064",
+      "title": "Data Center Community Empowerment Act of 2026"
+    },
     {
       "became_law": false,
       "bill_id": "hr1712-119",

@@ -108,6 +108,84 @@ def merge_raw(current_raw: list[dict], historical_raw: list[dict]) -> list[dict]
     return list(by_id.values())
 
 
+# Official term-end dates congress-legislators has not recorded yet (see the file's
+# header). Committed, so every check that reads data/members/ agrees with the ingest.
+TERM_END_OVERRIDES = "data/quality/term-end-overrides.yaml"
+_OVERRIDE_KEYS = frozenset({"bioguide", "chamber", "term_start", "end", "source", "fact"})
+
+
+def load_term_end_overrides(root=None) -> list[dict]:
+    """Read and validate the committed override list. Missing file → []. A malformed
+    entry raises, so a typo fails the run instead of silently doing nothing."""
+    import re
+
+    import yaml
+
+    from ingest.cache import repo_root
+
+    path = (root or repo_root()) / TERM_END_OVERRIDES
+    if not path.exists():
+        return []
+    entries = yaml.safe_load(path.read_text(encoding="utf-8")) or []
+    iso = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+    for e in entries:
+        if not isinstance(e, dict) or set(e) != _OVERRIDE_KEYS:
+            raise ValueError(f"term-end override needs exactly {sorted(_OVERRIDE_KEYS)}: {e!r}")
+        if e["chamber"] not in _CHAMBER.values():
+            raise ValueError(f"term-end override chamber must be house|senate: {e!r}")
+        for key in ("term_start", "end"):
+            if not (isinstance(e[key], str) and iso.match(e[key])):
+                raise ValueError(f"term-end override {key} must be a quoted YYYY-MM-DD: {e!r}")
+    return entries
+
+
+def apply_term_end_overrides(
+    raw: list[dict], overrides: list[dict]
+) -> tuple[list[dict], list[str]]:
+    """Clip each overridden term's `end` to the official departure date, on the raw
+    congress-legislators entries (before `covered_members`). Returns (raw, notes).
+
+    * No matching (bioguide, chamber, term start) → ValueError: a typo must not no-op.
+    * Upstream already records that end or an earlier one → the entry is left alone
+      and a note says to remove it. Never a failure: the nightly must not break on
+      the day upstream catches up.
+    * Otherwise the term's `end` is replaced and any `end-type` dropped, so an
+      overridden term is never treated as a projected end.
+    Entries are copied before editing; the caller's dicts are not mutated."""
+    import copy
+
+    by_id = {e["id"]["bioguide"]: i for i, e in enumerate(raw)}
+    out = list(raw)
+    notes: list[str] = []
+    for o in overrides:
+        label = f"{o['bioguide']} {o['chamber']} term from {o['term_start']}"
+        idx = by_id.get(o["bioguide"])
+        terms = (out[idx].get("terms") or []) if idx is not None else []
+        hits = [
+            k for k, t in enumerate(terms)
+            if _CHAMBER.get(t.get("type")) == o["chamber"] and t.get("start") == o["term_start"]
+        ]
+        if not hits:
+            raise ValueError(f"term-end override matches no upstream term: {label}")
+        k = hits[0]
+        upstream_end = terms[k]["end"]
+        if upstream_end <= o["end"]:
+            notes.append(
+                f"note: term-end override for {label} is redundant (upstream end "
+                f"{upstream_end}); remove it from {TERM_END_OVERRIDES}"
+            )
+            continue
+        entry = copy.deepcopy(out[idx])
+        entry["terms"][k]["end"] = o["end"]
+        entry["terms"][k].pop("end-type", None)
+        out[idx] = entry
+        notes.append(
+            f"term-end override: {label} ends {o['end']} (upstream {upstream_end}); "
+            f"{o['fact']}"
+        )
+    return out, notes
+
+
 def party_code(word: str) -> str:
     """Full party word → canonical "D"|"R"|"I". Raises on anything unmapped so
     the record lands in quarantine (§6.1) rather than exporting a wrong party."""

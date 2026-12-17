@@ -9,6 +9,14 @@ this document wins, and the spec gets fixed.
 Adopted 2026-10-07. Written from the owner's own words, captured in his scope
 notes and in the conversation that reset the project on that date.
 
+**Amended 2026-12-17 (owner direction, relayed by the copilot).** For the
+site's user experience, `docs/design/2026-12-17-redesign-prompt.md` is the
+guide, and where it conflicts with this document the redesign prompt wins.
+Two passages below changed on that date and are marked: the audience (§2) and
+the homepage (§6). Everything else here stands. The build spec for the
+redesign is `IMPLEMENTATIONv4.md`; the earlier wording of both passages is in
+git history at `b7c0f8755`.
+
 ---
 
 ## 1. What the site is
@@ -36,15 +44,19 @@ that day.
 
 ## 2. Who it is for
 
-The site is for two audiences at once, and it must not pick one over the
-other:
+**Changed 2026-12-17 (owner direction).** Until this date the section said the
+site was for two audiences at once and must not pick one over the other. It
+now has a primary audience:
 
-- **People who are new to politics or have never followed it.** They may not
-  know what a roll call is, what a cosponsor does, or how a bill becomes law.
-  They are not stupid; they are busy, and nobody ever explained it to them in
-  a way worth their time.
-- **People who are engaged and well informed.** They want depth: the full
-  voting record, the formula behind a grade, the source for every number.
+- **Primary: younger Americans, casual voters, and people who ordinarily find
+  politics confusing, boring or overwhelming.** Short attention spans are the
+  starting assumption. They may not know what a roll call is, what a cosponsor
+  does, or how a bill becomes law. They are not stupid; they are busy, and
+  nobody ever explained it to them in a way worth their time. The first screen
+  of every page is built for them.
+- **Still served in full: people who are engaged and well informed.** They
+  want depth: the full voting record, the formula behind a grade, the source
+  for every number. That depth stays on the site, one step further in.
 
 The thing both groups share is that **nobody should have to become an expert,
 or spend their life tracking the people they vote for, to know what those
@@ -165,9 +177,13 @@ sources that work when you click them and reasoning you can follow when you
 open it. The site earns trust by being checkable, not by saying it is
 trustworthy.
 
-The homepage welcomes a newcomer and tells them what the site is and why it
-exists. It does not open with dataset statistics or jargon. The statistics
-are there, further down, for the reader who wants them.
+**Changed 2026-12-17 (owner direction).** Until this date the homepage was to
+welcome a newcomer and tell them what the site is and why it exists. It is now
+a daily briefing on Congress: the first screen delivers what happened, with
+what is coming next, the reader's own representatives and the accountability
+record below it. It does not open with a mission statement, an introduction,
+dataset statistics or jargon, and it does not repeat explanations of the
+site's purpose.
 
 ---
 

@@ -1,4 +1,14 @@
-# Owner questions, 2026-12-17 (redesign, branch `redesign-v4`)
+# Owner questions, 2026-12-17
+
+Two sessions wrote questions on this date. Both sets are kept here in full; neither
+replaces the other. Part 1's OQ-12 and Part 2's Q1 are about the same homepage "97%" line.
+
+- Part 1: redesign (branch `redesign-v4`), OQ-1 to OQ-12.
+- Part 2: data-accuracy review (branch `fix-vote-threshold-share`, merged to master as PR #14), Q1 and Q2.
+
+---
+
+## Part 1. Owner questions, 2026-12-17 (redesign, branch `redesign-v4`)
 
 Written by the architect session while writing `IMPLEMENTATIONv4.md`. Nobody is
 waiting on these: each has a default that was taken and can be undone. Answer in
@@ -10,9 +20,9 @@ recorded in `IMPLEMENTATIONv4.md` §1 and is not reopened here.
 
 ---
 
-## Needs your eye first
+### Needs your eye first
 
-### OQ-7. The "Consistent / Partially consistent / Inconsistent" labels have no rule yet
+#### OQ-7. The "Consistent / Partially consistent / Inconsistent" labels have no rule yet
 The redesign prompt wants each statement-versus-vote comparison to carry one of four
 labels. Nothing says what earns each label, and the site has zero statements today.
 - **A (default taken).** Build the component, show it only in review builds. No label
@@ -23,7 +33,7 @@ labels. Nothing says what earns each label, and the site has zero statements tod
 - C. Publish with "Insufficient evidence" as the only label until a rule exists. *The
   feature appears sooner but says almost nothing.*
 
-### OQ-6. Nobody is watching the place readers report mistakes
+#### OQ-6. Nobody is watching the place readers report mistakes
 AI-written summaries will go live without a person reading them first. Each one gets a
 "Report a problem" link. Today that link leads to the GitHub issue list, which
 `STATUS.md` says nobody watches.
@@ -36,7 +46,7 @@ AI-written summaries will go live without a person reading them first. Each one 
 
 Recommended: B. It is the one question here where the default leaves a real gap.
 
-### OQ-8. Does "AI text publishes unreviewed" also cover the statement categories?
+#### OQ-8. Does "AI text publishes unreviewed" also cover the statement categories?
 Your new rule is about plain-English text (headlines, summaries). Phase 3 has a
 different AI job: deciding what stance a politician's statement takes. That one still
 waits on your review of the 60 labels and the party-gap decision.
@@ -48,9 +58,9 @@ waits on your review of the 60 labels and the party-gap decision.
 
 ---
 
-## Money
+### Money
 
-### OQ-4. How many bills get an AI summary
+#### OQ-4. How many bills get an AI summary
 Estimated cost is about 6 cents a bill (not yet measured). The standing rule is that no
 run over $10 starts without you.
 - **A (default taken).** Only bills with floor action in the last 30 days that have a
@@ -61,14 +71,14 @@ run over $10 starts without you.
 - C. A cheaper model for the older bills. *A fraction of the cost (not yet estimated);
   more mistakes on text no person reads first.*
 
-### OQ-5. AI summaries in the nightly run
+#### OQ-5. AI summaries in the nightly run
 The nightly runs on GitHub with no API key, so it cannot write summaries.
 - **A (default taken).** A build session runs the summaries by hand. *New bills wait for
   a session; no unattended spending.*
 - B. You add the API key as a repository secret and set a monthly ceiling. *New bills get
   summaries every night; spending happens without anyone watching, up to the ceiling.*
 
-### OQ-10. Every bill, or only bills that were voted on
+#### OQ-10. Every bill, or only bills that were voted on
 Only 1,052 of 40,057 bills have a page here; the rest link out to congress.gov. The free
 hosting plan allows 20,000 files and the redesign brings the site to about 17,400.
 - **A (default taken).** Keep it. *Stories about bills with no recorded vote link to
@@ -82,9 +92,9 @@ reader picks a state and district.
 
 ---
 
-## How the site chooses
+### How the site chooses
 
-### OQ-2. What leads the homepage
+#### OQ-2. What leads the homepage
 The hero needs a rule for which stories lead. The rule is published on the methodology
 page.
 - **A (default taken).** Became law first; then vetoes and override votes; then bills
@@ -98,7 +108,7 @@ page.
 The prompt also asks for "public impact". The record has no measure of that, so it is
 not used, and the methodology page will say so.
 
-### OQ-9. Who appears in the accountability spotlight
+#### OQ-9. Who appears in the accountability spotlight
 - **A (default taken).** A fixed rotation, one measure a day (attendance, bills enacted,
   cross-party support, and so on); the three highest and three lowest in each chamber,
   with the numbers. *Mechanical and even-handed; the lowest three are named on the
@@ -107,7 +117,7 @@ not used, and the methodology page will say so.
   the section is thinner.*
 - C. You pick each highlight. *Editorial control; needs you every time.*
 
-### OQ-3. Where the schedule comes from
+#### OQ-3. Where the schedule comes from
 Checked today: the House Clerk publishes a weekly list of bills that "may be considered"
 (no day or time); the Senate publishes its hearings and its expected days off; the
 Library of Congress publishes committee meetings with a status. **No official source
@@ -120,9 +130,9 @@ lists bills scheduled for the Senate floor in a form a program can read.**
 
 ---
 
-## Pictures and words
+### Pictures and words
 
-### OQ-1. Photographs for the hero
+#### OQ-1. Photographs for the hero
 The only images confirmed safe to use are the official member portraits, and the
 largest is about 675 pixels wide. A photograph stretched across the whole hero is not
 possible with those.
@@ -134,7 +144,7 @@ possible with those.
   statement and stores it. *Real wide photographs; slower, and each picture needs its
   own check. The Architect of the Capitol's terms page could not be loaded today.*
 
-### OQ-11. The old headline and introduction
+#### OQ-11. The old headline and introduction
 "Know what the people you vote for actually do." and the two paragraphs under it leave
 the homepage.
 - **A (default taken).** They open the methodology page, word for word. *Your words stay
@@ -143,7 +153,7 @@ the homepage.
 - C. The headline stays as a small line under the site name. *Still on every page; the
   prompt asks for no slogans.*
 
-### OQ-12. The "97%" line
+#### OQ-12. The "97%" line
 The prompt is right that the headline says "never got a floor vote" while the number
 counts recorded roll-call votes only.
 - **A (default taken).** Off the homepage; kept on the Votes & Bills page and the
@@ -154,10 +164,77 @@ counts recorded roll-call votes only.
 
 ---
 
-## One thing that is not a question
+### One thing that is not a question
 
 The sentence on the live site that says a share of votes was "on the winning side" is
 false for 88 recorded votes that failed despite a majority, including the stock-trading
 bill of December 9. A two-file fix is described in `IMPLEMENTATIONv4.md` §7.2. A
 worktree for it already exists (`Civic-Ledger-votemath`); this session did not touch it.
 It should go out ahead of the redesign.
+
+---
+
+## Part 2. Owner questions, 2026-12-17 (data-accuracy review, branch `fix-vote-threshold-share`)
+
+Written by the copilot during the §13 data-accuracy review. The homepage
+headline below is owner-ratified wording, so nothing about it was changed. Every
+figure here is computed from the repo's committed data as of 2026-12-16
+(`data/manifest.json`), the same data civicledger.net shows today.
+
+### Q1. The "97% never got a floor vote" headline says more than its note does (WAITS ON YOU; nothing changed)
+
+The homepage says, large: **"97% of the bills members introduced never got a
+floor vote."** The note under it says the count is **recorded roll-call votes
+only**, and that bills "still advance by voice vote or unanimous consent, which
+leave no roll call."
+
+So the two agree only if "floor vote" means "recorded roll-call vote." A reader
+who stops at the headline will read "floor vote" as any vote on the floor, and
+for that reading the number is too high:
+
+- 38,692 of the 39,767 bills counted have no roll call in our data (97.3%).
+- 2,635 of those 38,692 do have the chamber's own "Passed/agreed to" or "Failed
+  of passage/not agreed to" line in our bill-action record. A chamber took them
+  up and decided them, by voice vote or unanimous consent.
+- 274 of the 425 counted bills that became law never had a roll call. Each one
+  passed both chambers, so the headline counts them as "never got a floor vote."
+- Bills a chamber never decided at all (no roll call and no "Passed" or
+  "Failed" line): 36,057 of 39,767, **91%** (90.7%).
+
+Options:
+
+- **A. Keep the headline as ratified.** Consequence: no change. The note still
+  qualifies it, but someone reading only the big line comes away with a figure
+  about 6 points higher than "never decided on the floor."
+- **B. Change the headline's words to match the note, e.g. "...never got a
+  recorded vote."** Consequence: the 97% stays, nothing is recounted, and the
+  headline and note say the same thing. This is a wording change and needs your
+  yes.
+- **C. Count any floor decision, voice vote and unanimous consent included.**
+  Consequence: the figure becomes about 91%. It needs a new count in the export
+  and in the recompute check that guards it, plus a rewritten note.
+
+Recommended: **B**, the smallest change that makes the headline true as written.
+Until you answer, **A** stays in place (nothing changes).
+
+### Q2. Two different "bills" totals on the homepage (FYI; nothing changed)
+
+The headline note gives one total for sponsored bills and the "Dataset last
+updated" line gives another. In the 2026-11-28 data they were 39,542 and 39,525.
+Today they are 39,767 and 40,057. They count different things, refreshed by
+different steps of the nightly:
+
+- **Note (`counts.legislation.sponsored_bills`)**: distinct bills across every
+  covered member's own sponsored-bills list (`data/legislation/`). Those lists
+  refresh one member at a time, and members can be put off to a later night (431
+  were on 2026-12-16).
+- **Dataset line (`counts.bills`)**: one bill file per bill in `data/bills/`.
+  These refresh on their own schedule, and a number with no action on the record
+  gets no file (D104).
+
+Today, 308 bill files (all sponsored by covered members, nearly all introduced
+2026-12-02 to 12-15) are not yet on their sponsor's list. And 18 list entries
+have no bill file, 11 of them low House numbers of the 119th (H.R. 2-19) that
+the House reserves for its leadership and that have no action on the record. On 11-28 the gap ran the other way. Neither number is wrong. If you
+want the two lines to match, that is a separate choice: one total for both, or a
+few words saying what each one counts.

@@ -26,6 +26,7 @@
     "test:schedule": "node scripts/check-contract.mjs --run check-schedule.mjs --owner WP-5 --name test:schedule",
     "test:search": "node scripts/check-contract.mjs --run check-search.mjs --owner WP-10 --name test:search",
     "test:ai-labels": "node scripts/check-contract.mjs --run check-ai-labels.mjs --owner WP-12 --name test:ai-labels",
+    "test:vote-share": "node scripts/check-vote-share.mjs",
     "p10:shoot": "node scripts/p10-shoot.mjs",
     "v4:shoot": "node scripts/v4-shoot.mjs",
     "test:e2e": "playwright test",

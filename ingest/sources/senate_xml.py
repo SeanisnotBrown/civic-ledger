@@ -14,6 +14,7 @@ maps it via the congress-legislators crosswalk.
 
 from __future__ import annotations
 
+import re
 import xml.etree.ElementTree as ET
 
 from ingest.cache import CachedResponse, fetch
@@ -94,3 +95,31 @@ def parse_positions(
         raw = (m.findtext("vote_cast") or "").strip()
         out[bioguide] = VOTE_MAP.get(raw, raw)
     return out
+
+
+# <majority_requirement> as the Senate writes it: "1/2", "3/5", "2/3". Anything
+# else is kept as source text only and never becomes a `requirement`.
+_FRACTION = re.compile(r"^\d+/\d+$")
+
+
+def _text(root: ET.Element, tag: str) -> str | None:
+    el = root.find(tag)
+    text = (el.text or "").strip() if el is not None else ""
+    return text or None
+
+
+def parse_vote_detail(detail_xml: str) -> dict[str, object]:
+    """What a Senate roll call needed and what it was on, from the detail XML,
+    verbatim: `number` (<vote_number>), `requirement` (<majority_requirement> when
+    it is a fraction), `requirement_source_text` (<majority_requirement> as
+    written), `vote_title` (<vote_title>), `document_text` (<vote_document_text>).
+    An empty or absent element is None."""
+    root = ET.fromstring(detail_xml)
+    source = _text(root, "majority_requirement")
+    return {
+        "number": _int_or_none(root.findtext("vote_number")),
+        "requirement": source if source and _FRACTION.match(source) else None,
+        "requirement_source_text": source,
+        "vote_title": _text(root, "vote_title"),
+        "document_text": _text(root, "vote_document_text"),
+    }

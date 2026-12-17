@@ -1,0 +1,146 @@
+// Gate: the "N% of the yea/nay votes cast were on the winning side" sentence
+// names the side that PREVAILED, read from the chamber's recorded result, never
+// the side with more votes.
+//
+// Why: House Roll 345 of 2026 (H.R. 11236, a motion to suspend the rules, which
+// needs two thirds) drew 242 Yea to 177 Nay and FAILED. The homepage said "57.8%
+// of the yea/nay votes cast were on the winning side" -- the larger count's share.
+// The Nay side won, with 42.2%.
+//
+// Two parts, both against the repo's own data, no fabricated roll calls:
+//   1. prevailingShare() (src/lib/motions.ts) on real roll calls, one per case:
+//      simple majority, two thirds (suspension, veto override), three fifths
+//      (cloture), ties, a failed vote with majority support, a procedural vote,
+//      Present and Not Voting members, and results that name no side.
+//   2. The built pages (dist/index.html, dist/congress/index.html): every share
+//      sentence matches its roll's prevailing side and agrees with the row's own
+//      Passed/Failed label, and no row without a roll call (voice vote, unanimous
+//      consent) carries a share.
+//
+// Run after `npm run build`: npm run test:vote-share
+import { existsSync, readFileSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { prevailingShare, resolvesMeasure } from "../src/lib/motions.ts";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const votesDir = join(here, "..", "..", "data", "votes");
+const distDir = join(here, "..", "dist");
+
+let failures = 0;
+const fail = (msg) => { console.log(`FAIL: ${msg}`); failures++; };
+
+const roll = (id) => {
+  const p = join(votesDir, `${id}.json`);
+  if (!existsSync(p)) return null;
+  return JSON.parse(readFileSync(p, "utf8")).rollcall;
+};
+
+// --- 1. Real roll calls ------------------------------------------------------
+// [case, roll id, expected side (null = no share), expected share, resolvesMeasure]
+// Every number here is from the committed record; the comment gives the tally.
+const CASES = [
+  // Simple majority, passed. 220 Yea, 210 Nay, 1 Present.
+  ["simple majority, passed", "h-118-1-0029", "yea", 51.2, true],
+  // Two thirds, suspension, FAILED with more Yeas: the reported defect.
+  // 242 Yea, 177 Nay, 1 Present, 11 Not Voting. Was published as 57.8%.
+  ["two thirds (suspension), failed with more Yeas", "h-119-2-0345", "nay", 42.2, true],
+  // The other live row with the same defect: 220 Yea, 202 Nay, failed.
+  ["two thirds (suspension), failed with more Yeas", "h-119-2-0362", "nay", 47.9, true],
+  // Two thirds, suspension, passed: 296 Yea, 126 Nay.
+  ["two thirds (suspension), passed", "h-119-2-0346", "yea", 70.1, true],
+  // Two thirds, House veto override, failed: 219 Yea, 200 Nay.
+  ["two thirds (veto override, House), failed", "h-118-1-0149", "nay", 47.7, true],
+  // Two thirds, Senate veto override, "Veto Sustained": 54 Yea, 45 Nay.
+  ["two thirds (veto override, Senate), sustained", "s-118-2-0005", "nay", 45.5, true],
+  // Three fifths, cloture rejected with more Yeas: 57 Yea, 42 Nay. Cloture
+  // never resolves a measure, so it never reaches the activity list.
+  ["three fifths (cloture), rejected with more Yeas", "s-118-1-0097", "nay", 42.4, false],
+  // Cloture agreed to: 54 Yea, 43 Nay.
+  ["cloture, agreed to", "s-118-1-0006", "yea", 55.7, false],
+  // Failed with majority support on a passage question: S. 4072, 52 Yea, 46 Nay,
+  // "Bill Defeated" (the threshold came from the Senate's own agreement, which
+  // our record does not carry; the recorded result does).
+  ["failed with majority support (passage)", "s-118-2-0142", "nay", 46.9, true],
+  // Tie, House: 216 Yea, 216 Nay, amendment fails.
+  ["tie, House, fails", "h-118-1-0311", "nay", 50.0, false],
+  // Tie, Senate, the Vice President breaks it (not in the tally): 48-48 confirmed.
+  ["tie, Senate, confirmed on the Vice President's vote", "s-118-1-0030", "yea", 50.0, false],
+  // Tie on a veto override: 50-50, veto sustained.
+  ["tie, veto override, sustained", "s-118-1-0167", "nay", 50.0, true],
+  // Not Voting members do not count: 47 Yea, 46 Nay, 7 Not Voting, veto sustained.
+  // The smaller count prevails.
+  ["not voting excluded, smaller count prevails", "s-118-1-0242", "nay", 49.5, true],
+  // Procedural: ordering the previous question, 211 Yea, 205 Nay. It has a
+  // prevailing side but never resolves a measure.
+  ["procedural (previous question)", "h-118-1-0021", "yea", 50.7, false],
+  // No side in the result table: a point of order "Well Taken".
+  ["result names no side (point of order)", "s-118-2-0132", null, null, false],
+  // No Yea or Nay cast at all: a quorum call, 0-0 with every member Present.
+  ["no yea/nay cast (call of the house)", "h-118-1-0520", null, null, false],
+];
+
+for (const [label, id, side, pct, resolves] of CASES) {
+  const rc = roll(id);
+  if (!rc) { fail(`${label}: ${id} is not in data/votes/`); continue; }
+  const t = rc.totals ?? {};
+  const got = prevailingShare(Number(t.yea ?? 0), Number(t.nay ?? 0), rc.result);
+  const gotSide = got?.side ?? null;
+  const gotPct = got?.sharePct ?? null;
+  if (gotSide !== side || gotPct !== pct) {
+    fail(`${label}: ${id} (${rc.result}, ${t.yea}-${t.nay}) -> ${gotSide} ${gotPct}, expected ${side} ${pct}`);
+  }
+  if (resolvesMeasure(rc.question) !== resolves) {
+    fail(`${label}: ${id} resolvesMeasure("${rc.question}") is ${!resolves}, expected ${resolves}`);
+  }
+}
+
+// Present votes are not in the denominator: roll 345 with Present counted would
+// be 177 / 420 = 42.1, not 42.2.
+{
+  const rc = roll("h-119-2-0345");
+  if (rc && Number(rc.totals?.present ?? 0) !== 1) fail("h-119-2-0345 no longer records 1 Present");
+}
+
+// --- 2. The built pages --------------------------------------------------------
+const SHARE = /([0-9.]+)% of the yea\/nay votes cast were on the winning side[^<]*<a href="\/v\/([^"]+)"/;
+const PAGES = ["index.html", join("congress", "index.html")];
+let sentences = 0;
+let rowsChecked = 0;
+for (const page of PAGES) {
+  const p = join(distDir, page);
+  if (!existsSync(p)) { fail(`dist/${page} missing -- run npm run build first`); continue; }
+  const html = readFileSync(p, "utf8").replace(/\s+/g, " ");
+  const items = html.split(/<li class="cl-act[ "]/).slice(1);
+  for (const item of items) {
+    const body = item.split("</li>")[0];
+    const label = (body.match(/<span class="cl-outcome[^"]*"[^>]*>([^<]*)<\/span>/) ?? [])[1] ?? "";
+    const m = body.match(SHARE);
+    rowsChecked++;
+    if (!/recorded vote/.test(label)) {
+      // No roll call behind this row: became law, voice vote, unanimous consent,
+      // placed on a calendar. No share may be shown.
+      if (m) fail(`dist/${page}: "${label}" row carries a share sentence`);
+      continue;
+    }
+    if (!m) continue; // the record did not say which side prevailed: no sentence
+    sentences++;
+    const [, pctText, id] = m;
+    const rc = roll(id);
+    if (!rc) { fail(`dist/${page}: share links to ${id}, not in data/votes/`); continue; }
+    const got = prevailingShare(Number(rc.totals?.yea ?? 0), Number(rc.totals?.nay ?? 0), rc.result);
+    if (!got) { fail(`dist/${page}: ${id} (${rc.result}) shows a share but names no side`); continue; }
+    if (Number(pctText) !== got.sharePct) {
+      fail(`dist/${page}: ${id} shows ${pctText}%, the prevailing (${got.side}) side holds ${got.sharePct}%`);
+    }
+    const want = label.startsWith("Failed") ? "nay" : label.startsWith("Passed") ? "yea" : null;
+    if (got.side !== want) fail(`dist/${page}: ${id} row "${label}" but the record says ${got.side} prevailed`);
+  }
+}
+console.log(`vote-share: ${CASES.length} real roll calls checked; ${rowsChecked} activity rows, ${sentences} share sentences on the built pages`);
+
+if (failures) {
+  console.log(`\n${failures} failure(s).`);
+  process.exit(1);
+}
+console.log("OK");

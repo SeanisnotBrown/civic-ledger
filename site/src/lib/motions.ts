@@ -340,3 +340,82 @@ export function resolvesMeasure(question: string | null | undefined): boolean {
   }
   return false;
 }
+
+// --- Which side prevailed, from the chamber's own recorded result ----------
+//
+// The side that won a roll call is NOT the side with more votes. A motion to
+// suspend the rules needs two thirds, a veto override two thirds, Senate cloture
+// three fifths: House Roll 345 of 2026 (H.R. 11236) drew 242 Yea to 177 Nay and
+// FAILED, so the Nay side prevailed. The chamber's recorded result already
+// reflects whichever threshold applied, so the prevailing side is read from that
+// result and nothing else -- never from comparing the two counts, and never from a
+// threshold we would have to infer (rule 3 above: our records do not carry
+// `majority_requirement`).
+//
+// FIXED TABLE, exact strings, the same rule as the motion table: a result not
+// listed here (a point of order "Well Taken", a decision of the chair, a Speaker
+// election's candidate name) says no side, and no share is published for it.
+
+export type PrevailingSide = "yea" | "nay";
+
+const RESULT_SIDE: Record<string, PrevailingSide> = {
+  // A Yea carried the question.
+  "Passed": "yea",
+  "Agreed to": "yea",
+  "Bill Passed": "yea",
+  "Joint Resolution Passed": "yea",
+  "Resolution Agreed to": "yea",
+  "Concurrent Resolution Agreed to": "yea",
+  "Conference Report Agreed to": "yea",
+  "Resolution of Ratification Agreed to": "yea",
+  "Amendment Agreed to": "yea",
+  "Motion Agreed to": "yea",
+  "Motion to Proceed Agreed to": "yea",
+  "Motion to Table Agreed to": "yea",
+  "Motion to Reconsider Agreed to": "yea",
+  "Motion to Discharge Agreed to": "yea",
+  "Motion for Attendance Agreed to": "yea",
+  "Motion to Adjourn Agreed to": "yea",
+  "Cloture Motion Agreed to": "yea",
+  "Cloture on the Motion to Proceed Agreed to": "yea",
+  "Nomination Confirmed": "yea",
+  // The Nay side prevailed.
+  "Failed": "nay",
+  "Bill Defeated": "nay",
+  "Joint Resolution Defeated": "nay",
+  "Concurrent Resolution Rejected": "nay",
+  "Amendment Rejected": "nay",
+  "Motion Rejected": "nay",
+  "Motion to Proceed Rejected": "nay",
+  "Motion to Table Failed": "nay",
+  "Motion to Discharge Rejected": "nay",
+  "Motion to Recommit Rejected": "nay",
+  "Motion to Refer Rejected": "nay",
+  "Motion to Adjourn Rejected": "nay",
+  "Cloture Motion Rejected": "nay",
+  "Cloture on the Motion to Proceed Rejected": "nay",
+  // The question is "On Overriding the Veto": a Yea votes to override, so a veto
+  // sustained is the Nay side prevailing.
+  "Veto Sustained": "nay",
+};
+
+/** The side that prevailed, read from the chamber's recorded result; null when
+ *  the table does not list the result. */
+export function prevailingSide(result: string | null | undefined): PrevailingSide | null {
+  if (!result) return null;
+  return RESULT_SIDE[result] ?? null;
+}
+
+/** The prevailing side's share of the Yea and Nay votes cast, to 0.1. Present and
+ *  Not Voting are not in the denominator. Null when no Yea or Nay was cast or the
+ *  recorded result does not say which side prevailed. */
+export function prevailingShare(
+  yea: number, nay: number, result: string | null | undefined,
+): { side: PrevailingSide; sharePct: number } | null {
+  const cast = yea + nay;
+  if (!(cast > 0)) return null;
+  const side = prevailingSide(result);
+  if (side === null) return null;
+  const won = side === "yea" ? yea : nay;
+  return { side, sharePct: Math.round((won / cast) * 1000) / 10 };
+}

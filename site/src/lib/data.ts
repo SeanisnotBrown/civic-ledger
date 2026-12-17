@@ -4,7 +4,7 @@
 // canonical machine contract is data/schema/*.schema.json (see docs/data-contract.md).
 
 import fs from "node:fs";
-import { resolvesMeasure } from "./motions";
+import { resolvesMeasure, prevailingShare } from "./motions";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -1069,8 +1069,12 @@ export const ACTIVITY_BUCKETS: ActivityBucketMeta[] = [
 /** The margin of the roll call that resolved a measure, when one exists. */
 export interface ActivityMargin {
   rollcallId: string; yea: number; nay: number;
-  /** Winning side's share of yea+nay, to 0.1 — lower means more divided. */
-  sharePct: number;
+  /** The prevailing side's share of yea+nay, to 0.1 — the side the chamber's
+   *  recorded result says won, never the larger count (a two-thirds vote can fail
+   *  with more Yeas than Nays). Null when the record does not say which side
+   *  prevailed, or names a side other than the action line's; no share is
+   *  published then. */
+  sharePct: number | null;
 }
 
 export interface ActivityRow {
@@ -1128,13 +1132,20 @@ function resolvingRoll(e: BillEvent): RollCall | undefined {
   );
 }
 
-function marginOf(rc: RollCall | undefined): ActivityMargin | null {
+function marginOf(
+  rc: RollCall | undefined, bucket: "passed" | "failed",
+): ActivityMargin | null {
   if (!rc) return null;
   const yea = Number(rc.totals?.yea ?? 0);
   const nay = Number(rc.totals?.nay ?? 0);
   const cast = yea + nay;
   if (cast === 0) return null;
-  const sharePct = Math.round((Math.max(yea, nay) / cast) * 1000) / 10;
+  // The prevailing side comes from the roll's recorded result (lib/motions.ts),
+  // and it must agree with the action line it is printed under: Yea for
+  // "Passed/agreed to", Nay for "Failed of passage/not agreed to". Anything else
+  // and the record does not carry what the sentence claims, so no share.
+  const won = prevailingShare(yea, nay, rc.result);
+  const sharePct = won && won.side === (bucket === "passed" ? "yea" : "nay") ? won.sharePct : null;
   return { rollcallId: rc.id, yea, nay, sharePct };
 }
 
@@ -1169,7 +1180,7 @@ export function recentChamberActivity(limit = 8): ChamberActivity | null {
     seen.add(key);
     totals[bucket]++;
 
-    const margin = bucket === "passed" || bucket === "failed" ? marginOf(resolvingRoll(e)) : null;
+    const margin = bucket === "passed" || bucket === "failed" ? marginOf(resolvingRoll(e), bucket) : null;
     let tier: number;
     let tierLabel: string;
     if (bucket === "failed" && margin) {
@@ -1207,9 +1218,16 @@ export function recentChamberActivity(limit = 8): ChamberActivity | null {
   rows.sort((a, b) => {
     if (a.tier !== b.tier) return a.tier - b.tier;
     // Tier 2 only: the closer the tally, the more divided the chamber, so that row
-    // leads. `sharePct` is the winning side's share, so ascending is closest first.
-    if (a.tier === 2 && a.margin && b.margin && a.margin.sharePct !== b.margin.sharePct) {
-      return a.margin.sharePct - b.margin.sharePct;
+    // leads. `sharePct` is the prevailing (here, Yea) side's share, so ascending is
+    // closest first; a row with no share follows the rows that have one.
+    if (a.tier === 2) {
+      const sa = a.margin?.sharePct ?? null;
+      const sb = b.margin?.sharePct ?? null;
+      if (sa !== sb) {
+        if (sa === null) return 1;
+        if (sb === null) return -1;
+        return sa - sb;
+      }
     }
     if (a.event.date !== b.event.date) return a.event.date < b.event.date ? 1 : -1;
     return a.event.id.localeCompare(b.event.id);

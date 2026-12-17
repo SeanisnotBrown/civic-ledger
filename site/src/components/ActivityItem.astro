@@ -52,7 +52,10 @@ const SHAPE: Record<string, string> = {
   {row.title && <p class="cl-act-title" data-clamp>{row.title}</p>}
   <p class="cl-act-text" data-clamp={compact ? true : undefined} data-clamp-kind={compact ? "action" : undefined}>{e.text}</p>
   <FutureSlot phase={5} class="cl-act-slot"><BillSummary summary={null} compact /></FutureSlot>
-  {row.margin && (
+  {/* `sharePct` is the PREVAILING side's share, taken from the roll's recorded
+       result (lib/data.ts marginOf); null when the record does not say which side
+       prevailed, and then the sentence is not shown. */}
+  {row.margin && row.margin.sharePct !== null && (
     <p class="cl-act-margin">
       {row.margin.sharePct}% of the yea/nay votes cast were on the winning side —
       {" "}<a href={`/v/${row.margin.rollcallId}`} class="ui-link">see the roll call</a>.

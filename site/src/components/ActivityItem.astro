@@ -50,7 +50,7 @@ const SHAPE: Record<string, string> = {
     </span>
   </p>
   {row.title && <p class="cl-act-title" data-clamp>{row.title}</p>}
-  <p class="cl-act-text" data-clamp={compact ? true : undefined}>{e.text}</p>
+  <p class="cl-act-text" data-clamp={compact ? true : undefined} data-clamp-kind={compact ? "action" : undefined}>{e.text}</p>
   <FutureSlot phase={5} class="cl-act-slot"><BillSummary summary={null} compact /></FutureSlot>
   {row.margin && (
     <p class="cl-act-margin">

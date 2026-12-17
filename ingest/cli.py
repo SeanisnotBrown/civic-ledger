@@ -24,6 +24,12 @@ def _members() -> int:
     current_raw = yaml.safe_load(legislators.current().text)
     historical_raw = yaml.safe_load(legislators.historical().text)
     raw = legislators.merge_raw(current_raw, historical_raw)
+    # Official departure dates upstream has not recorded yet (Clerk-sourced, committed).
+    raw, notes = legislators.apply_term_end_overrides(
+        raw, legislators.load_term_end_overrides()
+    )
+    for note in notes:
+        print(note)
     current_ids = {e["id"]["bioguide"] for e in current_raw}
     members = legislators.covered_members(raw, config.CONGRESSES, current_ids)
 

@@ -558,40 +558,6 @@
     "title": null
    }
   ],
-  "A000383": [
-   {
-    "committee_id": "SSHR",
-    "name": "Senate Committee on Health, Education, Labor, and Pensions",
-    "parent_name": null,
-    "rank": 12,
-    "source_url": "http://www.help.senate.gov/",
-    "title": null
-   },
-   {
-    "committee_id": "SLIA",
-    "name": "Senate Committee on Indian Affairs",
-    "parent_name": null,
-    "rank": 6,
-    "source_url": "http://www.indian.senate.gov/",
-    "title": null
-   },
-   {
-    "committee_id": "SSHR11",
-    "name": "Employment and Workplace Safety",
-    "parent_name": "Senate Committee on Health, Education, Labor, and Pensions",
-    "rank": 7,
-    "source_url": "http://www.help.senate.gov/",
-    "title": null
-   },
-   {
-    "committee_id": "SSHR12",
-    "name": "Primary Health and Retirement Security",
-    "parent_name": "Senate Committee on Health, Education, Labor, and Pensions",
-    "rank": 9,
-    "source_url": "http://www.help.senate.gov/",
-    "title": null
-   }
-  ],
   "B000490": [
    {
     "committee_id": "HSAP",
@@ -4937,7 +4903,7 @@
     "committee_id": "SSHR11",
     "name": "Employment and Workplace Safety",
     "parent_name": "Senate Committee on Health, Education, Labor, and Pensions",
-    "rank": 8,
+    "rank": 7,
     "source_url": "http://www.help.senate.gov/",
     "title": "Ex Officio"
    },
@@ -4945,7 +4911,7 @@
     "committee_id": "SSHR12",
     "name": "Primary Health and Retirement Security",
     "parent_name": "Senate Committee on Health, Education, Labor, and Pensions",
-    "rank": 10,
+    "rank": 9,
     "source_url": "http://www.help.senate.gov/",
     "title": "Ex Officio"
    }
@@ -13845,144 +13811,6 @@
     "parent_name": "House Committee on Natural Resources",
     "rank": 3,
     "source_url": "https://naturalresources.house.gov/",
-    "title": null
-   }
-  ],
-  "H001104": [
-   {
-    "committee_id": "SSAP",
-    "name": "Senate Committee on Appropriations",
-    "parent_name": null,
-    "rank": 14,
-    "source_url": "http://www.appropriations.senate.gov/",
-    "title": null
-   },
-   {
-    "committee_id": "SSEV",
-    "name": "Senate Committee on Environment and Public Works",
-    "parent_name": null,
-    "rank": 9,
-    "source_url": "http://www.epw.senate.gov/",
-    "title": null
-   },
-   {
-    "committee_id": "SSHR",
-    "name": "Senate Committee on Health, Education, Labor, and Pensions",
-    "parent_name": null,
-    "rank": 10,
-    "source_url": "http://www.help.senate.gov/",
-    "title": null
-   },
-   {
-    "committee_id": "SSSB",
-    "name": "Senate Committee on Small Business and Entrepreneurship",
-    "parent_name": null,
-    "rank": 10,
-    "source_url": "http://www.sbc.senate.gov/",
-    "title": null
-   },
-   {
-    "committee_id": "SPAG",
-    "name": "Senate Special Committee on Aging",
-    "parent_name": null,
-    "rank": 7,
-    "source_url": "http://www.aging.senate.gov/",
-    "title": null
-   },
-   {
-    "committee_id": "SSAP01",
-    "name": "Agriculture, Rural Development, Food and Drug Administration, and Related Agencies",
-    "parent_name": "Senate Committee on Appropriations",
-    "rank": 8,
-    "source_url": "http://www.appropriations.senate.gov/",
-    "title": null
-   },
-   {
-    "committee_id": "SSAP17",
-    "name": "Department of Interior, Environment, and Related Agencies",
-    "parent_name": "Senate Committee on Appropriations",
-    "rank": 7,
-    "source_url": "http://www.appropriations.senate.gov/",
-    "title": null
-   },
-   {
-    "committee_id": "SSAP18",
-    "name": "Departments of Labor, Health and Human Services, and Education, and Related Agencies",
-    "parent_name": "Senate Committee on Appropriations",
-    "rank": 8,
-    "source_url": "http://www.appropriations.senate.gov/",
-    "title": null
-   },
-   {
-    "committee_id": "SSAP23",
-    "name": "Financial Services and General Government",
-    "parent_name": "Senate Committee on Appropriations",
-    "rank": 4,
-    "source_url": "http://www.appropriations.senate.gov/",
-    "title": null
-   },
-   {
-    "committee_id": "SSAP08",
-    "name": "Legislative Branch",
-    "parent_name": "Senate Committee on Appropriations",
-    "rank": 3,
-    "source_url": "http://www.appropriations.senate.gov/",
-    "title": null
-   },
-   {
-    "committee_id": "SSAP20",
-    "name": "State, Foreign Operations, and Related Programs",
-    "parent_name": "Senate Committee on Appropriations",
-    "rank": 7,
-    "source_url": "http://www.appropriations.senate.gov/",
-    "title": null
-   },
-   {
-    "committee_id": "SSEV09",
-    "name": "Chemical Safety, Waste Management, Environmental Justice, and Regulatory Oversight",
-    "parent_name": "Senate Committee on Environment and Public Works",
-    "rank": 4,
-    "source_url": "http://www.epw.senate.gov/",
-    "title": null
-   },
-   {
-    "committee_id": "SSEV10",
-    "name": "Clean Air, Climate, and Nuclear Innovation and Safety",
-    "parent_name": "Senate Committee on Environment and Public Works",
-    "rank": 7,
-    "source_url": "http://www.epw.senate.gov/",
-    "title": null
-   },
-   {
-    "committee_id": "SSEV15",
-    "name": "Fisheries, Water, and Wildlife",
-    "parent_name": "Senate Committee on Environment and Public Works",
-    "rank": 6,
-    "source_url": "http://www.epw.senate.gov/",
-    "title": null
-   },
-   {
-    "committee_id": "SSHR09",
-    "name": "Education and the American Family",
-    "parent_name": "Senate Committee on Health, Education, Labor, and Pensions",
-    "rank": 6,
-    "source_url": "http://www.help.senate.gov/",
-    "title": null
-   },
-   {
-    "committee_id": "SSHR11",
-    "name": "Employment and Workplace Safety",
-    "parent_name": "Senate Committee on Health, Education, Labor, and Pensions",
-    "rank": 6,
-    "source_url": "http://www.help.senate.gov/",
-    "title": null
-   },
-   {
-    "committee_id": "SSHR12",
-    "name": "Primary Health and Retirement Security",
-    "parent_name": "Senate Committee on Health, Education, Labor, and Pensions",
-    "rank": 7,
-    "source_url": "http://www.help.senate.gov/",
     "title": null
    }
   ],
@@ -32419,6 +32247,6 @@
    }
   ]
  },
- "seat_count": 3919,
+ "seat_count": 3898,
  "source_url": "https://github.com/unitedstates/congress-legislators"
 }

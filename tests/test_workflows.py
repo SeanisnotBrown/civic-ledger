@@ -74,6 +74,62 @@ def test_nightly_window_is_since_last_published_with_a_dispatch_override() -> No
     assert "--since ${{" not in text
 
 
+def _deadline_block(text: str) -> str:
+    lines = text.splitlines()
+    start = next(i for i, ln in enumerate(lines)
+                 if ln.strip().startswith('if ! [[ "$LEG_DEADLINE_MINUTES"'))
+    end = next(i for i, ln in enumerate(lines)
+               if ln.strip().startswith("LEG_DEADLINE=$(("))
+    return "\n".join(ln.strip() for ln in lines[start:end + 1])
+
+
+def test_nightly_legislation_deadline_defaults_to_320_with_a_dispatch_override() -> None:
+    """2026-12-16: a dispatch may shorten the legislation deadline
+    (`legislation_deadline_minutes`); a scheduled run (no inputs) keeps 320. The
+    input reaches the script through env, never interpolated into it, and both
+    legislation calls use the one deadline."""
+    text = NIGHTLY.read_text(encoding="utf-8")
+    dispatch = text[text.index("workflow_dispatch:"):text.index("concurrency:")]
+    assert "legislation_deadline_minutes:" in dispatch
+    assert 'default: "320"' in dispatch
+    assert ("LEG_DEADLINE_MINUTES: ${{ github.event.inputs.legislation_deadline_minutes"
+            " || '320' }}") in text
+    assert "LEG_DEADLINE=$(( $(date -u +%s) + LEG_DEADLINE_MINUTES * 60 ))" in text
+    assert "320 * 60" not in text
+    script = text[text.index("set -euo pipefail"):]
+    assert "inputs.legislation_deadline_minutes" not in script
+    assert script.count('--deadline-epoch "$LEG_DEADLINE"') == 2
+    # The check precedes the first ingest, so a bad value costs nothing.
+    assert script.index('if ! [[ "$LEG_DEADLINE_MINUTES"') < script.index("uv run ingest members")
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="needs POSIX bash (Windows bash may be WSL)")
+@pytest.mark.parametrize(
+    ("minutes", "ok"),
+    [("320", True), ("150", True), ("1", True),
+     ("0", False), ("321", False), ("1000", False), ("", False), ("abc", False),
+     ("08", False), ("-5", False), ("15.5", False), ("150 ", False)],
+)
+def test_the_legislation_deadline_accepts_only_whole_minutes_up_to_320(
+    minutes: str, ok: bool
+) -> None:
+    """Run the real check under the nightly's `set -euo pipefail`: a valid value
+    sets LEG_DEADLINE to now + minutes; anything else exits 2 before any ingest."""
+    script = (
+        "set -euo pipefail\n"
+        f"{_deadline_block(NIGHTLY.read_text(encoding='utf-8'))}\n"
+        'echo "$(( LEG_DEADLINE - $(date -u +%s) ))"\n'
+    )
+    done = subprocess.run(["bash", "-c", script], capture_output=True, text=True,
+                          env={"PATH": "/usr/bin:/bin", "LEG_DEADLINE_MINUTES": minutes})
+    if ok:
+        assert done.returncode == 0, done.stderr
+        assert abs(int(done.stdout.strip()) - int(minutes) * 60) <= 5
+    else:
+        assert done.returncode == 2
+        assert "::error::legislation_deadline_minutes" in done.stdout
+
+
 def _ms_guard_line(text: str) -> str:
     return next(ln.strip() for ln in text.splitlines() if ln.strip().startswith("uv run ingest ms"))
 

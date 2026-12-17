@@ -1,6 +1,11 @@
 ---
 // P10 (e): layout and type only, on the shared article template (components/ui/Article).
-// Every sentence is unchanged; the log is the same data in the same order.
+// The log is the same data in the same order.
+// copilot-authored, not reviewed by Sean (copilot call 2026-11-26, merged to master in
+// PR #10): the repo URL, the commit links, the issues/commits links and the sentences
+// marked below restore what D59 (2026-08-13) stripped while the repo was private. The
+// repo went public 2026-10-13 (IMPLEMENTATIONv3 §2). Each restored claim was checked
+// against the repo; see docs/research/2026-11-26-public-repo-claims-preview.md.
 import Layout from "../components/Layout.astro";
 import Article from "../components/ui/Article.astro";
 import PageTitle from "../components/ui/PageTitle.astro";
@@ -9,18 +14,20 @@ import { getCorrections } from "../lib/data";
 import { formatDate } from "../lib/display";
 
 const corrections = getCorrections();
+const repo = "https://github.com/SeanisnotBrown/civic-ledger";
 ---
 <Layout title="Corrections — Civic Ledger">
   <Article>
     <PageTitle>
       Corrections
+      {/* copilot-authored, not reviewed by Sean: intro paragraph (restores the "public" wording and the repository link). */}
       <p slot="after" class="ui-lead">
-        Corrections are made as ordinary commits to the operator's dataset —
-        never silent edits, never force-pushes. Every commit tagged
-        <code>correction:</code> is listed below with the date, what changed, and
-        the primary source it was checked against. The dataset's repository is
-        not currently public, so this log is the public record of every
-        correction made.
+        Corrections are made as ordinary public commits — never silent edits,
+        never force-pushes. Every commit tagged <code>correction:</code> is listed
+        below with the date, what changed, and the primary source it was checked
+        against, with a link to the exact change. The full history of the
+        published dataset is in the
+        <a href={repo} rel="nofollow" class="ui-link">public repository</a>.
       </p>
     </PageTitle>
 
@@ -36,7 +43,8 @@ const corrections = getCorrections();
             <li class="ui-log-row">
               <p class="ui-log-meta">
                 <span>{formatDate(c.date)}</span>
-                <span class="ui-log-hash">{c.commit}</span>
+                {/* copilot-authored, not reviewed by Sean: commit link restored */}
+                <a href={`${repo}/commit/${c.commit}`} rel="nofollow" class="ui-log-hash ui-link">{c.commit}</a>
               </p>
               <p class="ui-log-subject">{c.subject}</p>
             </li>
@@ -47,13 +55,22 @@ const corrections = getCorrections();
 
     <section class="ui-article-sec">
       <SectionHead>Report an error</SectionHead>
+      {/* copilot-authored, not reviewed by Sean: the whole "Report an error" paragraph and the two links under it. */}
       <div class="ui-prose">
         <p>
           Found something wrong? Every fact on this site links to the official
-          government record it came from — check the source first. This site does
-          not yet have a public channel for submitting a correction report; see
+          government record it came from — check the source first. To report an
+          error, open an issue on the repository (it needs a free GitHub account),
+          citing the official record. The
+          <a href={`${repo}/blob/master/docs/correction-process.md`} rel="nofollow">correction process</a>
+          describes how a report is checked, and
           <a href="/methods">methodology</a>
-          for how every figure is sourced and verified.
+          describes how every figure is sourced and verified.
+        </p>
+        <p>
+          <a href={`${repo}/issues`} rel="nofollow">Report a correction</a>
+          {" · "}
+          <a href={`${repo}/commits`} rel="nofollow">Full change history</a>
         </p>
       </div>
     </section>

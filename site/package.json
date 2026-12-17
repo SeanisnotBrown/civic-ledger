@@ -20,6 +20,7 @@
     "test:ms-date": "node scripts/check-ms-date.mjs",
     "test:flag-off": "node scripts/check-flag-off.mjs",
     "test:p10-contract": "node scripts/check-p10-contract.mjs",
+    "test:vote-share": "node scripts/check-vote-share.mjs",
     "p10:shoot": "node scripts/p10-shoot.mjs",
     "test:e2e": "playwright test",
     "test:lighthouse": "lhci autorun"

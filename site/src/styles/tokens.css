@@ -1,0 +1,327 @@
+/* Design tokens, V4 (IMPLEMENTATIONv4.md §4; WP-1). Mobile first; self-hosted only.
+
+   Three layers:
+     1. §4 TOKENS, plain custom properties on :root (--canvas, --ink, --accent, ...).
+        Light is the default; dark follows prefers-color-scheme, and :root[data-theme]
+        lets WP-6's manual toggle force either one. Every value and its contrast is in
+        docs/design/v4/tokens-contrast.md.
+     2. TAILWIND THEME (@theme): every token name the P10 pages already use
+        (--color-canvas, --color-ink-2, --color-interact, bg, text, neutral-*, ...) now
+        points at a §4 token. That is how every existing page takes the new palette in
+        both themes without a page-level rewrite: the utilities and the var() calls in
+        page styles resolve through here.
+     3. SCALES: space, type, width, motion.
+
+   Each color has one job (§4.3, §4.4):
+     accent    links, primary and selected controls, focus ring
+     grade     the A-F letter squares only (green to umber, never red or blue)
+     party     party identification and party vote breakdowns only
+     outcome   passed / failed / scheduled / pending / decided, always with a shape and
+               a printed label (components/ui/OutcomeMark.astro)
+     position  yea, nay, present, not voting: ink and pattern only, no hue (S-17) */
+
+/* ---- 1. §4 tokens, light (§4.1, §4.3, §4.4) ---- */
+:root {
+  --canvas: #fafaf8;
+  --surface: #ffffff;
+  --sunk: #f1f3f2;
+  --raised: #ffffff;
+  --ink: #101820;
+  --ink-2: #344054;
+  --ink-3: #5a6472;
+  --ink-4: #46505f;          /* between ink-2 and ink-3; ramp step 400 */
+  --navy: #102238;
+  --navy-2: #1b3150;         /* a rule or raised band on navy (decorative) */
+  --on-navy: #ffffff;
+  --on-navy-2: #c5ceda;
+  --on-navy-accent: #5ccfc7; /* links on navy */
+  --accent: #006b66;
+  --on-accent: #ffffff;
+  --accent-tint: #e3f1f0;
+  --rule: #e1e5e8;           /* hairlines, decorative */
+  --rule-soft: #ebeef0;      /* row rules inside a list */
+  --rule-strong: #8691a0;    /* control borders, on canvas and surface only */
+  --track: #e6eaed;          /* bar tracks */
+
+  --party-d: #2c59a6;
+  --party-r: #b02a45;
+  --party-i: #6a6862;
+  --on-party: #ffffff;
+
+  --grade-a: #2f6b3c;
+  --grade-b: #5f7a1c;
+  --grade-c: #8a6d06;
+  --grade-d: #b4530f;
+  --grade-f: #4f3b33;
+  --on-grade: #ffffff;
+
+  --passed: #1a7a3e;
+  --passed-tint: #e6f3ea;
+  --on-passed: #ffffff;
+  --failed: #a8433b;
+  --failed-tint: #f8e9e7;
+  --on-failed: #ffffff;
+  --scheduled: #8a5a00;
+  --scheduled-tint: #fbf0d9;
+  --scheduled-fill: #e0a021;
+  --on-scheduled: #101820;
+  --pending: #5a6472;
+  --pending-tint: #eceff2;
+  --decided: #344054;
+
+  --shadow-pop: 0 8px 24px rgba(16, 24, 32, 0.12);
+  color-scheme: light;
+}
+
+/* ---- 1b. §4 tokens, dark (§4.2). Written twice, because a media query and an
+   attribute selector cannot share one block: keep the two in step. ---- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --canvas: #0b121a;
+    --surface: #121c27;
+    --sunk: #0f1720;
+    --raised: #1a2633;
+    --ink: #e8ecef;
+    --ink-2: #b6c0cb;
+    --ink-3: #93a0ae;
+    --ink-4: #a5b0bc;
+    --navy: #0a1626;
+    --navy-2: #1a2a3e;
+    --on-navy: #e8ecef;
+    --on-navy-2: #b6c0cb;
+    --on-navy-accent: #4fc4bc;
+    --accent: #4fc4bc;
+    --on-accent: #06211f;
+    --accent-tint: #123230;
+    --rule: #243242;
+    --rule-soft: #1c2938;
+    --rule-strong: #64748a;
+    --track: #1f2c3a;
+    --party-d: #86abf0;
+    --party-r: #f2909f;
+    --party-i: #aeaca6;
+    --on-party: #0b121a;
+    --grade-a: #6fbf82;
+    --grade-b: #a9c25a;
+    --grade-c: #d9b84a;
+    --grade-d: #ee9a5c;
+    --grade-f: #c3a79b;
+    --on-grade: #0b121a;
+    --passed: #58c383;
+    --passed-tint: #12301f;
+    --on-passed: #0b121a;
+    --failed: #f08c84;
+    --failed-tint: #3a1c1a;
+    --on-failed: #0b121a;
+    --scheduled: #f0b84d;
+    --scheduled-tint: #33270e;
+    --scheduled-fill: #f0b84d;
+    --on-scheduled: #0b121a;
+    --pending: #9aa7b5;
+    --pending-tint: #1e2935;
+    --decided: #b6c0cb;
+    --shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.45);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --canvas: #0b121a;
+  --surface: #121c27;
+  --sunk: #0f1720;
+  --raised: #1a2633;
+  --ink: #e8ecef;
+  --ink-2: #b6c0cb;
+  --ink-3: #93a0ae;
+  --ink-4: #a5b0bc;
+  --navy: #0a1626;
+  --navy-2: #1a2a3e;
+  --on-navy: #e8ecef;
+  --on-navy-2: #b6c0cb;
+  --on-navy-accent: #4fc4bc;
+  --accent: #4fc4bc;
+  --on-accent: #06211f;
+  --accent-tint: #123230;
+  --rule: #243242;
+  --rule-soft: #1c2938;
+  --rule-strong: #64748a;
+  --track: #1f2c3a;
+  --party-d: #86abf0;
+  --party-r: #f2909f;
+  --party-i: #aeaca6;
+  --on-party: #0b121a;
+  --grade-a: #6fbf82;
+  --grade-b: #a9c25a;
+  --grade-c: #d9b84a;
+  --grade-d: #ee9a5c;
+  --grade-f: #c3a79b;
+  --on-grade: #0b121a;
+  --passed: #58c383;
+  --passed-tint: #12301f;
+  --on-passed: #0b121a;
+  --failed: #f08c84;
+  --failed-tint: #3a1c1a;
+  --on-failed: #0b121a;
+  --scheduled: #f0b84d;
+  --scheduled-tint: #33270e;
+  --scheduled-fill: #f0b84d;
+  --on-scheduled: #0b121a;
+  --pending: #9aa7b5;
+  --pending-tint: #1e2935;
+  --decided: #b6c0cb;
+  --shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.45);
+  color-scheme: dark;
+}
+
+/* ---- 2. Tailwind theme: the P10 names, pointed at the §4 tokens ---- */
+@theme {
+  /* job tokens used by the P10 page styles */
+  --color-canvas: var(--canvas);
+  --color-raised: var(--surface);
+  --color-illus: var(--sunk);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-interact: var(--accent);
+  --color-interact-ink: var(--on-accent);
+  --color-interact-tint: var(--accent-tint);
+  --color-outcome: var(--ink);
+  --color-position: var(--ink);
+  --color-grade-ink: var(--on-grade);
+  --color-navy: var(--navy);
+
+  /* the oldest names */
+  --color-bg: var(--canvas);
+  --color-surface: var(--surface);
+  --color-section: var(--sunk);
+  --color-text: var(--ink);
+  --color-accent: var(--accent);
+  --color-accent-300: var(--accent);
+  --color-accent-700: var(--rule-strong);
+
+  --color-grade-a: var(--grade-a);
+  --color-grade-b: var(--grade-b);
+  --color-grade-c: var(--grade-c);
+  --color-grade-d: var(--grade-d);
+  --color-grade-f: var(--grade-f);
+
+  --color-party-d: var(--party-d);
+  --color-party-r: var(--party-r);
+  --color-party-i: var(--party-i);
+
+  /* vote positions: ink and pattern only, no hue (S-17) */
+  --color-pos-yea: var(--ink-2);
+  --color-pos-nay: var(--ink-3);
+  --color-pos-present: var(--ink-3);
+  --color-pos-notvoting: var(--rule-strong);
+
+  --color-line: var(--rule);
+  --color-line-soft: var(--rule-soft);
+  --color-track: var(--track);
+
+  /* outcomes (§4.4), for utilities */
+  --color-passed: var(--passed);
+  --color-failed: var(--failed);
+  --color-scheduled: var(--scheduled);
+  --color-pending: var(--pending);
+
+  --font-sans: "Source Sans 3", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica,
+    Arial, sans-serif;
+  --font-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+
+  /* neutral ramp, 50 = ground, 900 = ink. Every text step 300-900 is at least 4.5:1 on
+     canvas, surface, sunk and neutral-100, in both themes. */
+  --color-neutral-50: var(--surface);
+  --color-neutral-100: var(--sunk);
+  --color-neutral-200: var(--rule);
+  --color-neutral-300: var(--ink-3);
+  --color-neutral-400: var(--ink-3);
+  --color-neutral-500: var(--ink-4);
+  --color-neutral-600: var(--ink-2);
+  --color-neutral-700: var(--ink-2);
+  --color-neutral-800: var(--ink);
+  --color-neutral-900: var(--ink);
+}
+
+/* ---- 3. Scales (§4.5, §4.6) ---- */
+:root {
+  /* spacing: 4 8 12 16 24 32 48 64 96 */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+
+  /* type (§4.5), phone first; the 1024 px steps are below. The P10 names map onto the
+     roles: title = H1, section = H2. */
+  --text-display: 28px;
+  --lh-display: 32px;
+  --text-title: 26px;
+  --lh-title: 30px;
+  --text-section: 21px;
+  --lh-section: 26px;
+  --text-h3: 17px;
+  --lh-h3: 22px;
+  --text-lead: 17px;
+  --lh-lead: 26px;
+  --text-body: 16px;
+  --text-small: 14px;
+  --text-meta: 13px;   /* P10: denominators and metadata in sentence case */
+  --text-label: 12px;  /* §4.5 meta label: uppercase, 0.06em, 600 */
+  --text-figure: 28px;
+  --lh-figure: 32px;
+
+  /* widths and gutters (§4.6) */
+  --measure: 68ch;
+  --width-page: 1320px;
+  --gutter: 16px;
+
+  /* the header (§4.6): 52 px on a phone, 64 px from 768 px, 48 px once scrolled */
+  --header-h: 52px;
+  --bottom-nav-h: 56px;
+
+  /* motion (§4.6) */
+  --dur-ui: 180ms;
+  --dur-ui-slow: 240ms;
+  --dur-editorial: 560ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@media (min-width: 768px) {
+  :root {
+    --gutter: 24px;
+    --header-h: 64px;
+  }
+}
+@media (min-width: 1024px) {
+  :root {
+    --text-display: 44px;
+    --lh-display: 48px;
+    --text-title: 36px;
+    --lh-title: 42px;
+    --text-section: 26px;
+    --lh-section: 32px;
+    --text-h3: 19px;
+    --lh-h3: 24px;
+    --text-lead: 19px;
+    --lh-lead: 28px;
+    --text-figure: 40px;
+    --lh-figure: 44px;
+  }
+}
+@media (min-width: 1280px) {
+  :root {
+    --gutter: 32px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-ui: 0ms;
+    --dur-ui-slow: 0ms;
+    --dur-editorial: 0ms;
+  }
+}

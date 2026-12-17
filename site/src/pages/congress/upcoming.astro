@@ -1,0 +1,22 @@
+---
+// /congress/upcoming: route shell created by WP-1 for the Lighthouse list (§8.4). WP-5
+// owns this file and builds the schedule here (§3.3). The wording is the §3.2 E empty
+// state, which states what the record holds today (A-02); the links are the official
+// sources §3.3 verified on 2026-12-17.
+import Layout from "../../components/Layout.astro";
+import PageTitle from "../../components/ui/PageTitle.astro";
+---
+<Layout title="Upcoming — Civic Ledger" description="Where the House and Senate publish their schedules.">
+  <PageTitle>Upcoming in Congress</PageTitle>
+  <p class="ui-lead">Civic Ledger does not carry the House and Senate schedules yet. The chambers publish them here:</p>
+  <ul class="cgu-list">
+    <li><a class="ui-link" href="https://docs.house.gov/floor/">House floor, this week</a> <span class="ui-small">Clerk of the House</span></li>
+    <li><a class="ui-link" href="https://www.senate.gov/legislative/floor_activity_pail.htm">Senate floor activity</a> <span class="ui-small">U.S. Senate</span></li>
+  </ul>
+</Layout>
+
+<style>
+  .cgu-list { margin: var(--space-5) 0 0; padding: 0; list-style: none; max-width: var(--measure); border-top: 1px solid var(--color-rule); }
+  .cgu-list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); padding: var(--space-3) 0; border-bottom: 1px solid var(--color-rule); }
+  .cgu-list a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+</style>

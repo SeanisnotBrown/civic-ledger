@@ -52,16 +52,40 @@ module.exports = {
         `${BASE}/methods`,
         `${BASE}/ms`,
         `${BASE}/ms/m/${msMember}/1`,
+        // V4 (IMPLEMENTATIONv4.md §8.4): the new routes and /congress.
+        `${BASE}/congress`,
+        `${BASE}/congress/upcoming`,
+        `${BASE}/votes`,
+        `${BASE}/accountability`,
+        `${BASE}/search`,
       ],
       numberOfRuns: 3, // median smooths shared-runner CPU variance
     },
+    // V4 (§8.4): performance and accessibility stay at or above 0.90 on every URL (never
+    // lowered). New: CLS at most 0.1 everywhere (error); LCP at most 2,500 ms on "/"
+    // (error) and elsewhere (warn); total blocking time at most 200 ms (warn) as the lab
+    // stand-in for INP, which a lab run cannot measure. assertMatrix applies each block
+    // to the URLs its pattern matches.
     assert: {
-      assertions: {
-        // Mobile performance is the INC-9 gate; a11y is already covered by axe,
-        // asserted here too as a cheap belt-and-suspenders.
-        "categories:performance": ["error", { minScore: 0.9 }],
-        "categories:accessibility": ["error", { minScore: 0.9 }],
-      },
+      assertMatrix: [
+        {
+          matchingUrlPattern: ".*",
+          assertions: {
+            "categories:performance": ["error", { minScore: 0.9 }],
+            "categories:accessibility": ["error", { minScore: 0.9 }],
+            "cumulative-layout-shift": ["error", { maxNumericValue: 0.1 }],
+            "total-blocking-time": ["warn", { maxNumericValue: 200 }],
+          },
+        },
+        {
+          matchingUrlPattern: "^http://localhost:4321/$",
+          assertions: { "largest-contentful-paint": ["error", { maxNumericValue: 2500 }] },
+        },
+        {
+          matchingUrlPattern: "^http://localhost:4321/.+",
+          assertions: { "largest-contentful-paint": ["warn", { maxNumericValue: 2500 }] },
+        },
+      ],
     },
   },
 };

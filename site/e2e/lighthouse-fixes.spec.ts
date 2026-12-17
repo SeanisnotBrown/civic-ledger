@@ -4,11 +4,12 @@ import { test, expect } from "@playwright/test";
 // owner-approved 2026-10-14). Both fixes move WHEN work happens, never what the
 // reader ends up looking at:
 //
-//   * `/` ships all 56 state delegations so the page works with JavaScript off.
-//     global.css now hides them BEFORE first paint instead of letting the picker
-//     script collapse them after it, so the browser never lays out 539 links to
-//     paint a headline. A <noscript> override restores them for a reader with no
-//     script.
+//   * The homepage state picker (P10: all 56 delegations shipped, hidden in CSS before
+//     first paint, un-hidden by <noscript>). V4 (WP-1, S-10) moved the picker out of
+//     the lead into section F, which WP-6 builds. The invariants below are written for
+//     any delegation list on `/`: it lives in section F, it is hidden until a state is
+//     picked, and with JavaScript off every delegation shows. Until section F ships a
+//     list, `/` has none and the count checks are empty.
 //   * The shared clamp script in Layout.astro measures in three passes (write all
 //     the classes, read all the sizes, write all the results) instead of writing
 //     and reading per element, which on `/m/A000055/1` was 283 forced layouts of a
@@ -23,45 +24,39 @@ const HOME = "/";
 const MEMBER = "/m/A000055/1";
 
 test.describe("the homepage state picker", () => {
-  test("hides every delegation until one is picked, and shows exactly that one", async ({
-    page,
-  }) => {
+  test("is never in the lead: any delegation list sits in section F (S-10)", async ({ page }) => {
     await page.goto(HOME);
-    const panels = page.locator("[data-reps-panels] > [data-state]");
-    const total = await panels.count();
-    expect(total, "the page should ship every delegation").toBeGreaterThan(50);
+    // The P10 lead control is gone from the homepage.
+    const lead = await page.evaluate(() => {
+      const pick = document.querySelector("#state-pick");
+      return pick ? pick.closest("[data-home-section]")?.getAttribute("data-home-section") ?? "outside" : null;
+    });
+    expect(lead === null || lead === "F", `#state-pick found in ${lead}`).toBe(true);
+    const outside = await page.locator("[data-reps-panels] > [data-state]").evaluateAll((els) =>
+      els.filter((e) => e.closest("[data-home-section]")?.getAttribute("data-home-section") !== "F").length);
+    expect(outside, "delegations outside section F").toBe(0);
+  });
 
-    // Nothing picked: nothing shown. This is what keeps the 539 links off the
-    // critical path, and it is asserted on COMPUTED visibility, not the attribute —
-    // a cascade regression (D73) would otherwise pass silently.
+  test("hides every delegation until one is picked", async ({ page }) => {
+    await page.goto(HOME);
+    // Asserted on COMPUTED visibility, not the attribute: a cascade regression (D73)
+    // would otherwise pass silently. This is what keeps hundreds of links off the
+    // critical path.
     await expect(page.locator("[data-reps-panels] > [data-state]:visible")).toHaveCount(0);
-
-    await page.selectOption("#state-pick", "TX");
-    const shown = page.locator("[data-reps-panels] > [data-state]:visible");
-    await expect(shown).toHaveCount(1);
-    await expect(shown.first()).toHaveAttribute("data-state", "TX");
-    // Picking again replaces rather than accumulates.
-    await page.selectOption("#state-pick", "AL");
-    await expect(shown).toHaveCount(1);
-    await expect(shown.first()).toHaveAttribute("data-state", "AL");
   });
 });
 
 test.describe("the homepage with JavaScript off", () => {
   test.use({ javaScriptEnabled: false });
 
-  test("shows every delegation, because the <noscript> override un-hides them", async ({
+  test("shows every delegation it ships, because the <noscript> override un-hides them", async ({
     page,
   }) => {
     await page.goto(HOME);
-    const panels = page.locator("[data-reps-panels] > [data-state]");
-    const total = await panels.count();
-    expect(total).toBeGreaterThan(50);
-    // Every one of them, visible. Hiding them in CSS would make this page useless
-    // without script if the <noscript> override were ever dropped, and that is
-    // exactly the regression this test exists to catch.
+    const total = await page.locator("[data-reps-panels] > [data-state]").count();
+    // Hiding them in CSS would make the list useless without script if the <noscript>
+    // override were ever dropped, and that is the regression this test exists to catch.
     await expect(page.locator("[data-reps-panels] > [data-state]:visible")).toHaveCount(total);
-    await expect(page.locator('[data-reps-panels] a[href^="/m/"]:visible').first()).toBeVisible();
   });
 });
 

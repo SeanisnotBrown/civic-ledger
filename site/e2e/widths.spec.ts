@@ -1,12 +1,10 @@
 import { test, expect } from "@playwright/test";
 import { PAGES, compareIds, senateRoll } from "./fixtures";
 
-// P10 (ruling 9): no sideways scroll at 320, 390, 768 and 1440 px, and the header
-// holds on one row at every width. The page list starts with increment (a) and grows
-// with each increment: a page is added only when it passes at all four widths. Pages
-// not yet redesigned that overflow at 320 are recorded in that increment's README
-// (docs/design/p10/<increment>/README.md), not added here.
-const WIDTHS = [320, 390, 768, 1440];
+// No sideways scroll, and the header holds on one row, at every gate width.
+// V4 (IMPLEMENTATIONv4.md A-01, §8.6): 320, 375, 430, 768, 1024, 1440 and 1920 px (P10
+// ran 320, 390, 768, 1440). The 380 px run in mobile.spec.ts stays.
+const WIDTHS = [320, 375, 430, 768, 1024, 1440, 1920];
 
 const memberHouse = PAGES.find((p) => p.startsWith("/m/"))!;
 // Every fixture page that passes at all four widths (increment (a), 2026-12-01).
@@ -38,9 +36,8 @@ for (const url of WIDTH_PAGES) {
   }
 }
 
-// The header is designed once for the finished set (§5 Phase 10 "Navigation"): it never
-// wraps to a second row. One row is at most 72 px tall (the bar is 56 px on a phone,
-// 64 px from 900 px), and the wordmark and the menu or nav share one top edge.
+// The header never wraps to a second row (WP-1 done-criteria: one row at 320 px). One
+// row is at most 72 px tall (the bar is 52 px on a phone, 64 px from 768 px).
 for (const w of WIDTHS) {
   test(`header holds on one row at ${w}px`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: 800 });
@@ -51,22 +48,28 @@ for (const w of WIDTHS) {
     expect(box!.height, `header bar height at ${w}px`).toBeLessThanOrEqual(72);
     expect(box!.width, `header bar fits the viewport at ${w}px`).toBeLessThanOrEqual(w);
     // The wordmark is the link home; there is no Home tab.
-    await expect(page.locator("a.shell-wordmark")).toHaveAttribute("href", "/");
+    await expect(page.locator("header a.shell-wordmark")).toHaveAttribute("href", "/");
     await expect(page.locator('nav[aria-label="Primary"] a', { hasText: /^Home$/ })).toHaveCount(0);
   });
 }
 
-// Active state: bill, roll-call and topic pages light Congress; member and compare pages
-// light Members (P10 ruling 6). One aria-current per visible list.
+// Active state (V4 S-14): member and compare pages light Politicians; bill, roll-call and
+// topic pages light Votes & Bills; /congress lights Congress; "/" lights Today. One
+// aria-current per list.
 const ACTIVE: [string, string][] = [
-  ["/federal", "Members"],
-  [memberHouse, "Members"],
-  ["/compare", "Members"],
+  ["/", "Today"],
+  ["/federal", "Politicians"],
+  [memberHouse, "Politicians"],
+  ["/compare", "Politicians"],
+  ["/pairing", "Politicians"],
   ["/congress", "Congress"],
-  [PAGES.find((p) => p.startsWith("/b/"))!, "Congress"],
-  [PAGES.find((p) => p.startsWith("/v/"))!, "Congress"],
-  ["/topics", "Congress"],
-  ["/methods", "Methodology"],
+  ["/congress/upcoming", "Congress"],
+  [PAGES.find((p) => p.startsWith("/b/"))!, "Votes & Bills"],
+  [PAGES.find((p) => p.startsWith("/v/"))!, "Votes & Bills"],
+  ["/topics", "Votes & Bills"],
+  ["/votes", "Votes & Bills"],
+  ["/accountability", "Accountability"],
+  ["/search", "Search"],
 ];
 for (const [url, label] of ACTIVE) {
   test(`nav lights ${label} on ${url}`, async ({ page }) => {
@@ -77,41 +80,93 @@ for (const [url, label] of ACTIVE) {
     await expect(current).toHaveText(label);
   });
 }
+// Reference pages belong to no section: nothing is lit.
+for (const url of ["/methods", "/corrections", "/privacy"]) {
+  test(`nav lights nothing on ${url}`, async ({ page }) => {
+    await page.goto(url);
+    await expect(page.locator('.shell-wide a[aria-current="page"]')).toHaveCount(0);
+  });
+}
+
+// The six primary destinations (S-14) resolve to built pages.
+test("every primary destination resolves", async ({ page }) => {
+  await page.goto("/");
+  const hrefs = await page.locator(".shell-wide > li > a").evaluateAll((els) => els.map((e) => e.getAttribute("href")));
+  expect(hrefs).toEqual(["/", "/congress", "/federal", "/votes", "/accountability", "/search"]);
+  for (const href of hrefs) {
+    const res = await page.goto(href!);
+    expect(res?.status(), `${href} status`).toBe(200);
+  }
+});
 
 // The phone menu is a native disclosure: it opens, and its links exist with JavaScript off.
 test("phone menu opens and lists the primary destinations", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto("/");
   await page.locator(".shell-menu > summary").click();
-  const links = page.locator(".shell-drop a");
-  await expect(links).toHaveText(["Members", "Congress", "Methodology"]);
+  const primary = page.locator(".shell-drop-primary a");
+  await expect(primary).toHaveText(["Today", "Congress", "Politicians", "Votes & Bills", "Accountability", "Search"]);
+  // The header's one action (S-10) and the secondary links (S-14) are in the menu too.
+  await expect(page.locator(".shell-drop-reps a")).toHaveText("Find my representatives");
+  await expect(page.locator(".shell-drop-secondary a")).toHaveText(["Methodology", "Data sources", "Corrections", "Privacy", "Activity feed (Atom)"]);
 });
 
-// P10 (b): "/" is in WIDTH_PAGES above (page-level no sideways scroll). Its hero, the
-// evidence demo and the In Congress band must also hold at every width: each fits the
-// viewport and nothing inside the demo or the band is clipped sideways.
+// V4 shell (§4.6): the phone bottom navigation shows under 768 px only, the page reserves
+// its height so nothing sits under it, and every homepage section that renders fits the
+// viewport (the sections are WP-1 stubs today; each package's section joins as it lands).
 for (const w of WIDTHS) {
-  test(`hero, demo and band fit the viewport at ${w}px`, async ({ page }) => {
+  test(`bottom navigation and homepage sections at ${w}px`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: 900 });
     await page.goto("/");
-    for (const sel of [".home-hero", "[data-ev-demo]", ".home-finder", ".home-entry", ".home-band", ".home-band-list", ".home-stat"]) {
-      const box = await page.locator(sel).first().boundingBox();
-      expect(box, `${sel} renders at ${w}px`).not.toBeNull();
-      expect(box!.x, `${sel} left edge at ${w}px`).toBeGreaterThanOrEqual(0);
-      expect(box!.x + box!.width, `${sel} right edge at ${w}px`).toBeLessThanOrEqual(w + 1);
+    const bottom = page.locator("nav.shell-bottom");
+    if (w < 768) {
+      await expect(bottom).toBeVisible();
+      await expect(bottom.locator("a")).toHaveText(["Today", "Congress", "Politicians", "Search"]);
+      const box = (await bottom.boundingBox())!;
+      expect(box.height, "56 px bar").toBeGreaterThanOrEqual(56);
+      const pad = await page.evaluate(() => parseFloat(getComputedStyle(document.body).paddingBottom));
+      expect(pad, "the page reserves the bar's height").toBeGreaterThanOrEqual(box.height - 1);
+    } else {
+      await expect(bottom).toBeHidden();
     }
-    // Nothing inside the demo or the band is clipped sideways.
-    const clipped = await page.evaluate(() => {
-      const bad: string[] = [];
-      for (const root of document.querySelectorAll("[data-ev-demo], .home-band-list")) {
-        for (const el of root.querySelectorAll<HTMLElement>("*")) {
-          if (el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflowX !== "visible") {
-            bad.push(el.className || el.tagName);
-          }
-        }
-      }
-      return bad;
-    });
-    expect(clipped).toEqual([]);
+    for (const sec of await page.locator("[data-home-section]").all()) {
+      const box = await sec.boundingBox();
+      if (!box) continue;
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(w + 1);
+    }
+    for (const sel of [".shell-bar", ".shell-footer-in"]) {
+      const box = (await page.locator(sel).first().boundingBox())!;
+      expect(box.x + box.width, `${sel} right edge at ${w}px`).toBeLessThanOrEqual(w + 1);
+    }
   });
 }
+
+// Sticky, compact header (§4.6): 64 px, and 48 px of it in view after 80 px of scroll,
+// from 768 px. The compact state is a transform: the header's place in the page does
+// not change, so nothing below it moves.
+test("the header is sticky and turns compact after 80 px of scroll", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/methods");
+  const header = page.locator("[data-shell-header]");
+  expect((await header.boundingBox())!.height).toBe(64);
+  await page.mouse.wheel(0, 600);
+  await expect(header).toHaveAttribute("data-compact", "");
+  await expect.poll(async () => {
+    const b = (await header.boundingBox())!;
+    return Math.round(b.y + b.height);
+  }).toBe(48);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(header).not.toHaveAttribute("data-compact", "");
+});
+
+test("the phone header is 52 px and does not turn compact", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/methods");
+  const header = page.locator("[data-shell-header]");
+  expect((await header.boundingBox())!.height).toBe(52);
+  await page.mouse.wheel(0, 600);
+  await page.waitForTimeout(300);
+  const b = (await header.boundingBox())!;
+  expect(Math.round(b.y)).toBe(0);
+});

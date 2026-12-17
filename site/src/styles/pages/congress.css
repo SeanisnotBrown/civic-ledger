@@ -1,0 +1,69 @@
+@layer components {
+  /* ---- The action row (AES-29): status and date, title, official text, links.
+     Shared by the homepage band and /congress (components/ActivityItem.astro). ---- */
+  .cl-act {
+    padding: var(--space-4) 0;
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .cl-act-compact {
+    padding: var(--space-3) 0 var(--space-4);
+  }
+  .cl-act-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+    margin: 0;
+  }
+  .cl-act-meta {
+    font-size: var(--text-meta);
+    color: var(--color-ink-2);
+  }
+  /* Outcome marks: ink only, told apart by shape and the printed label. */
+  .cl-outcome {
+    display: inline-block;
+    font: 500 var(--text-meta) / 1.3 var(--font-sans);
+    padding: 2px 8px;
+    border-radius: 3px;
+    color: var(--color-outcome);
+    border: 1.5px solid var(--color-outcome);
+  }
+  .cl-outcome-law {
+    background: var(--color-outcome);
+    color: var(--color-canvas);
+  }
+  .cl-outcome-failed {
+    border-style: dashed;
+  }
+  .cl-outcome-cal {
+    border-color: transparent;
+    padding-left: 0;
+    color: var(--color-ink-2);
+  }
+  .cl-act-title {
+    margin: var(--space-2) 0 0;
+    font: 600 17px/1.4 var(--font-sans);
+    color: var(--color-ink);
+  }
+  .cl-act-text {
+    margin: var(--space-1) 0 0;
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--color-ink-2);
+  }
+  .cl-act-slot {
+    margin-top: var(--space-2);
+    min-height: 44px;
+  }
+  .cl-act-margin {
+    margin: var(--space-2) 0 0;
+    font-size: var(--text-small);
+    line-height: 1.5;
+    color: var(--color-ink-2);
+  }
+  .cl-act-links {
+    margin: var(--space-2) 0 0;
+    font-size: var(--text-small);
+  }
+
+}

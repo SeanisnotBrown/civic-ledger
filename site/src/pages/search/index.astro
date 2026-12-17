@@ -1,0 +1,41 @@
+---
+// /search: route shell created by WP-1 (IMPLEMENTATIONv4.md §7.3: the six navigation
+// destinations resolve; "the /search page shell with a no-script fallback"). WP-10 owns
+// pages/search/** and replaces it with site-wide search over the build-time index.
+//
+// What it does today, and says so: it finds politicians by name, by handing the words
+// to the Politicians page's own `q` filter (a URL contract of /federal). It reads its
+// own `q` (from the header field) to fill the box. With JavaScript off the form still
+// submits; the fallback is the Politicians page itself.
+import Layout from "../../components/Layout.astro";
+import PageTitle from "../../components/ui/PageTitle.astro";
+import SearchField from "../../components/ui/SearchField.astro";
+---
+<Layout title="Search — Civic Ledger" description="Find a member of Congress by name.">
+  <section class="srch-shell" aria-labelledby="search-h">
+    <PageTitle id="search-h">Search</PageTitle>
+    <p class="ui-lead">Search here finds members of Congress by name.</p>
+    <form class="srch-shell-form" action="/federal" method="get" role="search" aria-label="Members of Congress">
+      <SearchField id="search-q" name="q" label="Name of a senator or representative" data-search-q />
+      <button type="submit" class="ui-btn ui-btn-primary">Search</button>
+    </form>
+    <p class="ui-small srch-shell-more">
+      Votes and bills are listed by date on <a class="ui-link" href="/congress">Congress</a>
+      and by subject on <a class="ui-link" href="/topics">Topics</a>.
+    </p>
+  </section>
+</Layout>
+
+<script>
+  // Fill the box with the words typed in the header field (?q=...).
+  const q = new URLSearchParams(location.search).get("q");
+  const input = document.querySelector<HTMLInputElement>("[data-search-q]");
+  if (q && input) input.value = q;
+</script>
+
+<style>
+  .srch-shell { max-width: var(--measure); }
+  .srch-shell-form { margin-top: var(--space-6); display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-3); }
+  .srch-shell-form :global(.ui-field) { flex: 1 1 260px; min-width: 0; }
+  .srch-shell-more { margin-top: var(--space-5); }
+</style>

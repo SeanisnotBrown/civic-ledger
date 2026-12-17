@@ -1,0 +1,15 @@
+---
+// /votes, "Votes & Bills": route shell created by WP-1 (IMPLEMENTATIONv4.md §7.3: the
+// six navigation destinations resolve, each with a truthful one-line state). WP-10 owns
+// pages/votes/** and builds the index here (and /votes/<month>).
+import Layout from "../../components/Layout.astro";
+import PageTitle from "../../components/ui/PageTitle.astro";
+---
+<Layout title="Votes & Bills — Civic Ledger" description="Recorded votes and bills of the U.S. Congress.">
+  <PageTitle>Votes &amp; Bills</PageTitle>
+  <p class="ui-lead">
+    Every recorded vote, and every bill that reached one, has its own page. They are listed
+    by date on <a class="ui-link" href="/congress">Congress</a> and by subject on
+    <a class="ui-link" href="/topics">Topics</a>.
+  </p>
+</Layout>

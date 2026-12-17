@@ -8,8 +8,11 @@
 //   node scripts/check-flag-off.mjs                       checks site/dist
 //   node scripts/check-flag-off.mjs --dist dist-flag-on   must fail
 //
-// The hero evidence demo is public (owner, 2026-12-01, P10-Q1): it is not gated,
-// carries no data-future-slot, and this check does not look for it.
+// V4 (IMPLEMENTATIONv4.md §8.2, §7.1 rule 7): the same list, plus
+//   - no `data-dev-fixture` anywhere in the build: sample content exists only in dev
+//     and flag-on builds;
+//   - /accountability is public (S-15): it is built and is not in the gated list, while
+//     /rankings still is gated.
 //
 // The gated paths are the ones site/src/lib/flags.ts exports as GATED_ROUTES. They are
 // repeated here (not imported) so this check reads only the built output; a test below
@@ -40,6 +43,11 @@ const declared = [...flagsSrc.matchAll(/path:\s*"([^"]+)"/g)].map((m) => m[1]);
 const fails = [];
 for (const p of declared) if (!GATED.includes(p)) fails.push(`flags.ts gates ${p}, which this check does not know`);
 
+// /accountability is public (S-15); /rankings stays gated.
+if (GATED.includes("/accountability") || declared.includes("/accountability")) fails.push("/accountability must not be gated (S-15)");
+if (!GATED.includes("/rankings")) fails.push("/rankings must stay gated (S-15)");
+if (!fs.existsSync(path.join(dist, "accountability", "index.html"))) fails.push("/accountability is not built (S-15: it is public)");
+
 for (const g of GATED) {
   const dir = path.join(dist, g.slice(1));
   if (fs.existsSync(dir) || fs.existsSync(dir + ".html")) fails.push(`gated route built: ${g}`);
@@ -56,6 +64,7 @@ const walk = (d) => {
     const text = fs.readFileSync(p, "utf-8");
     const rel = path.relative(dist, p).split(path.sep).join("/");
     if (text.includes("data-future-slot")) fails.push(`${rel}: carries data-future-slot`);
+    if (text.includes("data-dev-fixture")) fails.push(`${rel}: carries data-dev-fixture (sample content)`);
     const m = e.name.endsWith(".html") ? linkRe.exec(text) : null;
     if (m) fails.push(`${rel}: links to gated route ${m[1]}`);
   }
@@ -69,4 +78,4 @@ if (fails.length) {
   console.error(`test:flag-off: ${fails.length} problem(s) in ${path.relative(SITE, dist)}: this is not a flag-off build`);
   process.exit(1);
 }
-console.log(`test:flag-off OK: ${files} HTML/script files, no future slot, no gated route (${GATED.join(", ")}), no link to one`);
+console.log(`test:flag-off OK: ${files} HTML/script files, no future slot, no dev fixture, /accountability public, no gated route (${GATED.join(", ")}), no link to one`);

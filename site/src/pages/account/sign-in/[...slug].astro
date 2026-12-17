@@ -1,0 +1,35 @@
+---
+// FLAG-ONLY page (P10 increment (f)), Phase 7: sign in.
+// Layout and placeholder wording only: no account exists before Phase 7, so the page is
+// INERT (no <form>, every action disabled, nothing sent or stored) and says so at the top.
+// A flag-off build has no file here (lib/flags.ts gatedPaths), and npm run test:flag-off
+// fails if one appears. The route name is a proposal (README); Phase 7 replaces the page
+// with its working one and removes the gate in the same commit (rule 0).
+import Layout from "../../../components/Layout.astro";
+import Article from "../../../components/ui/Article.astro";
+import PageTitle from "../../../components/ui/PageTitle.astro";
+import FutureSlot from "../../../components/ui/FutureSlot.astro";
+import InertNotice from "../../../components/slots/InertNotice.astro";
+import { ACCOUNT_ROUTES } from "../../../components/slots/routes";
+import { gatedPaths } from "../../../lib/flags";
+import InertField from "../../../components/slots/InertField.astro";
+
+export function getStaticPaths() {
+  return gatedPaths();
+}
+---
+<Layout title="Sign in — Civic Ledger">
+  <FutureSlot phase={7}>
+    <Article class="sl-acct">
+      <PageTitle>Sign in</PageTitle>
+      <InertNotice what="Accounts do not exist yet." />
+      <div class="sl-form">
+        <InertField id="si-email" label="Email" type="email" autocomplete="email" />
+        <InertField id="si-pass" label="Password" type="password" autocomplete="current-password" />
+        <p><button type="button" class="ui-btn ui-btn-primary" disabled>Sign in</button></p>
+      </div>
+      <p class="sl-acct-alt"><a href={ACCOUNT_ROUTES.reset} class="ui-link">Forgot your password?</a></p>
+      <p class="sl-acct-alt">No account yet? <a href={ACCOUNT_ROUTES.signUp} class="ui-link">Create one</a></p>
+    </Article>
+  </FutureSlot>
+</Layout>

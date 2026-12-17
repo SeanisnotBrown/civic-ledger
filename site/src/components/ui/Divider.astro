@@ -1,0 +1,6 @@
+---
+// Divider: a hairline rule, or the 2 px ink rule (strong) that opens a section.
+interface Props { strong?: boolean }
+const { strong = false } = Astro.props;
+---
+<hr class:list={["ui-divider", strong && "ui-divider-strong"]} />

@@ -1,0 +1,27 @@
+---
+// Phase 5 slot (P10 (f)): upcoming items, for "next week" on the homepage band and on
+// /congress (§4.1, §5 Phase 5 task 5). The source is still open (Q-D), so a real page
+// passes null and shows the no-data state.
+//   items given   one row per item: date, chamber, what is scheduled, the bill
+//   items null    the no-data state
+// Placeholder wording. No <style> (CSS in styles/global.css, .sl-*).
+interface Item { date: string; chamber: string; what: string; bill: string; href?: string }
+interface Props { items: Item[] | null; heading?: string; id: string }
+const { items, heading = "Coming up", id } = Astro.props;
+---
+<section class="sl-block sl-upcoming" aria-labelledby={id}>
+  <h2 id={id} class="sl-block-h">{heading}</h2>
+  {items && items.length > 0 ? (
+    <ul class="sl-up-list">
+      {items.map((it) => (
+        <li class="sl-up-row">
+          <span class="sl-up-when tabular-nums">{it.date} · {it.chamber}</span>
+          <span class="sl-up-what">{it.what}</span>
+          {it.href ? <a href={it.href} class="ui-link">{it.bill}</a> : <span class="sl-up-bill">{it.bill}</span>}
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <p class="sl-none">No upcoming items yet.</p>
+  )}
+</section>

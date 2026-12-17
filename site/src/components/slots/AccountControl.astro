@@ -1,0 +1,25 @@
+---
+// Phase 7 slot (P10 (f)): the account control in the header (§5 Phase 10 "Navigation":
+// the header is designed once for the finished set).
+//   signed-out   "Sign in", linking to the sign-in page
+//   signed-in    the reader's initials and "Account", linking to settings
+// On a phone the words are visually hidden and the person mark (or the initials) shows;
+// the words stay readable to assistive tech (the .shell-account-text rule from (a)).
+// No account exists before Phase 7: every real page passes "signed-out". Only
+// /p10-preview shows "signed-in", with sample initials. `tag` stamps data-future-slot
+// for Layout, where the control sits outside a FutureSlot wrapper.
+// Placeholder wording. No <style> (CSS in styles/global.css, .shell-* and .sl-*).
+import { ACCOUNT_ROUTES } from "./routes";
+
+interface Props { state: "signed-out" | "signed-in"; initials?: string; tag?: string; current?: boolean }
+const { state, initials = "", tag, current = false } = Astro.props;
+---
+{state === "signed-out" ? (
+  <a href={ACCOUNT_ROUTES.signIn} class="shell-account sl-account" data-future-slot={tag} aria-current={current ? "page" : undefined}>
+    <span class="shell-person" aria-hidden="true"></span><span class="shell-account-text">Sign in</span>
+  </a>
+) : (
+  <a href={ACCOUNT_ROUTES.settings} class="shell-account sl-account sl-account-in" data-future-slot={tag} aria-current={current ? "page" : undefined}>
+    <span class="sl-initials" aria-hidden="true">{initials}</span><span class="shell-account-text">Account</span>
+  </a>
+)}

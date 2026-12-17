@@ -1,0 +1,7 @@
+---
+// Prose block (AES-07): body text at ~68 characters a line, 17 px, links in the
+// interaction color with an underline.
+interface Props { class?: string }
+const { class: cls } = Astro.props;
+---
+<div class:list={["ui-prose", cls]}><slot /></div>

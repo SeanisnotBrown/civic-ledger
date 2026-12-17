@@ -1,0 +1,10 @@
+---
+// Section container: vertical rhythm between page sections, labelled by its heading.
+// width "prose" keeps every child at the reading measure; "wide" lets tables and charts
+// use the page width. Divider.astro is the plain rule between blocks.
+interface Props { labelledby?: string; width?: "prose" | "wide"; class?: string; id?: string }
+const { labelledby, width = "wide", class: cls, id } = Astro.props;
+---
+<section id={id} class:list={["ui-section", width === "prose" && "ui-section-prose", cls]} aria-labelledby={labelledby}>
+  <slot />
+</section>

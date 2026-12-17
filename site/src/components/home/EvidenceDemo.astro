@@ -1,0 +1,93 @@
+---
+// The hero evidence demo (owner ruling 4, 2026-11-30; public per P10-Q1, 2026-12-01).
+//
+// A GENERIC LABELED ILLUSTRATION: a public statement, the bill it named, the recorded
+// vote on it, and where that lands on the five-category report card, with Consistency
+// the lead category (ruling 5). It carries no real name, quote, vote, grade or figure:
+// the statement and the bill are drawn as blank bars, the vote as an empty mark, and
+// the card's grade places are empty. Its caption says so (rule 0). The caption wording
+// is a proposal for the owner (docs/design/p10/02-homepage/README.md).
+//
+// It is public: no flag guard and no slot tag. It never uses the grade-label hook.
+//
+// Motion: the default styles are the finished frame, which is what a reader with
+// JavaScript off or with reduced motion requested gets. The inline script below runs
+// during parsing, before first paint: it moves only the decorative marks (number
+// fills, connectors, the Consistency bar) to their start position, then plays the
+// sequence once when the figure is on screen. Every word is visible throughout.
+//
+// `mark` (review builds only): show a generic letter in the Consistency place, so the
+// owner can choose between the card with and without one.
+interface Props { mark?: boolean }
+const { mark = false } = Astro.props as Props;
+const CATEGORIES = ["Consistency", "Attendance", "Effectiveness", "Bipartisanship", "Responsiveness"];
+---
+<figure class="ev-demo" data-ev-demo>
+  <figcaption class="ev-cap">
+    <span class="ev-pill">Illustration</span>
+    How the site works. No real member, statement, vote or grade is shown.
+  </figcaption>
+  <ol class="ev-steps">
+    <li class="ev-step" style="--ev-i:0">
+      <span class="ev-n" aria-hidden="true">1</span>
+      <div>
+        <p class="ev-label">What they said in public</p>
+        <div class="ev-box ev-quote" aria-hidden="true">
+          <span class="ev-sk ev-w90"></span><span class="ev-sk ev-w75"></span><span class="ev-sk ev-w40"></span>
+        </div>
+      </div>
+    </li>
+    <li class="ev-step" style="--ev-i:1">
+      <span class="ev-n" aria-hidden="true">2</span>
+      <div>
+        <p class="ev-label">The bill it named</p>
+        <div class="ev-box" aria-hidden="true">
+          <span class="ev-sk ev-sk-strong ev-w30"></span><span class="ev-sk ev-w80"></span>
+        </div>
+      </div>
+    </li>
+    <li class="ev-step" style="--ev-i:2">
+      <span class="ev-n" aria-hidden="true">3</span>
+      <div>
+        <p class="ev-label">How they voted on it</p>
+        <div class="ev-box ev-vote" aria-hidden="true">
+          <span class="ev-pos"></span><span class="ev-sk ev-w50"></span>
+        </div>
+      </div>
+    </li>
+    <li class="ev-step" style="--ev-i:3">
+      <span class="ev-n" aria-hidden="true">4</span>
+      <div>
+        <p class="ev-label">Where it counts: Consistency, one of five categories</p>
+        <ul class="ev-card">
+          {CATEGORIES.map((c, i) => (
+            <li class={i === 0 ? "ev-lead" : undefined}>
+              <span class="ev-slot" aria-hidden="true">
+                {mark && i === 0 && <span class="ev-mark" data-p10-alt="demo-mark">B</span>}
+              </span>
+              {c}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </li>
+  </ol>
+</figure>
+<script is:inline>
+  (function () {
+    var f = document.currentScript && document.currentScript.previousElementSibling;
+    if (!f || !("IntersectionObserver" in window)) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    f.setAttribute("data-ev", "ready");
+    var io = new IntersectionObserver(function (entries) {
+      for (var i = 0; i < entries.length; i++) {
+        if (entries[i].isIntersecting) {
+          f.setAttribute("data-ev", "play");
+          io.disconnect();
+          return;
+        }
+      }
+    }, { threshold: 0.25 });
+    io.observe(f);
+  })();
+</script>

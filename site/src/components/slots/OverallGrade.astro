@@ -1,0 +1,41 @@
+---
+// Phase 4 slot (P10 (f)): the overall grade, large (§4.2 above the fold).
+//   grade given   the letter large, its label, and when fewer than all five categories
+//                 count, the §2 note that the weights were rescaled to 100 (rule 0: the
+//                 page says so)
+//   grade null    the no-data state
+// The letter, the label and the category counts are properties; the phase that ships the
+// overall grade wires them to its grades export. Placeholder wording until Phase 4
+// ratifies its own. No <style> (CSS in styles/global.css, .sl-*).
+import type { GradeValue } from "./categories";
+
+interface Props {
+  grade: GradeValue | null;
+  /** Names of the categories the overall grade was computed from. */
+  from?: string[];
+  /** How many categories there are in all (five, §2). */
+  of?: number;
+  ratified?: boolean;
+}
+const { grade, from = [], of = 0, ratified = true } = Astro.props;
+const rescaled = grade && from.length > 0 && from.length < of;
+---
+<div class:list={["sl-overall", !grade && "sl-overall-none"]}>
+  <p class="sl-k">Overall grade</p>
+  {grade ? (
+    <>
+      <div class="sl-overall-row">
+        <span class={`sl-letter sl-letter-xl sl-g-${grade.letter}`} aria-hidden="true">{grade.letter}</span>
+        {ratified ? <span class="sl-overall-label" data-grade-label>{grade.label}</span> : <span class="sl-overall-label">{grade.label}</span>}
+      </div>
+      {rescaled && (
+        <p class="sl-rescale">
+          Computed from {from.length} of {of} categories ({from.join(", ")}), with their
+          weights rescaled to add up to 100.
+        </p>
+      )}
+    </>
+  ) : (
+    <p class="sl-none">No overall grade yet.</p>
+  )}
+</div>

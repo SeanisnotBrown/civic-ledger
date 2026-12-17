@@ -1,0 +1,12 @@
+---
+// Select field: a visible label, a 48 px select on the raised ground, a drawn chevron.
+// Options are the slot. Extra attributes (data-*) pass through to the <select>.
+interface Props { id: string; label: string; [key: string]: unknown }
+const { id, label, ...rest } = Astro.props;
+---
+<div class="ui-field">
+  <label class="ui-field-label" for={id}>{label}</label>
+  <div class="ui-select-wrap">
+    <select id={id} class="ui-select" {...rest}><slot /></select>
+  </div>
+</div>

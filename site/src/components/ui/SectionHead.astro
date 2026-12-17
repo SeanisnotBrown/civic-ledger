@@ -1,0 +1,11 @@
+---
+// Section head (AES-01): a 2 px ink rule, then the heading in the serif section size,
+// then an optional one-line note. `id` is the heading's id (use it for aria-labelledby).
+interface Props { id?: string; level?: 2 | 3; note?: string }
+const { id, level = 2, note } = Astro.props;
+const H = level === 3 ? "h3" : "h2";
+---
+<div class="ui-section-head">
+  <H id={id}><slot /></H>
+  {note && <p>{note}</p>}
+</div>

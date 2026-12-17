@@ -1,0 +1,59 @@
+---
+// Phase 7 slot (P10 (f)): a reader's subscriptions (§4.7): topics, single bills, and
+// "Request a state" (§2 "Request a state": one more subscription type). Each group lists
+// what is followed, or its empty state; "Request a state" offers the states the site does
+// not cover yet (passed in by the page).
+// INERT: every button is disabled; nothing is stored. A real page passes null for the
+// three lists (no account exists before Phase 7); /p10-preview passes labeled samples.
+// Placeholder wording except "Request a state". No <style> (CSS in global.css, .sl-*).
+interface Topic { name: string; href?: string }
+interface Bill { label: string; title: string; href?: string }
+interface Props {
+  uid: string;
+  topics: Topic[] | null;
+  bills: Bill[] | null;
+  states: string[] | null;
+  /** Names of the states a reader could request (not yet on the site). */
+  requestable: string[];
+}
+const { uid, topics, bills, states, requestable } = Astro.props;
+---
+<div class="sl-subs">
+  <section class="sl-subs-group" aria-labelledby={`${uid}-topics`}>
+    <h2 id={`${uid}-topics`} class="sl-block-h">Topics</h2>
+    {topics && topics.length > 0 ? (
+      <ul class="sl-subs-list">{topics.map((t) => (
+        <li><span>{t.href ? <a href={t.href} class="ui-link">{t.name}</a> : t.name}</span><button type="button" class="ui-btn ui-btn-link" disabled>Stop following</button></li>
+      ))}</ul>
+    ) : <p class="sl-none">You follow no topics.</p>}
+  </section>
+  <section class="sl-subs-group" aria-labelledby={`${uid}-bills`}>
+    <h2 id={`${uid}-bills`} class="sl-block-h">Single bills</h2>
+    {bills && bills.length > 0 ? (
+      <ul class="sl-subs-list">{bills.map((b) => (
+        <li><span>{b.href ? <a href={b.href} class="ui-link">{b.label}</a> : <strong>{b.label}</strong>} <span class="sl-list-note">{b.title}</span></span><button type="button" class="ui-btn ui-btn-link" disabled>Stop following</button></li>
+      ))}</ul>
+    ) : <p class="sl-none">You follow no single bills.</p>}
+  </section>
+  <section class="sl-subs-group" aria-labelledby={`${uid}-states`}>
+    <h2 id={`${uid}-states`} class="sl-block-h">Request a state</h2>
+    <p class="sl-subs-note">Get one email when the site adds a state's legislature.</p>
+    {states && states.length > 0 ? (
+      <ul class="sl-subs-list">{states.map((s) => (
+        <li><span>{s}</span><button type="button" class="ui-btn ui-btn-link" disabled>Withdraw</button></li>
+      ))}</ul>
+    ) : <p class="sl-none">You have requested no state.</p>}
+    <div class="sl-subs-add">
+      <div class="ui-field">
+        <label for={`${uid}-req`} class="ui-field-label">State</label>
+        <div class="ui-select-wrap">
+          <select id={`${uid}-req`} class="ui-select">
+            <option value="">Choose a state…</option>
+            {requestable.map((s) => <option>{s}</option>)}
+          </select>
+        </div>
+      </div>
+      <button type="button" class="ui-btn ui-btn-secondary" disabled>Request this state</button>
+    </div>
+  </section>
+</div>

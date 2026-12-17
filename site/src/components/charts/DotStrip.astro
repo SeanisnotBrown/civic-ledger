@@ -6,6 +6,10 @@
 //
 // Ticks here are LINEAR: a tick for value v sits at (v-min)/(max-min). Do NOT reuse
 // Histogram's index-based tick math on this component.
+//
+// AES-17 (P10 (c)): the member's marker is an ink line with a cap, drawn over quieter
+// dots; its label sits in its own band ABOVE the dots, so it never covers the dense
+// region at the right edge; on a phone only the end ticks and 90 are printed.
 
 interface Point { value: number; color: string }
 interface Props {
@@ -32,23 +36,25 @@ const jitter = (i: number) => {
 const dotSize = 5;
 const focusPos = focus == null ? null : clampPos(focus);
 const fmtPct = (x: number) => (Number.isInteger(x) ? `${x}` : x.toFixed(1));
+const PHONE_TICKS = new Set([min, 90, max]);
+const labelBand = focusLabel && focusPos != null ? 22 : 0;
 ---
-<div>
-  <div class="relative w-full" style={`height:${height}px`} role="img"
+<div class="ds">
+  <div class="relative w-full" style={`height:${height + labelBand}px`} role="img"
        aria-label={`Attendance distribution of ${points.length} members${focus != null ? `; this member at ${fmtPct(focus)}%` : ""}`}>
     {points.map((p, i) => (
       <span
         class="absolute rounded-full"
-        style={`left:${clampPos(p.value)}%;top:${jitter(i) * (height - dotSize)}px;width:${dotSize}px;height:${dotSize}px;background:${p.color};opacity:0.5;transform:translateX(-50%)`}
+        style={`left:${clampPos(p.value)}%;top:${labelBand + jitter(i) * (height - dotSize)}px;width:${dotSize}px;height:${dotSize}px;background:${p.color};opacity:0.35;transform:translateX(-50%)`}
       ></span>
     ))}
     {focusPos != null && (
       <>
-        <span class="absolute top-0" style={`left:${focusPos}%;height:${height}px;width:2px;background:#ebebeb;transform:translateX(-50%)`}></span>
+        <span class="ds-mark" style={`left:${focusPos}%;top:${labelBand ? labelBand - 4 : 0}px;height:${height + (labelBand ? 4 : 0)}px`}></span>
         {focusLabel && (
           <span
-            class="absolute -top-0.5 whitespace-nowrap rounded bg-bg px-1 text-[11px] tabular-nums text-text"
-            style={`left:${focusPos}%;transform:translateX(${focusPos > 85 ? "-100%" : focusPos < 15 ? "0" : "-50%"})`}
+            class="ds-label tabular-nums"
+            style={`left:${focusPos}%;transform:translateX(${focusPos > 80 ? "calc(-100% + 1px)" : focusPos < 20 ? "-1px" : "-50%"})`}
           >{focusLabel}</span>
         )}
       </>
@@ -57,9 +63,21 @@ const fmtPct = (x: number) => (Number.isInteger(x) ? `${x}` : x.toFixed(1));
   <div class="relative mt-1 h-4 border-t border-line">
     {ticks.map((v, i) => (
       <span
-        class="absolute top-1 text-[10px] tabular-nums text-neutral-500"
+        class:list={["absolute top-1 text-[11px] tabular-nums text-neutral-500", !PHONE_TICKS.has(v) && "ds-tick-minor"]}
         style={`left:${clampPos(v)}%;transform:${i === 0 ? "translateX(0)" : i === ticks.length - 1 ? "translateX(-100%)" : "translateX(-50%)"}`}
       >{fmtPct(v)}</span>
     ))}
   </div>
 </div>
+
+<style>
+  .ds-mark { position: absolute; width: 3px; background: var(--color-ink); transform: translateX(-50%); }
+  .ds-label {
+    position: absolute; top: 0; white-space: nowrap; font-size: 12px; font-weight: 600;
+    line-height: 16px; color: var(--color-ink); background: var(--color-canvas); padding: 0 4px;
+    border: 1px solid var(--color-ink); border-radius: 2px;
+  }
+  @media (max-width: 639px) {
+    .ds-tick-minor { display: none; }
+  }
+</style>

@@ -1,0 +1,11 @@
+---
+// P10 (f): the notice at the top of every gated page whose feature does not exist yet, so
+// nothing on it can be mistaken for a working feature (§5 Phase 10, increment (f) rule:
+// "Nothing here may look like a working feature that is not there").
+// The phase that ships the feature removes it in the same commit. Placeholder wording.
+interface Props { what: string }
+const { what } = Astro.props;
+---
+<p class="sl-inert" role="note">
+  <strong>Layout only.</strong> {what} Nothing on this page is sent or stored.
+</p>

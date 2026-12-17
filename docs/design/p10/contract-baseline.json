@@ -1,0 +1,260 @@
+{
+  "note": "P10 contract baseline. Captured from the untouched build (site code of d1b6711be, branch p10-design at dbb495b0c) by scripts/check-p10-contract.mjs --write. Do not regenerate after a site change.",
+  "excluded_ids": "bioguide-style ids (one capital letter and six digits), ids starting 'ms-', and any id containing a run of three or more digits",
+  "excluded_id_pattern": "^(?:[A-Z]\\d{6}|ms-[a-z0-9-]+|.*\\d{3,}.*)$",
+  "static_routes": [
+    "/",
+    "/404",
+    "/compare",
+    "/congress",
+    "/corrections",
+    "/events/latest.json",
+    "/federal",
+    "/feed.xml",
+    "/methods",
+    "/ms",
+    "/pairing",
+    "/privacy",
+    "/states",
+    "/threat-model",
+    "/topics"
+  ],
+  "page_types": {
+    "/": {
+      "instance": "/",
+      "anchors": [
+        "main",
+        "state-pick",
+        "stats-h",
+        "week-h"
+      ]
+    },
+    "/404": {
+      "instance": "/404",
+      "anchors": [
+        "main"
+      ]
+    },
+    "/compare": {
+      "instance": "/compare?m=A000055&m=A000382",
+      "anchors": [
+        "cmp-add",
+        "cmp-data",
+        "main"
+      ]
+    },
+    "/congress": {
+      "instance": "/congress",
+      "anchors": [
+        "main"
+      ]
+    },
+    "/corrections": {
+      "instance": "/corrections",
+      "anchors": [
+        "main"
+      ]
+    },
+    "/federal": {
+      "instance": "/federal",
+      "anchors": [
+        "defs-h",
+        "main",
+        "mb-compare",
+        "mb-q",
+        "member-list"
+      ]
+    },
+    "/methods": {
+      "instance": "/methods",
+      "anchors": [
+        "floor-votes",
+        "floor-votes-h",
+        "grade-attendance",
+        "grade-h-attendance",
+        "grades",
+        "main",
+        "metric-absence_context",
+        "metric-attendance",
+        "metric-cosponsor_enacted_rate",
+        "metric-cosponsor_vote_gap",
+        "metric-cosponsored",
+        "metric-cross_aisle_support",
+        "metric-enacted_rate",
+        "metric-named_measure_mismatch",
+        "metric-position_mix",
+        "metric-sponsored",
+        "mississippi",
+        "motions",
+        "motions-h",
+        "party-majority",
+        "party-majority-h",
+        "ranking-attendance",
+        "ranking-cosponsored",
+        "ranking-cross_aisle_support",
+        "ranking-enacted_rate",
+        "ranking-sponsored",
+        "sources",
+        "sources-h"
+      ]
+    },
+    "/ms": {
+      "instance": "/ms",
+      "anchors": [
+        "house-h",
+        "main",
+        "senate-h"
+      ]
+    },
+    "/pairing": {
+      "instance": "/pairing",
+      "anchors": [
+        "main"
+      ]
+    },
+    "/privacy": {
+      "instance": "/privacy",
+      "anchors": [
+        "main"
+      ]
+    },
+    "/states": {
+      "instance": "/states",
+      "anchors": [
+        "main"
+      ]
+    },
+    "/threat-model": {
+      "instance": "/threat-model",
+      "anchors": [
+        "main"
+      ]
+    },
+    "/topics": {
+      "instance": "/topics",
+      "anchors": [
+        "main"
+      ]
+    },
+    "/b/[bill]": {
+      "instance": "/b/hres5-118",
+      "anchors": [
+        "feed-url",
+        "main"
+      ]
+    },
+    "/m/[member]/[page]": {
+      "instance": "/m/A000055/1",
+      "anchors": [
+        "activity",
+        "cmte-h",
+        "dist-h",
+        "f-kind",
+        "f-topic",
+        "grades",
+        "main",
+        "prio-h",
+        "sides-h",
+        "work"
+      ]
+    },
+    "/ms/b/[bill]": {
+      "instance": "/ms/b/ms-hc2-2249",
+      "anchors": [
+        "main"
+      ]
+    },
+    "/ms/m/[member]/[page]": {
+      "instance": "/ms/m/ms-12068/1",
+      "anchors": [
+        "main",
+        "stats-h"
+      ]
+    },
+    "/ms/v/[roll]": {
+      "instance": "/ms/v/ms-h-2249-1612731",
+      "anchors": [
+        "main"
+      ]
+    },
+    "/topics/policy-area/[slug]": {
+      "instance": "/topics/policy-area/health",
+      "anchors": [
+        "main"
+      ]
+    },
+    "/topics/subject/[slug]": {
+      "instance": "/topics/subject/congressional-oversight",
+      "anchors": [
+        "main"
+      ]
+    },
+    "/v/[roll]": {
+      "instance": "/v/h-118-1-0021",
+      "anchors": [
+        "main"
+      ]
+    }
+  },
+  "feeds": [
+    {
+      "pattern": "/b/[bill]/feed.xml",
+      "instance": "/b/hres5-118/feed.xml",
+      "count": 1052
+    },
+    {
+      "pattern": "/events/[month].json",
+      "instance": "/events/2023-01.json",
+      "count": 48
+    },
+    {
+      "pattern": "/events/latest.json",
+      "instance": "/events/latest.json",
+      "count": 1
+    },
+    {
+      "pattern": "/feed.xml",
+      "instance": "/feed.xml",
+      "count": 1
+    },
+    {
+      "pattern": "/m/[member]/feed.xml",
+      "instance": "/m/A000055/feed.xml",
+      "count": 639
+    },
+    {
+      "pattern": "/topics/policy-area/[slug]/feed.xml",
+      "instance": "/topics/policy-area/health/feed.xml",
+      "count": 33
+    },
+    {
+      "pattern": "/topics/subject/[slug]/feed.xml",
+      "instance": "/topics/subject/congressional-oversight/feed.xml",
+      "count": 974
+    }
+  ],
+  "query_params": {
+    "/federal": {
+      "sources": [
+        "src/pages/federal/index.astro",
+        "src/components/MemberBrowser.tsx"
+      ],
+      "params": [
+        "chamber",
+        "grade",
+        "party",
+        "q",
+        "sort"
+      ]
+    },
+    "/compare": {
+      "sources": [
+        "src/pages/compare.astro",
+        "src/components/Compare.tsx"
+      ],
+      "params": [
+        "m"
+      ]
+    }
+  }
+}

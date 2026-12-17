@@ -1,0 +1,12 @@
+---
+// P10 (f): a labeled text field for the Phase 7 account pages. INERT: it sits in no
+// <form>, so nothing is submitted, and nothing reads or stores what is typed. The phase
+// that builds accounts replaces these with its real form. Placeholder wording.
+interface Props { id: string; label: string; type?: "text" | "email" | "password"; autocomplete?: string; note?: string }
+const { id, label, type = "text", autocomplete = "off", note } = Astro.props;
+---
+<div class="ui-field sl-field">
+  <label class="ui-field-label" for={id}>{label}</label>
+  <input id={id} type={type} class="ui-search" autocomplete={autocomplete} aria-describedby={note ? `${id}-note` : undefined} />
+  {note && <p id={`${id}-note`} class="sl-field-note">{note}</p>}
+</div>

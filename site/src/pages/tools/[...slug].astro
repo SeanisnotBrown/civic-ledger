@@ -1,0 +1,28 @@
+---
+// /tools: FLAG-ONLY page (P10 increment (f)), Phase 8 "My Tools": the four anti-echo
+// tools in the §2 order, each with its entry point and its result layout (slots/ToolCard).
+// No tool exists before Phase 8 and they need an account (Phase 7), so every start
+// control is disabled, every result is in its no-data state, and the page says so at the
+// top. Filled results are on /p10-preview only, as labeled samples. A flag-off build has
+// no file here (lib/flags.ts gatedPaths). Route name and wording are proposals (README).
+import Layout from "../../components/Layout.astro";
+import PageTitle from "../../components/ui/PageTitle.astro";
+import FutureSlot from "../../components/ui/FutureSlot.astro";
+import InertNotice from "../../components/slots/InertNotice.astro";
+import ToolCard from "../../components/slots/ToolCard.astro";
+import { TOOLS } from "../../components/slots/tools";
+import { gatedPaths } from "../../lib/flags";
+
+export function getStaticPaths() {
+  return gatedPaths();
+}
+---
+<Layout title="My Tools — Civic Ledger">
+  <FutureSlot phase={8}>
+    <PageTitle lead="Four tools that put your own views next to the record, so you see where you and the other side actually differ.">My Tools</PageTitle>
+    <InertNotice what="The tools do not exist yet." />
+    <div class="sl-tools">
+      {TOOLS.map((t, i) => <ToolCard n={i + 1} tool={t} result={null} />)}
+    </div>
+  </FutureSlot>
+</Layout>

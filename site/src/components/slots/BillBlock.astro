@@ -1,0 +1,40 @@
+---
+// Phase 5 slots (P10 (f)) on the bill page that are a heading and a short list or line:
+//   kind="bundle"  what else is bundled in (§4.6): items, each with its topic if known
+//   kind="left"    what is left before it becomes law (§4.6): the remaining steps
+//   kind="odds"    odds of passage (§2 "Odds of passage"): the historical rate by stage,
+//                  always labeled an estimate, in the §2 form "of bills that reached this
+//                  step, X% became law"
+// Each takes its content as properties; null is the no-data state. Phase 5 wires them
+// (odds from data/config/odds.json). Placeholder wording except the §2 forms.
+// No <style> (CSS in styles/global.css, .sl-*).
+type Props = { uid?: string } & (
+  | { kind: "bundle"; items: { text: string; topic?: string }[] | null }
+  | { kind: "left"; steps: string[] | null; ended?: boolean }
+  | { kind: "odds"; pct: number | string | null; step?: string | null });
+const p = Astro.props as Props;
+const HEAD = { bundle: "What else is bundled in", left: "What is left before it becomes law", odds: "Odds of passage" };
+const id = `${p.uid ?? "sl"}-${p.kind}-h`;
+---
+<section class={`sl-block sl-${p.kind}`} aria-labelledby={id}>
+  <h2 id={id} class="sl-block-h">{HEAD[p.kind]}</h2>
+  {p.kind === "bundle" && (
+    p.items && p.items.length > 0 ? (
+      <ul class="sl-list">{p.items.map((it) => <li>{it.text}{it.topic && <span class="sl-list-note"> · {it.topic}</span>}</li>)}</ul>
+    ) : <p class="sl-none">Nothing listed yet.</p>
+  )}
+  {p.kind === "left" && (
+    p.ended ? <p class="sl-none">Nothing: the process has ended for this bill.</p>
+    : p.steps && p.steps.length > 0 ? (
+      <ol class="sl-list">{p.steps.map((s) => <li>{s}</li>)}</ol>
+    ) : <p class="sl-none">Not worked out yet.</p>
+  )}
+  {p.kind === "odds" && (
+    p.pct != null ? (
+      <>
+        <p class="sl-tag">An estimate</p>
+        <p class="sl-odds-line">Of bills that reached this step{p.step ? ` (${p.step})` : ""}, <strong class="tabular-nums">{p.pct}%</strong> became law.</p>
+      </>
+    ) : <p class="sl-none">No estimate yet.</p>
+  )}
+</section>

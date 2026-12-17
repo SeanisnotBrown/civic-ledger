@@ -1,0 +1,26 @@
+---
+// Phase 6 slot (P10 (f)): the logged result on an absence (§4.5: "show a trustworthy
+// reason if one exists, otherwise ask the office and log the result").
+//   kind "reason"       a reason on record, with its source
+//   kind "asked"        the office was asked, with the date; no reply yet
+//   kind "no_response"  "No response" (§4.5, exact form) after 14 days
+//   result null         the no-data state
+// The row above it already shows the stated reason or "No explanation on record." (that
+// stays as it is). Every value is a property. Placeholder wording except "No response".
+// No <style> (CSS in styles/global.css, .sl-*).
+type Result =
+  | { kind: "reason"; text: string; sourceHref: string; sourceLabel: string }
+  | { kind: "asked"; sent: string }
+  | { kind: "no_response"; sent: string };
+interface Props { result: Result | null }
+const { result } = Astro.props;
+---
+<p class="sl-absence">
+  <span class="sl-k">Logged result</span>
+  {result == null && <span class="sl-none"> No result logged for this absence.</span>}
+  {result?.kind === "reason" && (
+    <span> {result.text} <a href={result.sourceHref} class="ui-link">{result.sourceLabel}</a></span>
+  )}
+  {result?.kind === "asked" && <span class="tabular-nums"> Office asked {result.sent}. No reply yet.</span>}
+  {result?.kind === "no_response" && <span class="tabular-nums"> Office asked {result.sent}. <strong>No response</strong></span>}
+</p>

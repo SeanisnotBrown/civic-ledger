@@ -52,13 +52,18 @@ for (const v of values) {
 const peak = Math.max(1, ...bins.map((b) => b.count));
 const fmtPct = (x: number) => (Number.isInteger(x) ? `${x}` : x.toFixed(1));
 const pos = (v: number) => (((v - min) / step) / barCount) * 100;
+// AES-13 (P10 (c)): on a phone the per-bar counts and the in-between ticks crowd the
+// chart, so they are hidden below 640 px. Same bins, same scale; the legend under the
+// chart carries the count for every band, and the bars keep their exact titles.
+const PHONE_TICKS = new Set([min, 90, max]);
+const total = values.length;
 ---
-<div>
+<div class="hg" role="img" aria-label={`Attendance of ${total.toLocaleString("en-US")} graded members, in ${regular} ranges of ${fmtPct(step)} points from ${fmtPct(min)}% to ${fmtPct(max)}%, plus one bar for exactly ${fmtPct(max)}%. The counts by grade are listed below the chart.`}>
   <!-- bars -->
   <div class="flex items-end gap-1" style={`height:${maxHeight + 18}px`}>
     {bins.map((b) => (
       <div class="flex flex-1 flex-col items-center justify-end gap-1">
-        <span class="text-[11px] tabular-nums text-neutral-500 leading-none">{b.count || ""}</span>
+        <span class="hg-count text-[11px] tabular-nums text-neutral-500 leading-none">{b.count || ""}</span>
         <div
           class="w-full"
           style={`height:${(b.count / peak) * maxHeight}px;min-height:${b.count ? 2 : 0}px;background:${b.band.color};opacity:0.9;border-radius:3px 3px 0 0`}
@@ -73,9 +78,15 @@ const pos = (v: number) => (((v - min) / step) / barCount) * 100;
   <div class="relative mt-1.5 h-4 border-t border-line">
     {ticks.map((v, i) => (
       <span
-        class="absolute top-1.5 text-[10px] tabular-nums text-neutral-500"
+        class:list={["absolute top-1.5 text-[11px] tabular-nums text-neutral-500", !PHONE_TICKS.has(v) && "hg-tick-minor"]}
         style={`left:${pos(v)}%;transform:${i === 0 ? "translateX(0)" : i === ticks.length - 1 ? "translateX(-100%)" : "translateX(-50%)"}`}
       >{fmtPct(v)}</span>
     ))}
   </div>
 </div>
+
+<style>
+  @media (max-width: 639px) {
+    .hg-count, .hg-tick-minor { display: none; }
+  }
+</style>

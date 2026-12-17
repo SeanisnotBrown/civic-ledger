@@ -205,3 +205,43 @@ export const PAGES: string[] = [
   `/ms/v/${msv.roll}`,
   `/ms/b/${msv.bill}`,
 ];
+
+/** P10 (c), D3: two graded members whose rates round to the SAME whole percent but who
+ *  hold DIFFERENT letters (the real case on 2026-11-30 was E000235 at 97.01, a B, and
+ *  T000193 at 96.75, a C). Derived from data/grades/attendance.json so it never rots;
+ *  null when the dataset has no such pair (the D3 specs then skip). Also returns the
+ *  ratified bars, so a spec can check a printed rate against them. */
+export function gradeBoundaryPair(): {
+  hi: string; lo: string; bars: { grade: string; min: number }[];
+} | null {
+  const g = JSON.parse(fs.readFileSync(path.join(DATA, "grades", "attendance.json"), "utf-8"));
+  const bars = g.bands.map((b: any) => ({ grade: b.grade, min: b.min }));
+  const byRound = new Map<number, { id: string; value: number; grade: string }[]>();
+  for (const [id, e] of Object.entries<any>(g.members).sort(([a], [b]) => a.localeCompare(b))) {
+    const k = Math.round(e.value);
+    if (!byRound.has(k)) byRound.set(k, []);
+    byRound.get(k)!.push({ id, value: e.value, grade: e.grade });
+  }
+  for (const k of [...byRound.keys()].sort((a, b) => b - a)) {
+    const list = byRound.get(k)!;
+    const grades = new Set(list.map((x) => x.grade));
+    if (grades.size < 2) continue;
+    const sorted = [...list].sort((a, b) => b.value - a.value);
+    const hi = sorted[0];
+    const lo = sorted.find((x) => x.grade !== hi.grade)!;
+    return { hi: hi.id, lo: lo.id, bars };
+  }
+  return null;
+}
+
+/** P10 (d): a Senate roll call with a bill and a yea/nay tally (the first in file
+ *  order), for the widths spec and the screenshots. Derived, so it never rots. */
+export function senateRoll(): string {
+  const dir = path.join(DATA, "votes");
+  for (const f of fs.readdirSync(dir).filter((x) => x.startsWith("s-") && x.endsWith(".json")).sort()) {
+    const v = JSON.parse(fs.readFileSync(path.join(dir, f), "utf-8"));
+    const t = v.rollcall.totals ?? {};
+    if (v.rollcall.bill_id && (t.yea ?? 0) > 0 && (t.nay ?? 0) > 0 && v.member_votes.length > 0) return v.rollcall.id;
+  }
+  throw new Error("no Senate roll call with a bill and a yea/nay tally");
+}

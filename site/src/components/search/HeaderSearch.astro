@@ -1,0 +1,19 @@
+---
+// Header search field: mount point created by WP-1, owned by WP-10
+// (IMPLEMENTATIONv4.md §7.3 WP-10: "the header field costs nothing until focused").
+//
+// WP-1 shell: a plain GET form to /search, so it works with JavaScript off and loads
+// nothing. The field shows from 1280 px; below that the "Search" item in the primary
+// navigation is the way in. WP-10 replaces the body (grouped autocomplete, index
+// fetched on first focus) and keeps the `q` parameter, which /search reads.
+interface Props { id?: string }
+const { id = "header-q" } = Astro.props;
+---
+<form class="shell-search" action="/search" method="get" role="search" aria-label="Site">
+  <label class="sr-only" for={id}>Search</label>
+  <svg class="shell-search-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2" />
+    <line x1="15.5" y1="15.5" x2="21" y2="21" stroke="currentColor" stroke-width="2" stroke-linecap="square" />
+  </svg>
+  <input id={id} name="q" type="search" class="shell-search-input" placeholder="Search" autocomplete="off" />
+</form>

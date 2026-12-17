@@ -1,0 +1,44 @@
+---
+// Tally (IMPLEMENTATIONv4.md §5.1 T-2, §4.4): the counts as a line of text, and an
+// optional bar drawn from the same counts. Vote positions carry no hue (S-17): yea is
+// solid ink, nay a hatched ink tint, present and not voting outlined. The line is the
+// content; the bar repeats it and is hidden from assistive technology.
+//
+// The words are the T-2 template's: "242 Yes · 177 No · 1 Present". Present and not
+// voting appear only when non-zero. No winner is stated or implied here (§3.4).
+interface Props {
+  yea: number;
+  nay: number;
+  present?: number;
+  notVoting?: number;
+  bar?: boolean;
+  class?: string;
+}
+const { yea, nay, present = 0, notVoting = 0, bar = false, class: cls } = Astro.props;
+const n = (x: number) => x.toLocaleString("en-US");
+const parts: [string, number, string][] = [
+  ["yea", yea, "Yes"],
+  ["nay", nay, "No"],
+  ["present", present, "Present"],
+  ["not-voting", notVoting, "Not voting"],
+];
+const shown = parts.filter(([k, v]) => k === "yea" || k === "nay" || v > 0);
+const total = yea + nay + present + notVoting;
+---
+<span class:list={["ui-tally", cls]}>
+  <span class="ui-tally-line" data-figure>
+    {shown.map(([k, v, word], i) => (
+      <>
+        {i > 0 && <span class="ui-tally-sep" aria-hidden="true"> · </span>}
+        <span class={`ui-tally-n ui-tally-${k}`}><b>{n(v)}</b> {word}</span>
+      </>
+    ))}
+  </span>
+  {bar && total > 0 && (
+    <span class="ui-tally-bar" aria-hidden="true">
+      {parts.filter(([, v]) => v > 0).map(([k, v]) => (
+        <span class={`ui-tally-seg ui-tally-seg-${k}`} style={`flex-grow:${v}`}></span>
+      ))}
+    </span>
+  )}
+</span>

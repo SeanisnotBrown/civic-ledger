@@ -1,0 +1,111 @@
+---
+// The masthead (V4 WP-1; IMPLEMENTATIONv4.md §4.6, S-14; prompt §5).
+//
+// A navy band, sticky. 52 px on a phone, 64 px from 768 px, and 48 px of it stays in
+// view once the reader has scrolled 80 px. The compact state is a transform, not a
+// height change, so nothing below the header moves (CLS) and the header keeps its
+// place in the flow.
+//
+//   under 768 px   wordmark · Find my representatives (mark only) · Menu
+//   768-1023 px    wordmark · Find my representatives · Menu
+//   from 1024 px   wordmark · the six primary items · Find my representatives
+//   from 1280 px   the search field takes the place of the Search item
+//
+// The phone menu is a <details> disclosure, so every destination exists with
+// JavaScript off. Under 768 px the bottom navigation (BottomNav.astro) carries Today,
+// Congress, Politicians and Search as well.
+//
+// Flag-only places (Phases 7, 8, 11) keep the P10 hooks the flag-on suite reads:
+// `.shell-wide [data-future-slot]` items and the account control.
+import Mark from "./Mark.astro";
+import HeaderSearch from "../search/HeaderSearch.astro";
+import HeaderReps from "../reps/HeaderReps.astro";
+import AccountControl from "../slots/AccountControl.astro";
+import { TOOLS_ROUTE, ACCOUNT_ROUTES } from "../slots/routes";
+import { showFutureSlot } from "../../lib/flags";
+import { PRIMARY, SECONDARY, FIND_REPS_HREF, FIND_REPS_LABEL } from "../../lib/v4/nav";
+
+interface Props { path: string }
+const { path } = Astro.props;
+
+const isMs = path === "/ms" || path.startsWith("/ms/");
+const showStates = showFutureSlot(11);
+const statesActive = path === "/states" || path.startsWith("/states/") || isMs;
+const showTools = showFutureSlot(8);
+const showAccount = showFutureSlot(7);
+const toolsActive = path === TOOLS_ROUTE || path.startsWith(`${TOOLS_ROUTE}/`);
+const accountActive = Object.values(ACCOUNT_ROUTES).some((r) => path === r || path.startsWith(`${r}/`));
+---
+<header class="shell-header" data-shell-header>
+  <div class="shell-bar">
+    <a href="/" class="shell-wordmark">
+      <Mark />
+      <span>Civic Ledger</span>
+    </a>
+    <nav class="shell-nav" aria-label="Primary">
+      <ul class="shell-list shell-wide">
+        {PRIMARY.map((t) => (
+          <li data-nav={t.href === "/search" ? "search" : undefined}>
+            <a href={t.href} aria-current={t.match(path) ? "page" : undefined}>{t.label}</a>
+          </li>
+        ))}
+        {showStates && (
+          <li data-future-slot="11"><a href="/states" aria-current={statesActive ? "page" : undefined}>States</a></li>
+        )}
+        {showTools && (
+          <li data-future-slot="8"><a href={TOOLS_ROUTE} aria-current={toolsActive ? "page" : undefined}>My Tools</a></li>
+        )}
+      </ul>
+      <details class="shell-menu">
+        <summary><span class="shell-burger" aria-hidden="true"></span>Menu</summary>
+        <div class="shell-drop">
+          <ul class="shell-list shell-drop-reps">
+            <li><a href={FIND_REPS_HREF}>{FIND_REPS_LABEL}</a></li>
+          </ul>
+          <ul class="shell-list shell-drop-primary">
+            {PRIMARY.map((t) => (
+              <li><a href={t.href} aria-current={t.match(path) ? "page" : undefined}>{t.label}</a></li>
+            ))}
+            {showStates && (
+              <li data-future-slot="11"><a href="/states" aria-current={statesActive ? "page" : undefined}>States</a></li>
+            )}
+            {showTools && (
+              <li data-future-slot="8"><a href={TOOLS_ROUTE} aria-current={toolsActive ? "page" : undefined}>My Tools</a></li>
+            )}
+          </ul>
+          <ul class="shell-list shell-drop-secondary">
+            {SECONDARY.map((t) => <li><a href={t.href}>{t.label}</a></li>)}
+          </ul>
+        </div>
+      </details>
+    </nav>
+    <HeaderSearch />
+    <HeaderReps />
+    {showAccount && (
+      <AccountControl state="signed-out" tag="7" current={accountActive} />
+    )}
+  </div>
+</header>
+<div class="shell-sentinel" data-shell-sentinel aria-hidden="true"></div>
+
+<script>
+  // Compact header after 80 px of scroll (§4.6). An observer on a 1 px sentinel at
+  // 80 px, not a scroll listener, so scrolling does no work on the main thread.
+  const header = document.querySelector<HTMLElement>("[data-shell-header]");
+  const sentinel = document.querySelector<HTMLElement>("[data-shell-sentinel]");
+  if (header && sentinel && "IntersectionObserver" in window) {
+    new IntersectionObserver(([e]) => {
+      header.toggleAttribute("data-compact", !e.isIntersecting && e.boundingClientRect.top < 0);
+    }).observe(sentinel);
+  }
+  // Close the phone menu when the reader picks an in-page link or presses Escape.
+  const menu = document.querySelector<HTMLDetailsElement>(".shell-menu");
+  if (menu) {
+    menu.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape" && menu.open) {
+        menu.open = false;
+        menu.querySelector("summary")?.focus();
+      }
+    });
+  }
+</script>

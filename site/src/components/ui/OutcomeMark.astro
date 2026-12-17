@@ -1,0 +1,29 @@
+---
+// Outcome mark (IMPLEMENTATIONv4.md §4.4): a shape, a colour and a printed label,
+// never colour alone.
+//   passed     filled circle           failed   hollow circle with a slash
+//   scheduled  diamond                 pending  dashed circle
+//   decided    square outline, neutral: procedural questions and results that are
+//              neither (in the chamber's own words)
+// The kind comes from lib/v4/outcome.ts (WP-2), never from comparing counts. `tint`
+// sets the label on its tint ground, for a mark that needs to stand out in a row.
+import type { OutcomeKind } from "../../lib/v4/contracts";
+
+interface Props { kind: OutcomeKind; label: string; tint?: boolean; class?: string }
+const { kind, label, tint = false, class: cls } = Astro.props;
+---
+<span class:list={["ui-outcome", `ui-outcome-${kind}`, { "ui-outcome-tint": tint }, cls]} data-outcome={kind}>
+  <svg class="ui-outcome-shape" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+    {kind === "passed" && <circle cx="6" cy="6" r="5" fill="currentColor" />}
+    {kind === "failed" && (
+      <>
+        <circle cx="6" cy="6" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6" />
+        <line x1="2.6" y1="9.4" x2="9.4" y2="2.6" stroke="currentColor" stroke-width="1.6" />
+      </>
+    )}
+    {kind === "scheduled" && <path d="M6 0.8 11.2 6 6 11.2 0.8 6Z" class="ui-outcome-diamond" stroke-width="1.2" />}
+    {kind === "pending" && <circle cx="6" cy="6" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.2 1.6" />}
+    {kind === "decided" && <rect x="1.4" y="1.4" width="9.2" height="9.2" fill="none" stroke="currentColor" stroke-width="1.6" />}
+  </svg>
+  <span class="ui-outcome-label">{label}</span>
+</span>

@@ -1,0 +1,17 @@
+---
+// "Find my representatives" in the header: mount point created by WP-1, owned by WP-6
+// (IMPLEMENTATIONv4.md S-10, §7.3 WP-6 "header action panel").
+//
+// WP-1 shell: a link to section F of the homepage. On a phone the words are visually
+// hidden and the mark shows; the words stay the link's accessible name. WP-6 replaces
+// the body with its panel (the saved state and district) and keeps the link as the
+// no-script path.
+import { FIND_REPS_HREF, FIND_REPS_LABEL } from "../../lib/v4/nav";
+---
+<a href={FIND_REPS_HREF} class="shell-reps" data-shell-reps>
+  <svg class="shell-reps-icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <path d="M12 21.5s-6.5-6.2-6.5-11.2a6.5 6.5 0 0 1 13 0c0 5-6.5 11.2-6.5 11.2Z" fill="none" stroke="currentColor" stroke-width="1.9" />
+    <circle cx="12" cy="10.2" r="2.4" fill="currentColor" />
+  </svg>
+  <span class="shell-reps-text">{FIND_REPS_LABEL}</span>
+</a>

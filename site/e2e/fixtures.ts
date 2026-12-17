@@ -204,6 +204,11 @@ export const PAGES: string[] = [
   `/ms/m/${firstMsMemberId()}/1`,
   `/ms/v/${msv.roll}`,
   `/ms/b/${msv.bill}`,
+  // V4 (WP-1): the new navigation destinations and the upcoming page, as shells.
+  "/search",
+  "/votes",
+  "/accountability",
+  "/congress/upcoming",
 ];
 
 /** P10 (c), D3: two graded members whose rates round to the SAME whole percent but who

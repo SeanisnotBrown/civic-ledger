@@ -1,0 +1,52 @@
+---
+// Footer (V4 WP-1; S-14): the record's date, the sections, and the secondary links
+// (methodology, data sources, corrections, privacy, the Atom feed) that left the
+// primary navigation. On navy, like the masthead (§4.1).
+//
+// The date lines are unchanged from P10, word for word, because checks read them:
+// "Data last updated ..." (test:ms-date, a federal page), "Federal data last updated"
+// plus the Mississippi line on /ms pages (test:ms-date), and the Senate outage line
+// while data/quality/senate-outage.json exists (test:senate-notice).
+import Mark from "./Mark.astro";
+import { getManifest, getMsManifest, getSenateOutage } from "../../lib/data";
+import { formatDate, msDataLine, senateOutageLine } from "../../lib/display";
+import { PRIMARY, SECONDARY } from "../../lib/v4/nav";
+
+interface Props { path: string }
+const { path } = Astro.props;
+
+const updated = formatDate(getManifest().generated_at);
+const senateOutage = getSenateOutage();
+// COPILOT-AUTHORED, NOT REVIEWED BY SEAN (copilot call 2026-11-26, rule 0): on the
+// Mississippi pages the footer's date is the federal one, which a failed Mississippi
+// refresh no longer moves with them. So there the federal line is labeled "Federal" and
+// the Mississippi data's own date (data/state/ms/manifest.json) follows it.
+const isMs = path === "/ms" || path.startsWith("/ms/");
+const msLine = isMs ? msDataLine(getMsManifest()) : null;
+---
+<footer class="shell-footer">
+  <div class="shell-footer-in">
+    <div class="shell-footer-brand">
+      <a href="/" class="shell-wordmark shell-footer-wordmark"><Mark /><span>Civic Ledger</span></a>
+      <div class="shell-footer-data">
+        <p>{isMs ? "Federal data" : "Data"} last updated {updated}.</p>
+        {msLine && <p>{msLine}</p>}
+        {senateOutage && <p>{senateOutageLine(senateOutage)}</p>}
+      </div>
+    </div>
+    <nav class="shell-footer-nav" aria-label="Footer">
+      <div>
+        <h2 class="shell-footer-h">Sections</h2>
+        <ul class="shell-list">
+          {PRIMARY.map((t) => <li><a href={t.href}>{t.label}</a></li>)}
+        </ul>
+      </div>
+      <div>
+        <h2 class="shell-footer-h">About the record</h2>
+        <ul class="shell-list">
+          {SECONDARY.map((t) => <li><a href={t.href}>{t.label}</a></li>)}
+        </ul>
+      </div>
+    </nav>
+  </div>
+</footer>

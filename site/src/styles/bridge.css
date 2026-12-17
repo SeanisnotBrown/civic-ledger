@@ -1,0 +1,23 @@
+/* Bridge (WP-1): fixes for collisions the V4 shell causes inside page files WP-1 does
+   not own. Unlayered and last, so it wins over the moved page rules; an id or an extra
+   class beats a page's scoped selector. Every rule names the package that moves it
+   into its own file and deletes it here. */
+
+/* The phone bottom navigation (§4.6) sits at the bottom of the screen, where /federal
+   pins its compare link. Lift the link above the bar. Owner: WP-7
+   (pages/federal/index.astro, .fd-compare). */
+@media (max-width: 767px) {
+  #mb-compare.fd-compare:not([hidden]) {
+    bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px) + 16px);
+  }
+}
+
+/* The masthead is sticky (§4.6), so the /methods section index, sticky from 1024 px,
+   starts below it instead of under it. Owner: WP-13 (styles/pages/reference.css,
+   .mx-index-wide). */
+@media (min-width: 1024px) {
+  .mx-index-wide {
+    top: calc(var(--header-h) + var(--space-4));
+    max-height: calc(100vh - var(--header-h) - 2 * var(--space-4));
+  }
+}

@@ -1,0 +1,15 @@
+---
+// Tooltip (IMPLEMENTATIONv4.md §4.6, §5.1 T-9): a toggletip for a term's one- or
+// two-sentence definition. Built on <details>, so it opens by click, tap, Enter or
+// Space, works with JavaScript off, stays open until dismissed (WCAG 1.4.13), and its
+// text is in the page for search and assistive technology. Not hover-only: a phone
+// has no hover.
+//
+//   <Tooltip term="cloture">The Senate's vote to end debate on a measure.</Tooltip>
+interface Props { term: string; class?: string }
+const { term, class: cls } = Astro.props;
+---
+<details class:list={["ui-tip", cls]}>
+  <summary class="ui-tip-term">{term}</summary>
+  <span class="ui-tip-body" role="note"><slot /></span>
+</details>

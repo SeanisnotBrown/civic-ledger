@@ -1,0 +1,509 @@
+/* ===================================================================================
+   COMPONENT LIBRARY (components/ui/). V4 WP-1 restyle: 2 px corners on controls (§4.6),
+   the §4.5 type roles, figures in Source Sans 3 with tabular numerals
+   =================================================================================== */
+@layer components {
+  .ui-title {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    font-size: var(--text-title);
+    line-height: var(--lh-title);
+    letter-spacing: -0.012em;
+    color: var(--color-ink);
+    margin: 0;
+    max-width: 24ch;
+  }
+  .ui-kicker,
+  .ui-meta {
+    font: 600 var(--text-label) / 16px var(--font-sans);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-ink-2);
+    margin: 0 0 var(--space-2);
+  }
+  .ui-lead {
+    font-size: var(--text-lead);
+    line-height: var(--lh-lead);
+    color: var(--color-ink);
+    margin: var(--space-4) 0 0;
+    max-width: 60ch;
+  }
+  .ui-section-head {
+    border-top: 2px solid var(--color-ink);
+    padding-top: var(--space-3);
+    margin: 0 0 var(--space-4);
+  }
+  .ui-section-head > h2,
+  .ui-section-head > h3 {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    font-size: var(--text-section);
+    line-height: var(--lh-section);
+    letter-spacing: -0.01em;
+    color: var(--color-ink);
+    margin: 0;
+  }
+  .ui-section-head > p {
+    margin: var(--space-2) 0 0;
+    font-size: var(--text-small);
+    color: var(--color-ink-2);
+    max-width: var(--measure);
+  }
+  .ui-prose {
+    max-width: var(--measure);
+    font-size: 17px;
+    line-height: 1.65;
+    color: var(--color-ink);
+  }
+  .ui-prose > * + * {
+    margin-top: var(--space-4);
+  }
+  .ui-prose a,
+  .ui-link {
+    color: var(--color-interact);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  .ui-prose a:hover,
+  .ui-link:hover {
+    text-decoration-thickness: 2px;
+  }
+  .ui-small {
+    font-size: var(--text-small);
+    line-height: 1.5;
+    color: var(--color-ink-2);
+  }
+
+  /* Buttons: primary, secondary, selected, link. 44 px tall everywhere (AES-05). */
+  .ui-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    padding: 0 var(--space-4);
+    font: 600 15px/1.2 var(--font-sans);
+    border-radius: 2px;
+    border: 1.5px solid transparent;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .ui-btn-primary {
+    background: var(--color-interact);
+    color: var(--color-interact-ink);
+  }
+  .ui-btn-primary:hover {
+    background: color-mix(in srgb, var(--color-interact) 82%, var(--color-ink));
+  }
+  .ui-btn-secondary {
+    background: transparent;
+    color: var(--color-ink);
+    border-color: var(--color-rule-strong);
+  }
+  .ui-btn-secondary:hover {
+    border-color: var(--color-ink);
+  }
+  .ui-btn[aria-pressed="true"],
+  .ui-btn-selected {
+    background: var(--color-interact);
+    color: var(--color-interact-ink);
+    border-color: var(--color-interact);
+  }
+  .ui-btn-link {
+    padding: 0 2px;
+    background: none;
+    color: var(--color-interact);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* Fields: select and search. */
+  .ui-field-label {
+    display: block;
+    font: 600 var(--text-label) / 16px var(--font-sans);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-ink-2);
+    margin: 0 0 var(--space-2);
+  }
+  .ui-select-wrap {
+    position: relative;
+    max-width: 360px;
+  }
+  .ui-select-wrap::after {
+    content: "";
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    width: 8px;
+    height: 8px;
+    border-right: 2px solid var(--color-ink);
+    border-bottom: 2px solid var(--color-ink);
+    transform: translateY(-70%) rotate(45deg);
+    pointer-events: none;
+  }
+  .ui-select,
+  .ui-search {
+    appearance: none;
+    width: 100%;
+    min-height: 48px;
+    padding: 0 var(--space-3);
+    font: 400 16px/1.2 var(--font-sans);
+    color: var(--color-ink);
+    background: var(--color-raised);
+    border: 1px solid var(--color-rule-strong);
+    border-radius: 2px;
+  }
+  .ui-select {
+    padding-right: var(--space-6);
+  }
+  .ui-search {
+    max-width: 480px;
+  }
+  .ui-search::placeholder {
+    color: var(--color-ink-2);
+  }
+  .ui-select:hover,
+  .ui-search:hover {
+    border-color: var(--color-ink);
+  }
+
+  /* Link row: a short row of entry links, each with an optional one-line note. */
+  .ui-linkrow {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    border-top: 1px solid var(--color-rule);
+  }
+  .ui-linkrow > li {
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .ui-linkrow a {
+    display: block;
+    padding: var(--space-3) 0;
+    min-height: 44px;
+    text-decoration: none;
+    color: var(--color-ink);
+  }
+  .ui-linkrow-label {
+    font: 500 16px/1.35 var(--font-sans);
+    color: var(--color-interact);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+  }
+  .ui-linkrow-note {
+    display: block;
+    margin-top: 2px;
+    font-size: var(--text-small);
+    line-height: 1.45;
+    color: var(--color-ink-2);
+  }
+  @media (min-width: 768px) {
+    .ui-linkrow {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      column-gap: var(--space-5);
+      border-top: 0;
+    }
+    .ui-linkrow > li {
+      border-bottom: 0;
+      border-top: 2px solid var(--color-ink);
+    }
+  }
+
+  /* Statistic block: one figure, its label, its source line. */
+  .ui-stat {
+    margin: 0;
+    max-width: var(--measure);
+  }
+  .ui-stat-figure {
+    display: block;
+    font: 600 var(--text-figure) / var(--lh-figure) var(--font-sans);
+    letter-spacing: -0.01em;
+    color: var(--color-ink);
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+  .ui-stat-label {
+    display: block;
+    margin-top: var(--space-2);
+    font-size: 17px;
+    line-height: 1.5;
+    color: var(--color-ink);
+  }
+  .ui-stat-note {
+    display: block;
+    margin-top: var(--space-2);
+    font-size: var(--text-small);
+    line-height: 1.5;
+    color: var(--color-ink-2);
+  }
+
+  /* Section container and divider. */
+  .ui-section {
+    padding-top: var(--space-7);
+  }
+  .ui-section-prose > * {
+    max-width: var(--measure);
+  }
+  .ui-divider {
+    border: 0;
+    border-top: 1px solid var(--color-rule);
+    margin: var(--space-6) 0;
+  }
+  .ui-divider-strong {
+    border-top: 2px solid var(--color-ink);
+  }
+  @media (min-width: 1024px) {
+    .ui-section {
+      padding-top: var(--space-8);
+    }
+  }
+
+  /* Disclosure. */
+  .ui-disclosure {
+    border-top: 1px solid var(--color-rule);
+    border-bottom: 1px solid var(--color-rule);
+    max-width: var(--measure);
+  }
+  .ui-disclosure > summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 48px;
+    font: 500 16px/1.35 var(--font-sans);
+    color: var(--color-ink);
+    cursor: pointer;
+  }
+  .ui-disclosure > summary::-webkit-details-marker {
+    display: none;
+  }
+  .ui-disclosure > summary::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    flex: none;
+    border-right: 2px solid var(--color-interact);
+    border-bottom: 2px solid var(--color-interact);
+    transform: rotate(-45deg);
+    transition: transform 0.15s;
+  }
+  .ui-disclosure[open] > summary::before {
+    transform: rotate(45deg);
+  }
+  .ui-disclosure-body {
+    padding: 0 0 var(--space-4) calc(8px + var(--space-3));
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--color-ink);
+  }
+
+  /* The empty outline that marks a reserved future slot (flag-on builds only). */
+  .ui-slot-outline {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 64px;
+    padding: var(--space-3);
+    border: 2px dashed var(--color-rule-strong);
+    border-radius: 2px;
+    color: var(--color-ink-2);
+  }
+  .ui-slot-label {
+    font: 500 var(--text-meta) / 1.3 var(--font-sans);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+}
+
+/* Article template (moved verbatim from the REFERENCE PAGES section; components/ui/Article.astro). */
+@layer components {
+  /* ---- Article template (AES-31): /pairing, /corrections, /privacy, 404 ---- */
+  .ui-article {
+    max-width: var(--measure);
+  }
+  .ui-article-sec {
+    margin-top: var(--space-7);
+  }
+  .ui-article .ui-pagetitle + .ui-article-sec {
+    margin-top: var(--space-6);
+  }
+  .ui-article .ui-lead {
+    max-width: var(--measure);
+  }
+  .ui-article-lede {
+    margin-top: var(--space-4);
+  }
+  .ui-article-rule {
+    margin: var(--space-7) 0 var(--space-4);
+  }
+  .ui-article-foot {
+    padding-bottom: var(--space-2);
+  }
+  .ui-article-foot a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  /* Lists and code inside running text: one indent, one rhythm, on every reference page. */
+  :is(.ui-article, .mx-body) .ui-prose ul {
+    list-style: disc;
+    padding-left: 1.25em;
+  }
+  :is(.ui-article, .mx-body) .ui-prose li + li {
+    margin-top: var(--space-3);
+  }
+  :is(.ui-article, .mx-body) .ui-prose li::marker {
+    color: var(--color-ink-2);
+  }
+  :is(.ui-article, .mx-body) .ui-prose code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.9em;
+    padding: 1px 4px;
+    background: var(--color-illus);
+    border-radius: 2px;
+    overflow-wrap: anywhere;
+  }
+  :is(.ui-article, .mx-body) .ui-prose strong {
+    font-weight: 600;
+  }
+  .ui-article .ui-lead code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.9em;
+  }
+
+}
+
+/* ===================================================================================
+   V4 PRIMITIVES (WP-1): MetaLabel, OutcomeMark, Tally, Tooltip, Badge.
+   =================================================================================== */
+@layer components {
+  /* Meta label (§4.5) */
+  .ui-label {
+    font: 600 var(--text-label) / 16px var(--font-sans);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  /* Vote-class badge: squared, neutral */
+  .ui-badge {
+    display: inline-block;
+    padding: 2px 6px;
+    font: 600 var(--text-label) / 16px var(--font-sans);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+    background: var(--sunk);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+
+  /* Outcome mark (§4.4): shape + colour + label */
+  .ui-outcome {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font: 600 var(--text-small) / 1.2 var(--font-sans);
+    white-space: nowrap;
+  }
+  .ui-outcome-shape {
+    flex: none;
+  }
+  .ui-outcome-passed { color: var(--passed); }
+  .ui-outcome-failed { color: var(--failed); }
+  .ui-outcome-scheduled { color: var(--scheduled); }
+  .ui-outcome-pending { color: var(--pending); }
+  .ui-outcome-decided { color: var(--decided); }
+  .ui-outcome-diamond {
+    fill: var(--scheduled-fill);
+    stroke: var(--scheduled);
+  }
+  .ui-outcome-tint {
+    padding: 3px 8px 3px 6px;
+    border-radius: 2px;
+  }
+  .ui-outcome-tint.ui-outcome-passed { background: var(--passed-tint); }
+  .ui-outcome-tint.ui-outcome-failed { background: var(--failed-tint); }
+  .ui-outcome-tint.ui-outcome-scheduled { background: var(--scheduled-tint); }
+  .ui-outcome-tint.ui-outcome-pending { background: var(--pending-tint); }
+  .ui-outcome-tint.ui-outcome-decided { background: var(--sunk); }
+
+  /* Tally (T-2) and its bar: ink and pattern only (S-17) */
+  .ui-tally {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+  .ui-tally-line {
+    font-size: var(--text-small);
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+  .ui-tally-line b {
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .ui-tally-bar {
+    display: flex;
+    gap: 2px;
+    height: 8px;
+    width: 100%;
+    min-width: 120px;
+  }
+  .ui-tally-seg {
+    flex-basis: 0;
+    min-width: 2px;
+  }
+  .ui-tally-seg-yea {
+    background: var(--ink);
+  }
+  .ui-tally-seg-nay {
+    background: repeating-linear-gradient(135deg, var(--ink-3) 0 2px, transparent 2px 5px);
+    box-shadow: inset 0 0 0 1px var(--ink-3);
+  }
+  .ui-tally-seg-present,
+  .ui-tally-seg-not-voting {
+    box-shadow: inset 0 0 0 1px var(--rule-strong);
+  }
+
+  /* Tooltip (toggletip on <details>) */
+  .ui-tip {
+    position: relative;
+    display: inline;
+  }
+  .ui-tip-term {
+    display: inline;
+    list-style: none;
+    cursor: help;
+    text-decoration: underline dotted;
+    text-decoration-color: var(--ink-3);
+    text-underline-offset: 3px;
+  }
+  .ui-tip-term::-webkit-details-marker {
+    display: none;
+  }
+  .ui-tip[open] .ui-tip-term {
+    color: var(--accent);
+  }
+  .ui-tip-body {
+    position: absolute;
+    left: 0;
+    top: calc(100% + 6px);
+    z-index: 30;
+    width: max-content;
+    max-width: min(320px, 80vw);
+    padding: var(--space-3);
+    font: 400 var(--text-small) / 20px var(--font-sans);
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--rule-strong);
+    border-radius: 2px;
+    box-shadow: var(--shadow-pop);
+  }
+}

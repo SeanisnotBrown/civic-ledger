@@ -238,3 +238,38 @@ have no bill file, 11 of them low House numbers of the 119th (H.R. 2-19) that
 the House reserves for its leadership and that have no action on the record. On 11-28 the gap ran the other way. Neither number is wrong. If you
 want the two lines to match, that is a separate choice: one total for both, or a
 few words saying what each one counts.
+
+---
+
+## Part 3. Schedule defaults (WP-5, branch `v4-wp5-schedule`)
+
+Written by the WP-5 build session. Nobody is waiting: each default is in place and can be
+undone. None changes a fact; they decide how a fact is worded or shown.
+
+#### WP5-1. A Senate hearing the Library of Congress does not list
+The Senate's own hearings list has no "confirmed" or "canceled" field. When the Library of
+Congress also lists the hearing, its status is used. When it does not (today: one hearing,
+the Helsinki Commission on Dec 17), the hearing is shown as **Tentative**, with the line
+"The Senate's hearings list carries no status".
+- **A (default taken).** Tentative, with that line. *Never claims more than the source says.*
+- B. Leave such hearings off. *Shorter list; a real hearing the Senate announced goes missing.*
+
+#### WP5-2. Postponed and canceled meetings
+They stay in the list, struck through, with the word "Postponed" or "Canceled" beside a
+plain grey square (the "neither passed nor failed" mark).
+- **A (default taken).** As described. *Nothing disappears silently; grey reads as "off".*
+- B. A red mark instead. *Stands out more; red elsewhere on the site means "failed".*
+
+#### WP5-3. The House "this week" list on the Today and Tomorrow views
+The House list gives no day, so its measures appear only under "This week"; the Today and
+Tomorrow views say how many measures the week's list names and that it gives no day.
+- **A (default taken).** As described. *Never implies a bill comes up on a given day.*
+- B. Also list them under Today. *Fuller-looking day view; suggests timing nobody published.*
+
+#### WP5-4. How far back the committee-meeting list is read
+The Library of Congress list can only be searched by when a meeting was last updated, not
+by when it is held. The run reads the last 30 days of updates (about 260 meetings, about
+5 minutes the first night, under a minute after).
+- **A (default taken).** 30 days. *A meeting announced more than 30 days ahead and never
+  updated since would be missed; how often that happens has not been measured.*
+- B. 90 days. *Safer; about three times the first-night reading time.*

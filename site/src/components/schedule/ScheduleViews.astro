@@ -1,0 +1,195 @@
+---
+// The schedule in four views, House and Senate side by side (prompt §6 E; IMPLEMENTATIONv4.md
+// §3.2 E, §3.3; WP-5). Used by homepage section E (compact) and /congress/upcoming (full).
+//
+// The built page prints dates, never "Today": a nightly build cannot know the reader's
+// day. A script adds "Today", "Tomorrow", "This week" or "Next week" to a view's label
+// only when the reader's own Eastern date makes the word true (§3.2 C rule), turns the
+// stacked views into tabs, and shows the stale line when the read is older than 36 hours
+// on the reader's clock. With JavaScript off every view is listed in order.
+import ChamberColumn from "./ChamberColumn.astro";
+import {
+  OFFICIAL_LINKS, STALE_HOURS, convenedLine, easternDate, getSchedule, isStale, readLabel, shortDate,
+  views,
+} from "../../lib/v4/schedule";
+
+interface Props {
+  /** Prefix for element ids, so two instances never collide. */
+  idPrefix: string;
+  /** Rows per block (homepage); unset shows every item. */
+  limit?: number;
+  /** The full schedule page, linked from a capped block. */
+  moreHref?: string;
+  /** Heading level of each view's title; each chamber's name is one level below. */
+  headingLevel?: 2 | 3;
+}
+const { idPrefix, limit, moreHref, headingLevel = 3 } = Astro.props;
+const schedule = getSchedule();
+const vs = schedule ? views(schedule) : [];
+const staleAtBuild = schedule ? isStale(schedule) : false;
+const log = schedule?.house_floor_log ?? null;
+const convened = convenedLine(log);
+const H = headingLevel === 2 ? "h2" : "h3";
+const weekPanelId = (week: string) => `${idPrefix}-view-${vs.find((v) => v.kind === "week" && v.week === week)?.key ?? "week0"}`;
+---
+{schedule === null ? (
+  <div class="sch-none" data-schedule-empty="no-schedule">
+    <p>Civic Ledger does not carry the House and Senate schedules yet. The chambers publish them here:</p>
+    <ul class="sch-official">
+      <li><a href={OFFICIAL_LINKS.houseFloor.href}>{OFFICIAL_LINKS.houseFloor.label}</a> <span class="ui-small">{OFFICIAL_LINKS.houseFloor.publisher}</span></li>
+      <li><a href={OFFICIAL_LINKS.senateFloor.href}>{OFFICIAL_LINKS.senateFloor.label}</a> <span class="ui-small">{OFFICIAL_LINKS.senateFloor.publisher}</span></li>
+    </ul>
+  </div>
+) : (
+  <div class="sch" data-schedule data-schedule-fetched={schedule.fetched_at} data-stale-hours={STALE_HOURS}>
+    <p class="sch-read">
+      From the official House and Senate schedules, {readLabel(schedule.fetched_at)}.
+      Each item links to its source.
+    </p>
+    <p class="sch-stale" data-schedule-stale hidden={!staleAtBuild}>
+      These schedules were last read on {shortDate(easternDate(schedule.fetched_at))}, more
+      than {STALE_HOURS} hours ago. They may have changed since; check the source linked on
+      each item.
+    </p>
+
+    {log && (convened || log.adjourn_to_meet_text) && (
+      <figure class="sch-log" data-schedule-floor-log>
+        {convened && <p class="sch-log-line">{convened}.</p>}
+        {log.adjourn_to_meet_text && (
+          <blockquote class="sch-log-quote"><p>“{log.adjourn_to_meet_text}”</p></blockquote>
+        )}
+        <figcaption class="ui-small">
+          <a href={log.source_url}>{log.source_publisher}, floor log for {shortDate(log.legislative_day)}</a>
+          {" "}· {readLabel(log.fetched_at)}
+        </figcaption>
+      </figure>
+    )}
+
+    <div class="sch-tabs" role="tablist" aria-label="Period" data-schedule-tabs hidden>
+      {vs.map((v, i) => (
+        <button
+          type="button"
+          role="tab"
+          id={`${idPrefix}-tab-${v.key}`}
+          aria-controls={`${idPrefix}-view-${v.key}`}
+          aria-selected={i === 0 ? "true" : "false"}
+          tabindex={i === 0 ? 0 : -1}
+          data-schedule-tab={v.key}
+          data-relative={JSON.stringify(v.relative)}
+          data-short={v.short}
+        ><span data-schedule-label>{v.label}</span></button>
+      ))}
+    </div>
+
+    {vs.map((v) => (
+      <section
+        class="sch-view"
+        id={`${idPrefix}-view-${v.key}`}
+        data-schedule-view={v.key}
+        aria-labelledby={`${idPrefix}-view-${v.key}-h`}
+      >
+        <H class="sch-view-title" id={`${idPrefix}-view-${v.key}-h`} data-relative={JSON.stringify(v.relative)} data-short={v.short}>
+          <span data-schedule-label>{v.label}</span>
+        </H>
+        <div class="sch-columns">
+          <ChamberColumn schedule={schedule} view={v} chamber="house" limit={limit} moreHref={moreHref && `${moreHref}#upcoming-view-${v.key}`} weekPanelId={weekPanelId(v.week)} headingLevel={headingLevel === 2 ? 3 : 4} />
+          <ChamberColumn schedule={schedule} view={v} chamber="senate" limit={limit} moreHref={moreHref && `${moreHref}#upcoming-view-${v.key}`} weekPanelId={weekPanelId(v.week)} headingLevel={headingLevel === 2 ? 3 : 4} />
+        </div>
+      </section>
+    ))}
+  </div>
+)}
+
+<script>
+  // Progressive enhancement: relative words, tabs, the stale line. Reads nothing but the
+  // page and the reader's clock; stores nothing.
+  const easternToday = (): string => {
+    const parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit",
+    }).formatToParts(new Date());
+    const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
+    return `${get("year")}-${get("month")}-${get("day")}`;
+  };
+
+  type Rel = { word: string; days: string[] };
+  const wordFor = (el: Element, today: string): string | null => {
+    try {
+      const rel = JSON.parse(el.getAttribute("data-relative") ?? "[]") as Rel[];
+      return rel.find((r) => r.days.includes(today))?.word ?? null;
+    } catch {
+      return null;
+    }
+  };
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-schedule]")) {
+    const today = easternToday();
+
+    // 1. Relative words, only where true for this reader.
+    for (const el of root.querySelectorAll("[data-relative]")) {
+      const word = wordFor(el, today);
+      const label = el.querySelector("[data-schedule-label]");
+      if (word && label && !label.textContent?.startsWith(word)) {
+        label.textContent = `${word} · ${el.getAttribute("data-short") ?? label.textContent}`;
+      }
+    }
+
+    // 2. Stale on the reader's clock.
+    const fetched = Date.parse(root.dataset.scheduleFetched ?? "");
+    const limit = Number(root.dataset.staleHours ?? "36") * 3600_000;
+    if (!Number.isNaN(fetched) && Date.now() - fetched > limit) {
+      root.querySelector<HTMLElement>("[data-schedule-stale]")?.removeAttribute("hidden");
+    }
+
+    // 3. Tabs.
+    const tablist = root.querySelector<HTMLElement>("[data-schedule-tabs]");
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>("[data-schedule-tab]")];
+    const panels = [...root.querySelectorAll<HTMLElement>("[data-schedule-view]")];
+    if (!tablist || tabs.length === 0) continue;
+    const select = (key: string, focus = false) => {
+      for (const tab of tabs) {
+        const on = tab.dataset.scheduleTab === key;
+        tab.setAttribute("aria-selected", on ? "true" : "false");
+        tab.tabIndex = on ? 0 : -1;
+        if (on && focus) tab.focus();
+      }
+      for (const panel of panels) {
+        const on = panel.dataset.scheduleView === key;
+        panel.hidden = !on;
+        if (on) panel.setAttribute("role", "tabpanel");
+      }
+    };
+    tablist.hidden = false;
+    root.classList.add("sch-tabbed");
+    for (const panel of panels) {
+      panel.setAttribute("aria-labelledby", `${panel.id.replace("-view-", "-tab-")}`);
+    }
+    // Default: the first view whose relative word is true today; else the first week view.
+    const initial = tabs.find((t) => wordFor(t, today))?.dataset.scheduleTab ?? "week0";
+    const fromHash = panels.find((p) => `#${p.id}` === window.location.hash)?.dataset.scheduleView;
+    select(fromHash ?? initial);
+    tablist.addEventListener("click", (e) => {
+      const tab = (e.target as Element).closest<HTMLButtonElement>("[data-schedule-tab]");
+      if (tab?.dataset.scheduleTab) select(tab.dataset.scheduleTab);
+    });
+    tablist.addEventListener("keydown", (e) => {
+      const i = tabs.findIndex((t) => t.getAttribute("aria-selected") === "true");
+      let next = -1;
+      if (e.key === "ArrowRight") next = (i + 1) % tabs.length;
+      else if (e.key === "ArrowLeft") next = (i - 1 + tabs.length) % tabs.length;
+      else if (e.key === "Home") next = 0;
+      else if (e.key === "End") next = tabs.length - 1;
+      if (next < 0) return;
+      e.preventDefault();
+      const key = tabs[next].dataset.scheduleTab;
+      if (key) select(key, true);
+    });
+    for (const link of root.querySelectorAll<HTMLAnchorElement>("[data-schedule-goto]")) {
+      link.addEventListener("click", (e) => {
+        const target = panels.find((p) => p.id === link.dataset.scheduleGoto);
+        if (!target?.dataset.scheduleView) return;
+        e.preventDefault();
+        select(target.dataset.scheduleView, true);
+      });
+    }
+  }
+</script>

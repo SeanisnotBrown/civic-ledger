@@ -1,0 +1,65 @@
+---
+// One schedule item (IMPLEMENTATIONv4.md §5.1 T-8, §3.3; WP-5). The status mark and its
+// printed label, then the day and time when the source gives them, the official title,
+// the committee or measure, and the source with the date Civic Ledger read it. An
+// Expected House item shows no day or time: the House list carries none. A postponed or
+// canceled meeting stays in the list, struck through, with its label.
+import OutcomeMark from "../ui/OutcomeMark.astro";
+import { billLabel } from "../../lib/display";
+import {
+  STATUS_LABEL, STATUS_MARK, billLink, dayLabel, isCalledOff, readLabel, shortDate, timeLabel,
+  type ScheduleRecord,
+} from "../../lib/v4/schedule";
+
+interface Props { item: ScheduleRecord; showDay?: boolean }
+const { item, showDay = false } = Astro.props;
+
+const off = isCalledOff(item);
+const time = timeLabel(item.starts_at);
+const day = item.starts_at && item.kind !== "non_session" ? dayLabel(item.starts_at) : null;
+const measureLink = item.bill_ids.length ? billLink(item.bill_ids[0]) : null;
+const related = item.kind === "committee"
+  ? item.bill_ids.map((id) => ({ id, link: billLink(id) }))
+  : [];
+const period = item.kind === "non_session" && item.starts_at
+  ? (item.ends_on && item.ends_on !== item.starts_at
+      ? `${shortDate(item.starts_at)} – ${shortDate(item.ends_on)}`
+      : shortDate(item.starts_at))
+  : null;
+---
+<li
+  class:list={["sch-item", `sch-item-${item.kind}`, { "sch-item-off": off }]}
+  data-schedule-item={item.id}
+  data-status={item.status}
+>
+  <p class="sch-item-meta">
+    <OutcomeMark kind={STATUS_MARK[item.status]} label={STATUS_LABEL[item.status]} tint={off} />
+    {item.status_note && <span class="sch-item-note">{item.status_note}</span>}
+    {item.kind === "floor" && <span>May be considered the week of {shortDate(item.week_of)}</span>}
+    {period && <span>{period}</span>}
+    {showDay && day && <span>{day}</span>}
+    {time && <span class="sch-item-time">{time}</span>}
+    {item.kind === "floor" && item.measure && (
+      measureLink
+        ? <a class="sch-item-measure" href={measureLink.href}>{item.measure}</a>
+        : <span class="sch-item-measure">{item.measure}</span>
+    )}
+  </p>
+  <p class="sch-item-title">{off ? <s>{item.title_official}</s> : item.title_official}</p>
+  {(item.committee || item.location || item.meeting_type) && (
+    <p class="sch-item-detail">
+      {[item.committee, item.meeting_type, item.location].filter(Boolean).join(" · ")}
+    </p>
+  )}
+  {related.length > 0 && (
+    <p class="sch-item-detail">
+      Related: {related.map((r, i) => (
+        <>{i > 0 && ", "}{r.link ? <a href={r.link.href}>{billLabel(r.id)}</a> : <span>{billLabel(r.id)}</span>}</>
+      ))}
+    </p>
+  )}
+  <p class="sch-item-source">
+    <a href={item.source_url} data-schedule-source>{item.source_publisher}</a>
+    <span data-schedule-fetched={item.fetched_at}>{readLabel(item.fetched_at)}</span>
+  </p>
+</li>

@@ -470,6 +470,15 @@
     },
     {
       "became_law": false,
+      "bill_id": "hr1437-118",
+      "congress": 118,
+      "enacted_action": null,
+      "introduced_date": "2023-11-15",
+      "source_url": "https://www.congress.gov/bill/118th-congress/house-bill/1437",
+      "title": "Black Vulture Relief Act of 2024"
+    },
+    {
+      "became_law": false,
       "bill_id": "hr146-118",
       "congress": 118,
       "enacted_action": null,
@@ -701,15 +710,6 @@
       "introduced_date": "2026-06-30",
       "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/1787",
       "title": "Roberto Clemente Commemorative Coin Act"
-    },
-    {
-      "became_law": false,
-      "bill_id": "hr1822-118",
-      "congress": 118,
-      "enacted_action": null,
-      "introduced_date": "2023-11-15",
-      "source_url": "https://www.congress.gov/bill/118th-congress/house-bill/1822",
-      "title": "PLUS for Veterans Act of 2023"
     },
     {
       "became_law": false,
@@ -1294,7 +1294,7 @@
       "enacted_action": null,
       "introduced_date": "2025-05-20",
       "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/3514",
-      "title": "Improving Seniors’ Timely Access to Care Act of 2025"
+      "title": "Improving Seniors’ Timely Access to Care Act of 2026"
     },
     {
       "became_law": false,
@@ -1322,6 +1322,15 @@
       "introduced_date": "2025-01-13",
       "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/354",
       "title": "Small Business Growth Act"
+    },
+    {
+      "became_law": false,
+      "bill_id": "hr3545-119",
+      "congress": 119,
+      "enacted_action": null,
+      "introduced_date": "2026-12-15",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/3545",
+      "title": "TEENS Act"
     },
     {
       "became_law": false,
@@ -2306,6 +2315,15 @@
     },
     {
       "became_law": false,
+      "bill_id": "hr6466-119",
+      "congress": 119,
+      "enacted_action": null,
+      "introduced_date": "2026-12-14",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/6466",
+      "title": "Forced Abortion Prevention and Accountability Act"
+    },
+    {
+      "became_law": false,
       "bill_id": "hr6485-118",
       "congress": 118,
       "enacted_action": null,
@@ -2411,6 +2429,15 @@
       "introduced_date": "2025-01-28",
       "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/682",
       "title": "Heartbeat Protection Act of 2025"
+    },
+    {
+      "became_law": false,
+      "bill_id": "hr685-119",
+      "congress": 119,
+      "enacted_action": null,
+      "introduced_date": "2026-12-14",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/685",
+      "title": "SAVE Moms and Babies Act of 2025"
     },
     {
       "became_law": false,
@@ -3341,7 +3368,7 @@
     }
   ],
   "lifetime_counts": {
-    "cosponsored": 977,
+    "cosponsored": 980,
     "sponsored": 110
   },
   "member_id": "S001199",
@@ -3456,10 +3483,10 @@
       "title": "Medicare Home Health Accessibility Act"
     },
     {
-      "became_law": false,
+      "became_law": true,
       "bill_id": "hr2347-119",
       "congress": 119,
-      "enacted_action": null,
+      "enacted_action": "Became Public Law No: 119-155.",
       "introduced_date": "2025-03-25",
       "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/2347",
       "title": "Bipartisan American Affordability and Jobs Act of 2026"

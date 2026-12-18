@@ -326,9 +326,18 @@
     },
     {
       "became_law": false,
-      "bill_id": "hr1155-119",
+      "bill_id": "hr11171-119",
       "congress": 119,
       "enacted_action": null,
+      "introduced_date": "2026-12-02",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/11171",
+      "title": "John Wayne Airport Preservation Act"
+    },
+    {
+      "became_law": true,
+      "bill_id": "hr1155-119",
+      "congress": 119,
+      "enacted_action": "Became Public Law No: 119-157.",
       "introduced_date": "2025-02-13",
       "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/1155",
       "title": "Recovery of Stolen Checks Act"
@@ -514,13 +523,13 @@
       "title": "Hearing Protection Act"
     },
     {
-      "became_law": false,
+      "became_law": true,
       "bill_id": "hr1520-119",
       "congress": 119,
-      "enacted_action": null,
+      "enacted_action": "Became Public Law No: 119-163.",
       "introduced_date": "2025-02-24",
       "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/1520",
-      "title": "Charlotte Woodward Organ Transplant Discrimination Prevention Act"
+      "title": "Further Continuing Appropriations, Legislative Branch, Military Construction and Veterans Affairs, and Extensions Act, 2027"
     },
     {
       "became_law": true,
@@ -2347,7 +2356,7 @@
       "enacted_action": null,
       "introduced_date": "2026-08-03",
       "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/9250",
-      "title": "Great American Outdoors Act 250"
+      "title": "America the Beautiful Act"
     },
     {
       "became_law": false,
@@ -2702,6 +2711,15 @@
     },
     {
       "became_law": false,
+      "bill_id": "hres1688-119",
+      "congress": 119,
+      "enacted_action": null,
+      "introduced_date": "2026-12-09",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-resolution/1688",
+      "title": "Honoring the life and legacy of John Wayne, recognizing his enduring contributions to the cultural heritage of the United States, and expressing disappointment in the decision to remove his name from the Orange County, California, airport."
+    },
+    {
+      "became_law": false,
       "bill_id": "hres254-119",
       "congress": 119,
       "enacted_action": null,
@@ -2999,7 +3017,7 @@
     }
   ],
   "lifetime_counts": {
-    "cosponsored": 2497,
+    "cosponsored": 2499,
     "sponsored": 403
   },
   "member_id": "I000056",

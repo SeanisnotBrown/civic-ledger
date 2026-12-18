@@ -470,6 +470,15 @@
     },
     {
       "became_law": false,
+      "bill_id": "hr11172-119",
+      "congress": 119,
+      "enacted_action": null,
+      "introduced_date": "2026-12-04",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/11172",
+      "title": "National Fire Apparatus Assessment Act"
+    },
+    {
+      "became_law": false,
       "bill_id": "hr1147-118",
       "congress": 118,
       "enacted_action": null,
@@ -2351,6 +2360,15 @@
     },
     {
       "became_law": false,
+      "bill_id": "hr3028-119",
+      "congress": 119,
+      "enacted_action": null,
+      "introduced_date": "2026-12-02",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/3028",
+      "title": "Duty Drawback Clarification Act"
+    },
+    {
+      "became_law": false,
       "bill_id": "hr304-118",
       "congress": 118,
       "enacted_action": null,
@@ -2779,7 +2797,7 @@
       "enacted_action": null,
       "introduced_date": "2025-05-20",
       "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/3514",
-      "title": "Improving Seniors’ Timely Access to Care Act of 2025"
+      "title": "Improving Seniors’ Timely Access to Care Act of 2026"
     },
     {
       "became_law": false,
@@ -6091,7 +6109,7 @@
       "enacted_action": null,
       "introduced_date": "2026-06-15",
       "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/9237",
-      "title": "Take Care of America's Veterans Act"
+      "title": "Major Richard Star Take Care of America’s Veterans Act"
     },
     {
       "became_law": false,
@@ -6100,7 +6118,7 @@
       "enacted_action": null,
       "introduced_date": "2026-06-29",
       "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/9250",
-      "title": "Great American Outdoors Act 250"
+      "title": "America the Beautiful Act"
     },
     {
       "became_law": false,
@@ -6328,10 +6346,10 @@
       "title": "Keep Our Streets Safe Act of 2024"
     },
     {
-      "became_law": false,
+      "became_law": true,
       "bill_id": "hr973-119",
       "congress": 119,
-      "enacted_action": null,
+      "enacted_action": "Became Public Law No: 119-156.",
       "introduced_date": "2025-03-14",
       "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/973",
       "title": "Setting Consumer Standards for Lithium-Ion Batteries Act"
@@ -7535,8 +7553,8 @@
     }
   ],
   "lifetime_counts": {
-    "cosponsored": 1158,
-    "sponsored": 141
+    "cosponsored": 1160,
+    "sponsored": 143
   },
   "member_id": "M000317",
   "source_url": "https://api.congress.gov/v3/member/M000317/sponsored-legislation",
@@ -7615,6 +7633,15 @@
     },
     {
       "became_law": false,
+      "bill_id": "hr11185-119",
+      "congress": 119,
+      "enacted_action": null,
+      "introduced_date": "2026-12-02",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/11185",
+      "title": "Congressional Background Check Act"
+    },
+    {
+      "became_law": false,
       "bill_id": "hr1129-119",
       "congress": 119,
       "enacted_action": null,
@@ -7633,9 +7660,18 @@
     },
     {
       "became_law": false,
-      "bill_id": "hr1155-119",
+      "bill_id": "hr11451-119",
       "congress": 119,
       "enacted_action": null,
+      "introduced_date": "2026-12-15",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/11451",
+      "title": "To prohibit the offset of State employee pension payments on the basis of insurance benefits received under title II of the Social Security Act."
+    },
+    {
+      "became_law": true,
+      "bill_id": "hr1155-119",
+      "congress": 119,
+      "enacted_action": "Became Public Law No: 119-157.",
       "introduced_date": "2025-02-10",
       "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/1155",
       "title": "Recovery of Stolen Checks Act"

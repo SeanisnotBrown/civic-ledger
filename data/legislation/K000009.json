@@ -317,6 +317,15 @@
     },
     {
       "became_law": false,
+      "bill_id": "hr10770-119",
+      "congress": 119,
+      "enacted_action": null,
+      "introduced_date": "2026-12-04",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/10770",
+      "title": "340B Rebate Model Delay Act"
+    },
+    {
+      "became_law": false,
       "bill_id": "hr10828-119",
       "congress": 119,
       "enacted_action": null,
@@ -395,6 +404,15 @@
       "introduced_date": "2025-08-15",
       "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/1151",
       "title": "Freedom to Invest in Tomorrow’s Workforce Act"
+    },
+    {
+      "became_law": false,
+      "bill_id": "hr11547-119",
+      "congress": 119,
+      "enacted_action": null,
+      "introduced_date": "2026-12-17",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/11547",
+      "title": "To amend the Federal Election Campaign Act of 1971 to modify the prohibition on contributions by government contractors."
     },
     {
       "became_law": false,
@@ -1655,6 +1673,15 @@
       "introduced_date": "2025-05-20",
       "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/3505",
       "title": "Barriers to Suicide Act of 2025"
+    },
+    {
+      "became_law": false,
+      "bill_id": "hr3514-119",
+      "congress": 119,
+      "enacted_action": null,
+      "introduced_date": "2026-12-02",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/3514",
+      "title": "Improving Seniors’ Timely Access to Care Act of 2026"
     },
     {
       "became_law": false,
@@ -3247,7 +3274,7 @@
       "enacted_action": null,
       "introduced_date": "2026-07-30",
       "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/9250",
-      "title": "Great American Outdoors Act 250"
+      "title": "America the Beautiful Act"
     },
     {
       "became_law": false,
@@ -4286,12 +4313,21 @@
     }
   ],
   "lifetime_counts": {
-    "cosponsored": 10258,
-    "sponsored": 519
+    "cosponsored": 10261,
+    "sponsored": 520
   },
   "member_id": "K000009",
   "source_url": "https://api.congress.gov/v3/member/K000009/sponsored-legislation",
   "sponsored": [
+    {
+      "became_law": false,
+      "bill_id": "hconres129-119",
+      "congress": 119,
+      "enacted_action": null,
+      "introduced_date": "2026-12-11",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-concurrent-resolution/129",
+      "title": "Recognizing the mission, contributions, and achievements of the American Folklife Center in the Library of Congress in preserving, supporting, revitalizing, and disseminating American folklife for the American people, on the occasion of the American Folklife Center's 50th anniversary."
+    },
     {
       "became_law": false,
       "bill_id": "hr10382-119",

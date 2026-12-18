@@ -3620,12 +3620,30 @@
     },
     {
       "became_law": false,
+      "bill_id": "s5883-119",
+      "congress": 119,
+      "enacted_action": null,
+      "introduced_date": "2026-12-09",
+      "source_url": "https://www.congress.gov/bill/119th-congress/senate-bill/5883",
+      "title": "United States Postal Service Shipping Equity Act"
+    },
+    {
+      "became_law": false,
       "bill_id": "s589-119",
       "congress": 119,
       "enacted_action": null,
       "introduced_date": "2025-02-13",
       "source_url": "https://www.congress.gov/bill/119th-congress/senate-bill/589",
       "title": "SAD Act"
+    },
+    {
+      "became_law": false,
+      "bill_id": "s5899-119",
+      "congress": 119,
+      "enacted_action": null,
+      "introduced_date": "2026-12-10",
+      "source_url": "https://www.congress.gov/bill/119th-congress/senate-bill/5899",
+      "title": "A bill to improve mechanisms for reporting on and addressing incidents of civilian harm in connection with United States military operations, and for other purposes."
     },
     {
       "became_law": false,
@@ -3653,6 +3671,15 @@
       "introduced_date": "2025-02-13",
       "source_url": "https://www.congress.gov/bill/119th-congress/senate-bill/597",
       "title": "Age 21 Act"
+    },
+    {
+      "became_law": false,
+      "bill_id": "s6017-119",
+      "congress": 119,
+      "enacted_action": null,
+      "introduced_date": "2026-12-16",
+      "source_url": "https://www.congress.gov/bill/119th-congress/senate-bill/6017",
+      "title": "A bill to strengthen and enhance the congressional power of the purse, and for other purposes."
     },
     {
       "became_law": false,
@@ -5807,8 +5834,8 @@
     }
   ],
   "lifetime_counts": {
-    "cosponsored": 6439,
-    "sponsored": 1210
+    "cosponsored": 6442,
+    "sponsored": 1211
   },
   "member_id": "M001111",
   "source_url": "https://api.congress.gov/v3/member/M001111/sponsored-legislation",
@@ -5874,7 +5901,7 @@
       "enacted_action": null,
       "introduced_date": "2025-04-10",
       "source_url": "https://www.congress.gov/bill/119th-congress/senate-bill/1433",
-      "title": "Northwest Straits Marine Conservation Initiative Reauthorization Act of 2025"
+      "title": "Northwest Straits Marine Conservation Initiative Reauthorization Act of 2026"
     },
     {
       "became_law": false,

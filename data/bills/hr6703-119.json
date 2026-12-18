@@ -1,6 +1,26 @@
 {
   "actions": [
     {
+      "action_code": "H1B000",
+      "committees": null,
+      "date": "2026-12-16",
+      "rollcall_id": null,
+      "source_system": "House floor actions",
+      "text": "House agreed to Senate amendment with amendments pursuant to H. Res. 1704",
+      "time": "23:15:30",
+      "type": "Floor"
+    },
+    {
+      "action_code": "19500",
+      "committees": null,
+      "date": "2026-12-16",
+      "rollcall_id": null,
+      "source_system": "Library of Congress",
+      "text": "Resolving differences -- House actions: House agreed to Senate amendment with amendments pursuant to H. Res. 1704",
+      "time": null,
+      "type": "NotUsed"
+    },
+    {
       "action_code": null,
       "committees": null,
       "date": "2026-12-15",
@@ -36,7 +56,7 @@
       "date": "2026-12-15",
       "rollcall_id": null,
       "source_system": "Senate",
-      "text": "Measure laid before Senate by unanimous consent.",
+      "text": "Measure laid before Senate by unanimous consent. (consideration: CR S6523)",
       "time": null,
       "type": "Floor"
     },
@@ -76,7 +96,7 @@
       "date": "2025-12-17",
       "rollcall_id": "h-119-1-0349",
       "source_system": "Library of Congress",
-      "text": "Passed/agreed to in House: On passage Passed by the Yeas and Nays: 216 - 211 (Roll no. 349).",
+      "text": "Passed/agreed to in House: On passage Passed by the Yeas and Nays: 216 - 211 (Roll no. 349). (text: CR H5956-5966)",
       "time": "18:27:54",
       "type": "Floor"
     },
@@ -252,8 +272,8 @@
   "cosponsor_ids": [],
   "id": "hr6703-119",
   "jurisdiction": "us",
-  "latest_action": "Message on Senate action sent to the House.",
-  "latest_action_date": "2026-12-15",
+  "latest_action": "House agreed to Senate amendment with amendments pursuant to H. Res. 1704",
+  "latest_action_date": "2026-12-16",
   "number": 6703,
   "policy_area": "Health",
   "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/6703",

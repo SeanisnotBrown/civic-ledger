@@ -308,12 +308,30 @@
     },
     {
       "became_law": false,
+      "bill_id": "hr11362-119",
+      "congress": 119,
+      "enacted_action": null,
+      "introduced_date": "2026-12-10",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/11362",
+      "title": "To require the Secretary of Agriculture to carry out certain activities relating to research for wood products, and for other purposes."
+    },
+    {
+      "became_law": false,
       "bill_id": "hr1138-118",
       "congress": 118,
       "enacted_action": null,
       "introduced_date": "2023-04-17",
       "source_url": "https://www.congress.gov/bill/118th-congress/house-bill/1138",
       "title": "Prohibit Insider Trading Act"
+    },
+    {
+      "became_law": false,
+      "bill_id": "hr11387-119",
+      "congress": 119,
+      "enacted_action": null,
+      "introduced_date": "2026-12-11",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/11387",
+      "title": "To amend title 17, United States Code, to provide for the diagnosis, maintenance, cybersecurity research, and repair of certain digital electronic equipment."
     },
     {
       "became_law": false,
@@ -1243,10 +1261,10 @@
       "title": "Helping Kids Cope Act"
     },
     {
-      "became_law": false,
+      "became_law": true,
       "bill_id": "hr2478-119",
       "congress": 119,
-      "enacted_action": null,
+      "enacted_action": "Became Public Law No: 119-159.",
       "introduced_date": "2025-03-27",
       "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/2478",
       "title": "Financial Exploitation Prevention Act of 2025"
@@ -2050,7 +2068,7 @@
       "enacted_action": null,
       "introduced_date": "2025-05-29",
       "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/3514",
-      "title": "Improving Seniors’ Timely Access to Care Act of 2025"
+      "title": "Improving Seniors’ Timely Access to Care Act of 2026"
     },
     {
       "became_law": false,
@@ -3007,10 +3025,10 @@
       "title": "ESP, Paraprofessional, and Education Support Staff Family Leave Act"
     },
     {
-      "became_law": false,
+      "became_law": true,
       "bill_id": "hr5235-119",
       "congress": 119,
-      "enacted_action": null,
+      "enacted_action": "Became Public Law No: 119-160.",
       "introduced_date": "2025-12-16",
       "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/5235",
       "title": "Skills-Based Federal Contracting Act of 2025"
@@ -3392,6 +3410,15 @@
       "introduced_date": "2024-02-29",
       "source_url": "https://www.congress.gov/bill/118th-congress/house-bill/5979",
       "title": "VA Home Loan Awareness Act of 2023"
+    },
+    {
+      "became_law": false,
+      "bill_id": "hr5993-119",
+      "congress": 119,
+      "enacted_action": null,
+      "introduced_date": "2026-12-08",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/5993",
+      "title": "MACV–SOG Congressional Gold Medal Act"
     },
     {
       "became_law": false,
@@ -3878,6 +3905,15 @@
       "introduced_date": "2024-02-09",
       "source_url": "https://www.congress.gov/bill/118th-congress/house-bill/7315",
       "title": "PATH Act"
+    },
+    {
+      "became_law": false,
+      "bill_id": "hr7336-119",
+      "congress": 119,
+      "enacted_action": null,
+      "introduced_date": "2026-12-11",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/7336",
+      "title": "ALS Better Care Act"
     },
     {
       "became_law": false,
@@ -4988,7 +5024,7 @@
     }
   ],
   "lifetime_counts": {
-    "cosponsored": 554,
+    "cosponsored": 558,
     "sponsored": 65
   },
   "member_id": "G000600",

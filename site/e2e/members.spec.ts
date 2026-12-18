@@ -294,10 +294,23 @@ test.describe("V4 WP-7: the politician directory", () => {
     await expect(page.locator("#member-list [data-member]")).toHaveCount(n);
     await expect(page.locator("#member-list [data-member]").first().locator(".c-photo")).toBeHidden();
 
-    // The view is set before paint on a fresh load of the shared address.
+    // The view is set before paint on a fresh load of the shared address, and hydration
+    // never drops it, not even for one frame (no flash of the card layout).
+    await page.addInitScript(() => {
+      (window as unknown as { pdDrops: number }).pdDrops = 0;
+      new MutationObserver((ms) => {
+        for (const m of ms) {
+          if (m.attributeName === "data-pd-view" && m.oldValue === "table" &&
+              document.documentElement.getAttribute("data-pd-view") !== "table") {
+            (window as unknown as { pdDrops: number }).pdDrops++;
+          }
+        }
+      }).observe(document.documentElement, { attributes: true, attributeOldValue: true });
+    });
     await page.goto("/federal?view=table&chamber=senate");
     expect(await page.evaluate(() => document.documentElement.getAttribute("data-pd-view"))).toBe("table");
     await ready(page);
+    expect(await page.evaluate(() => (window as unknown as { pdDrops: number }).pdDrops)).toBe(0);
     await expect(page.locator('[data-view="table"]')).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator('[data-chip="chamber"][data-value="senate"]')).toHaveAttribute("aria-pressed", "true");
   });

@@ -8,8 +8,9 @@ Worktree `../Civic-Ledger-v4-wp7`. Session 2026-12-17. PR into `redesign-v4` (ne
 **/federal, the directory** (`pages/federal/index.astro`, `components/MemberBrowser.tsx`):
 - **Two views over one set of rows** (prompt §8). Cards are the default and the
   JavaScript-off view. The table is `?view=table`. The view is one attribute on `<html>`
-  (`data-pd-view`), set by a one-line inline script before first paint, so a shared
-  table link does not shift. The stylesheet lays the same static rows out either way;
+  (`data-pd-view`), set by a one-line inline script before first paint. Hydration never
+  removes it, so a shared table link does not flash the cards (a MutationObserver test
+  pins this). The stylesheet lays the same static rows out either way;
   nothing renders twice and the island still never owns the rows (D73, D78).
 - **Card:** official portrait (225x275, `loading="lazy"`, explicit size, `alt=""` beside
   the name link) or initials for the 22 members with no portrait. Then name, party dot,
@@ -81,7 +82,8 @@ Not changed (owned, no change needed): `columns.ts`, `pairing.astro`,
   - Seen once in the reruns, `a11y (light): /` color-contrast on `.ui-outcome-tint`
     (`#217e44` on `#e7f3ea`, 4.45): **real, but not WP-7's**. Axe samples the feed story
     while WP-4's `.fs { animation: fd-in }` fade is still running; `#217e44` is the
-    token `#1a7a3e` part-way through the fade. It fails about 3 times in 4 when repeated
+    token `#1a7a3e` at about 0.97 opacity over the canvas (every channel gives 0.031),
+    about three-quarters of the way through the 240 ms `fd-in`. It fails about 3 times in 4 when repeated
     alone and passed in both full runs. No WP-7 rule touches the homepage.
 - Lighthouse: **not run** (the session's instruction). The /federal ≥ 0.90 criterion is
   therefore unverified. Budget measures taken: one set of rows; lazy portraits with
@@ -89,12 +91,19 @@ Not changed (owned, no change needed): `columns.ts`, `pairing.astro`,
   no per-row control in the static HTML. Cost: about 2,000 more elements (14,042 now;
   three per row), and the page is 1.15 MB raw, 121 KB gzipped.
 
+After review, a second commit stopped hydration from dropping `data-pd-view` (no flash on
+`?view=table`) and placed the metric lines full width in the JavaScript-off card view.
+Rebuilt: `13417 page(s) built`; `test:grade-labels`, `test:flag-off` and `test:contract`
+OK. `members`, `compare`, `drilldown`, `mobile` and `widths` specs with `--workers=2`:
+**294 passed**.
+
 ## Screenshots
 `docs/design/v4/wp-7/`: `/federal` (cards), `/federal?view=table`, `/compare?m=A000055&m=A000382`.
 Each is shot at 375, 430, 768, 1024, 1440 and 1920 px in light and dark, plus the full
 page at 375 and 1440 in light. The full-page shots show blank space below the first
 screens because `content-visibility: auto` leaves unrendered rows empty in a capture
-that does not scroll. Every row renders when scrolled to.
+that does not scroll. Every row renders when scrolled to. `federal-att-dist-*` shows the
+foot of the page (definitions, chart, topics line).
 
 ## New visible strings
 Politicians · "640 members of the House and Senate in the 118th–119th Congresses · 538 in
@@ -122,7 +131,8 @@ or label.
   `MemberBrowser.tsx`). Run Lighthouse on `/federal` and `/compare` before merge. Keep
   `/federal` in the a11y run's slowest set (about 14k nodes now).
 - **WP-4:** `home-feed.css` `.fs { animation: fd-in }` makes `a11y (light): /` fail
-  intermittently: axe reads outcome labels mid-fade. Either drop the fade on load, or
+  intermittently: axe reads the outcome label as `#217e44`, which is `#1a7a3e` at about
+  0.97 opacity, three-quarters of the way through the fade. Either drop the fade on load, or
   start it only on filter changes.
 - **WP-8:** the member breadcrumb still says "Members" (WP-1's note). The directory is now
   "Politicians". `drilldown.spec.ts` passes unchanged against the card view.

@@ -128,7 +128,7 @@ const labelRules = (scope: string) => columns
   .map((c) => `${scope} .row [data-col="${c.key}"]::after{content:${JSON.stringify(c.short)}}`)
   .join("");
 const labelCss = `${labelRules(`${CARDS}.pd-all`)}@media (max-width:767px){${labelRules(`${TABLE}.pd-all`)}}`;
-const noJsCss = `#member-list .row .c-metric{display:flex !important}${labelRules("#member-list")}`;
+const noJsCss = `#member-list .row .c-metric{display:flex !important}${CARDS} .row .c-metric:not([data-col="att"]){grid-column:1/-1}${labelRules("#member-list")}`;
 const p4 = showFutureSlot(4);
 ---
 <Layout title="Politicians — Civic Ledger" description="Every member of the U.S. House and Senate: portrait, seat, attendance grade and rate, last recorded vote, and their record, filterable by state, chamber, party and Congress.">

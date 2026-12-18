@@ -116,7 +116,11 @@ export default function MemberBrowser({ total, columns, states, congresses }: {
 
   // The view is one attribute on <html>; the stylesheet lays the same rows out as cards
   // or as a table. /federal's inline script already set it before first paint.
+  // The first pass is skipped: `view` starts as "cards" before the URL is read, and
+  // removing the attribute then would flash a `?view=table` page as cards for a frame.
+  const viewInit = useRef(true);
   useEffect(() => {
+    if (viewInit.current) { viewInit.current = false; return; }
     if (view === "table") document.documentElement.setAttribute(VIEW_ATTR, "table");
     else document.documentElement.removeAttribute(VIEW_ATTR);
   }, [view]);

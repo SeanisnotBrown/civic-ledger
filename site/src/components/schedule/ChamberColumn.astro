@@ -1,0 +1,102 @@
+---
+// One chamber in one view (IMPLEMENTATIONv4.md §3.2 E, §3.3; WP-5): non-session periods,
+// the floor, then committees. Every block that has nothing says what the record holds,
+// with the official place to look; nothing is padded and no day is given to an item
+// whose source gives none.
+import ScheduleItemRow from "./ScheduleItemRow.astro";
+import {
+  OFFICIAL_LINKS, byDay, chamberView, dayLabel, easternDate, shortDate,
+  type ScheduleFile, type ScheduleView,
+} from "../../lib/v4/schedule";
+
+interface Props {
+  schedule: ScheduleFile;
+  view: ScheduleView;
+  chamber: "house" | "senate";
+  /** Rows shown per block; the rest are counted and linked. Unset: all. */
+  limit?: number;
+  /** Where the full list for this view lives (the full schedule page). */
+  moreHref?: string;
+  /** Id of this view's "week" panel, for the day views' pointer to the House list. */
+  weekPanelId: string;
+  /** Heading level of the chamber's name. */
+  headingLevel?: 3 | 4;
+}
+const { schedule, view, chamber, limit, moreHref, weekPanelId, headingLevel = 4 } = Astro.props;
+const Name = headingLevel === 3 ? "h3" : "h4";
+const cv = chamberView(schedule, view, chamber);
+const name = chamber === "house" ? "House" : "Senate";
+const weekly = schedule.sources.find((s) => s.key === `house-weekly-${view.week}`);
+const cap = <T,>(rows: T[]) => (limit === undefined ? rows : rows.slice(0, limit));
+const floorShown = cap(cv.floor);
+const meetingsShown = cap(cv.meetings);
+const hiddenFloor = cv.floor.length - floorShown.length;
+const hiddenMeetings = cv.meetings.length - meetingsShown.length;
+---
+<div class="sch-chamber" data-schedule-chamber={chamber}>
+  <Name class="sch-chamber-name">{name}</Name>
+
+  {cv.periods.length > 0 && (
+    <ul class="sch-list" aria-label={`${name}: periods out of session`}>
+      {cv.periods.map((item) => <ScheduleItemRow item={item} />)}
+    </ul>
+  )}
+
+  <div class="sch-block">
+    <p class="ui-label sch-block-label">Floor</p>
+    {chamber === "senate" ? (
+      <p class="sch-empty" data-schedule-empty="senate-floor">
+        Civic Ledger has found no official list of measures scheduled for the Senate floor
+        that it can read. The Senate posts its floor activity here:
+        <a href={OFFICIAL_LINKS.senateFloor.href}>{OFFICIAL_LINKS.senateFloor.label}</a>.
+      </p>
+    ) : !cv.floorListPublished ? (
+      <p class="sch-empty" data-schedule-empty="house-floor-unpublished">
+        No House floor list for the week of {shortDate(view.week)} had been published when
+        Civic Ledger last read the Clerk's site{weekly && ` (${shortDate(easternDate(weekly.fetched_at))})`}.
+        The Clerk posts it here: <a href={OFFICIAL_LINKS.houseFloor.href}>{OFFICIAL_LINKS.houseFloor.label}</a>.
+      </p>
+    ) : view.kind === "day" ? (
+      <p class="sch-floor-pointer" data-schedule-floor-pointer>
+        The House list for the week of {shortDate(view.week)} names {cv.floor.length}
+        {cv.floor.length === 1 ? " measure" : " measures"} that may be considered. It gives no
+        day or time. <a href={`#${weekPanelId}`} data-schedule-goto={weekPanelId}>See the
+        week's list</a>.
+      </p>
+    ) : cv.floor.length === 0 ? (
+      <p class="sch-empty" data-schedule-empty="house-floor-none">No items in the official list for this period.</p>
+    ) : (
+      <>
+        <ul class="sch-list">
+          {floorShown.map((item) => <ScheduleItemRow item={item} />)}
+        </ul>
+        {hiddenFloor > 0 && moreHref && (
+          <p class="sch-more"><a href={moreHref}>{hiddenFloor} more on the House list</a></p>
+        )}
+      </>
+    )}
+  </div>
+
+  <div class="sch-block">
+    <p class="ui-label sch-block-label">Committees</p>
+    {cv.meetings.length === 0 ? (
+      <p class="sch-empty" data-schedule-empty="committees">No items in the official list for this period.</p>
+    ) : view.kind === "day" ? (
+      <ul class="sch-list">
+        {meetingsShown.map((item) => <ScheduleItemRow item={item} />)}
+      </ul>
+    ) : (
+      byDay(meetingsShown).map((group) => (
+        <div class="sch-day">
+          <p class="sch-day-label">{dayLabel(group.day)}</p>
+          <ul class="sch-list">
+            {group.items.map((item) => <ScheduleItemRow item={item} />)}
+          </ul>
+        </div>
+      ))
+    )}
+    {hiddenMeetings > 0 && moreHref && (
+      <p class="sch-more"><a href={moreHref}>{hiddenMeetings} more {name} committee {hiddenMeetings === 1 ? "meeting" : "meetings"}</a></p>
+    )}
+  </div>
+</div>

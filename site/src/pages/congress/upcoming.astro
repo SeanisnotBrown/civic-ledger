@@ -1,22 +1,81 @@
 ---
-// /congress/upcoming: route shell created by WP-1 for the Lighthouse list (§8.4). WP-5
-// owns this file and builds the schedule here (§3.3). The wording is the §3.2 E empty
-// state, which states what the record holds today (A-02); the links are the official
-// sources §3.3 verified on 2026-12-17.
+// /congress/upcoming: the full schedule (IMPLEMENTATIONv4.md §3.3, §7.3 WP-5). Every item
+// in the four views, House and Senate apart, each with its status, source and the date it
+// was read; then the sources as last read and the status rules, rendered from the module
+// that applies them. With no schedule ingested the page keeps the §3.2 E sentence and
+// the official links (ScheduleViews' empty state).
 import Layout from "../../components/Layout.astro";
 import PageTitle from "../../components/ui/PageTitle.astro";
----
-<Layout title="Upcoming — Civic Ledger" description="Where the House and Senate publish their schedules.">
-  <PageTitle>Upcoming in Congress</PageTitle>
-  <p class="ui-lead">Civic Ledger does not carry the House and Senate schedules yet. The chambers publish them here:</p>
-  <ul class="cgu-list">
-    <li><a class="ui-link" href="https://docs.house.gov/floor/">House floor, this week</a> <span class="ui-small">Clerk of the House</span></li>
-    <li><a class="ui-link" href="https://www.senate.gov/legislative/floor_activity_pail.htm">Senate floor activity</a> <span class="ui-small">U.S. Senate</span></li>
-  </ul>
-</Layout>
+import OutcomeMark from "../../components/ui/OutcomeMark.astro";
+import ScheduleViews from "../../components/schedule/ScheduleViews.astro";
+import {
+  STATUS_LABEL, STATUS_MARK, STATUS_RULES, getSchedule, readLabel, shortDate,
+} from "../../lib/v4/schedule";
 
-<style>
-  .cgu-list { margin: var(--space-5) 0 0; padding: 0; list-style: none; max-width: var(--measure); border-top: 1px solid var(--color-rule); }
-  .cgu-list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); padding: var(--space-3) 0; border-bottom: 1px solid var(--color-rule); }
-  .cgu-list a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
-</style>
+const schedule = getSchedule();
+const SOURCE_NAME: Record<string, string> = {
+  "house-floor-log": "House floor log",
+  "senate-hearings": "Senate committee hearings",
+  "committee-meetings-house": "House committee meetings",
+  "committee-meetings-senate": "Senate committee meetings",
+};
+const sourceName = (key: string): string => {
+  if (SOURCE_NAME[key]) return SOURCE_NAME[key];
+  const week = key.match(/^house-weekly-(\d{4}-\d{2}-\d{2})$/);
+  if (week) return `House floor list, week of ${shortDate(week[1])}`;
+  const year = key.match(/^senate-schedule-(\d{4})$/);
+  if (year) return `Senate tentative schedule, ${year[1]}`;
+  return key;
+};
+---
+<Layout title="Upcoming — Civic Ledger" description="What the House and Senate have published as coming next: floor lists, committee meetings and periods out of session, each with its official source.">
+  <div class="cgu">
+    <PageTitle>Upcoming in Congress</PageTitle>
+    <p class="ui-lead">What the House and Senate have published as coming next, from their official schedules.</p>
+
+    <ScheduleViews idPrefix="upcoming" headingLevel={2} />
+
+    {schedule && (
+      <>
+        <section class="cgu-ref" aria-labelledby="cgu-sources-h" id="sources">
+          <h2 id="cgu-sources-h">Sources, as last read</h2>
+          <ul class="cgu-sources">
+            {schedule.sources.map((s) => (
+              <li>
+                <a href={s.url}>{sourceName(s.key)}</a>
+                <span class="ui-small">
+                  {s.publisher} · {readLabel(s.fetched_at)} ·
+                  {s.outcome === "read" ? ` ${s.items} ${s.items === 1 ? "item" : "items"} in this period` : " no list published for this period"}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p class="ui-small">
+            The machine-readable addresses above are the files Civic Ledger reads. The
+            Senate publishes no list of measures scheduled for its floor in a form Civic
+            Ledger has found it can read, so no Senate floor item appears here.
+          </p>
+        </section>
+
+        <section class="cgu-ref" aria-labelledby="cgu-status-h" id="statuses">
+          <h2 id="cgu-status-h">How each status is assigned</h2>
+          <p>Each status is the source's own word, mapped once. Nothing is moved up: an item a source calls expected is never shown as confirmed.</p>
+          <div class="cgu-table-wrap">
+            <table class="cgu-table">
+              <thead><tr><th scope="col">The source says</th><th scope="col">Shown as</th><th scope="col">How</th></tr></thead>
+              <tbody>
+                {STATUS_RULES.map((r) => (
+                  <tr>
+                    <td>{r.source}</td>
+                    <td><OutcomeMark kind={STATUS_MARK[r.status]} label={STATUS_LABEL[r.status]} /></td>
+                    <td>{r.shown}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </>
+    )}
+  </div>
+</Layout>

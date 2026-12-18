@@ -1,0 +1,406 @@
+{
+  "$defs": {
+    "FloorLog": {
+      "additionalProperties": false,
+      "description": "The House floor log's last legislative day (§3.2 A, §7.3 WP-5).",
+      "properties": {
+        "adjourn_to_meet_text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Adjourn To Meet Text"
+        },
+        "convened_at": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Convened At"
+        },
+        "convened_text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Convened Text"
+        },
+        "fetched_at": {
+          "title": "Fetched At",
+          "type": "string"
+        },
+        "legislative_day": {
+          "title": "Legislative Day",
+          "type": "string"
+        },
+        "next_convenes_at": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Next Convenes At"
+        },
+        "source_publisher": {
+          "title": "Source Publisher",
+          "type": "string"
+        },
+        "source_url": {
+          "title": "Source Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "legislative_day",
+        "convened_at",
+        "convened_text",
+        "next_convenes_at",
+        "adjourn_to_meet_text",
+        "source_url",
+        "source_publisher",
+        "fetched_at"
+      ],
+      "title": "FloorLog",
+      "type": "object"
+    },
+    "ScheduleItem": {
+      "additionalProperties": false,
+      "description": "One item. Mirrors `ScheduleItem` in site/src/lib/v4/contracts.ts, plus the\nfields after `fetched_at`, which the site reads as optional.",
+      "properties": {
+        "bill_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Bill Ids",
+          "type": "array"
+        },
+        "category": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Category"
+        },
+        "chamber": {
+          "enum": [
+            "house",
+            "senate"
+          ],
+          "title": "Chamber",
+          "type": "string"
+        },
+        "committee": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Committee"
+        },
+        "ends_on": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ends On"
+        },
+        "fetched_at": {
+          "title": "Fetched At",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "floor",
+            "committee",
+            "non_session"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "location": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Location"
+        },
+        "measure": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Measure"
+        },
+        "meeting_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Meeting Type"
+        },
+        "source_publisher": {
+          "title": "Source Publisher",
+          "type": "string"
+        },
+        "source_url": {
+          "title": "Source Url",
+          "type": "string"
+        },
+        "starts_at": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Starts At"
+        },
+        "status": {
+          "enum": [
+            "confirmed",
+            "expected",
+            "tentative",
+            "postponed",
+            "canceled"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "status_note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Status Note"
+        },
+        "status_source_text": {
+          "title": "Status Source Text",
+          "type": "string"
+        },
+        "title_official": {
+          "title": "Title Official",
+          "type": "string"
+        },
+        "week_of": {
+          "title": "Week Of",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "chamber",
+        "kind",
+        "title_official",
+        "bill_ids",
+        "committee",
+        "starts_at",
+        "status",
+        "status_source_text",
+        "source_url",
+        "source_publisher",
+        "fetched_at",
+        "week_of"
+      ],
+      "title": "ScheduleItem",
+      "type": "object"
+    },
+    "SourceRead": {
+      "additionalProperties": false,
+      "properties": {
+        "fetched_at": {
+          "title": "Fetched At",
+          "type": "string"
+        },
+        "items": {
+          "title": "Items",
+          "type": "integer"
+        },
+        "key": {
+          "title": "Key",
+          "type": "string"
+        },
+        "outcome": {
+          "enum": [
+            "read",
+            "not_published"
+          ],
+          "title": "Outcome",
+          "type": "string"
+        },
+        "publisher": {
+          "title": "Publisher",
+          "type": "string"
+        },
+        "url": {
+          "title": "Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "key",
+        "publisher",
+        "url",
+        "fetched_at",
+        "outcome",
+        "items"
+      ],
+      "title": "SourceRead",
+      "type": "object"
+    },
+    "Window": {
+      "additionalProperties": false,
+      "properties": {
+        "as_of": {
+          "title": "As Of",
+          "type": "string"
+        },
+        "end": {
+          "title": "End",
+          "type": "string"
+        },
+        "next_week": {
+          "title": "Next Week",
+          "type": "string"
+        },
+        "this_week": {
+          "title": "This Week",
+          "type": "string"
+        }
+      },
+      "required": [
+        "as_of",
+        "this_week",
+        "next_week",
+        "end"
+      ],
+      "title": "Window",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "data/schedule/latest.json and data/schedule/<YYYY-Www>.json.",
+  "properties": {
+    "fetched_at": {
+      "title": "Fetched At",
+      "type": "string"
+    },
+    "house_floor_log": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/FloorLog"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "items": {
+      "items": {
+        "$ref": "#/$defs/ScheduleItem"
+      },
+      "title": "Items",
+      "type": "array"
+    },
+    "quarantined": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Quarantined",
+      "type": "array"
+    },
+    "sources": {
+      "items": {
+        "$ref": "#/$defs/SourceRead"
+      },
+      "title": "Sources",
+      "type": "array"
+    },
+    "unmapped_statuses": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Unmapped Statuses",
+      "type": "array"
+    },
+    "week": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Week"
+    },
+    "window": {
+      "$ref": "#/$defs/Window"
+    }
+  },
+  "required": [
+    "window",
+    "fetched_at",
+    "items",
+    "house_floor_log",
+    "sources",
+    "quarantined",
+    "unmapped_statuses"
+  ],
+  "title": "ScheduleFile",
+  "type": "object"
+}

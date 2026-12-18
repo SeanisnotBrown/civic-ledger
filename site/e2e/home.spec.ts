@@ -67,12 +67,21 @@ test.describe("section C: Congress at a glance", () => {
     expect(figs.length).toBe(18); // 3 periods x 2 chambers x 3 figures
     const seen = new Set<string>();
     for (const f of figs) {
-      expect(f.href).toMatch(/^\/congress\?chamber=(house|senate)&show=(votes|passed|failed)&from=\d{4}-\d{2}-\d{2}&to=\d{4}-\d{2}-\d{2}#feed$/);
+      // /congress holds the latest 7 days; earlier dates open the month page (2026-12-17).
+      expect(f.href).toMatch(/^\/congress(\/\d{4}-\d{2})?\?chamber=(house|senate)&show=(votes|passed|failed)&from=\d{4}-\d{2}-\d{2}&to=\d{4}-\d{2}-\d{2}#feed$/);
       if (seen.has(f.href)) continue;
       seen.add(f.href);
-      await page.goto(f.href);
-      await expect(page.locator("[data-fd][data-fd-ready]")).toHaveCount(1);
-      await expect(page.locator("[data-fd-status]"), f.href).toHaveAttribute("data-count", String(f.n));
+      // A week that starts in the month before is split across two month pages; each
+      // page counts its own dates and links to the other, and the parts add up.
+      let total = 0;
+      let href: string | null = f.href;
+      for (let hop = 0; href && hop < 3; hop++) {
+        await page.goto(href);
+        await expect(page.locator("[data-fd][data-fd-ready]")).toHaveCount(1);
+        total += Number(await page.locator("[data-fd-status]").getAttribute("data-count"));
+        href = await page.locator("[data-fd-elsewhere]:not([hidden]) a").first().getAttribute("href", { timeout: 1000 }).catch(() => null);
+      }
+      expect(total, f.href).toBe(f.n);
     }
   });
 

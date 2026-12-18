@@ -196,6 +196,26 @@ test.describe("AES-28 / S-12: /congress keeps the window and count in view, newe
     }
   });
 
+  // 2026-12-17: /congress holds the record's latest 7 days (§8.4 performance gate).
+  test("the page holds 7 days, says so, and a range reaching earlier is cut and linked", async ({ page }) => {
+    await page.goto("/congress");
+    const days = await page.locator("[data-fd-day]").evaluateAll((els) => els.map((e) => e.getAttribute("data-fd-day")!));
+    const span = (Date.parse(days[0]) - Date.parse(days[days.length - 1])) / 86_400_000;
+    expect(span).toBeLessThanOrEqual(6);
+    await expect(page.locator(".cg-earlier")).toContainText("This page holds the latest 7 days of the record.");
+    const min = await page.locator("[data-fd]").getAttribute("data-fd-min");
+    const before = new Date(Date.parse(`${min}T00:00:00Z`) - 3 * 86_400_000).toISOString().slice(0, 10);
+    await page.goto(`/congress?show=all&from=${before}&to=${days[0]}#feed`);
+    await expect(page.locator("[data-fd][data-fd-ready]")).toHaveCount(1);
+    const note = page.locator("[data-fd-elsewhere]");
+    await expect(note).toBeVisible();
+    const prev = new Date(Date.parse(`${min}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
+    await expect(note.locator("a")).toHaveAttribute("href", new RegExp(`^/congress/${prev.slice(0, 7)}\\?.*from=${before}&to=${prev}`));
+    // A range wholly before the window opens its month page.
+    await page.goto(`/congress?show=all&from=${before}&to=${before}#feed`);
+    await expect(page).toHaveURL(new RegExp(`/congress/${before.slice(0, 7)}\\?`));
+  });
+
   test("with JavaScript off every story is visible and the controls are hidden", async ({ browser }) => {
     const ctx = await browser.newContext({ javaScriptEnabled: false });
     const page = await ctx.newPage();

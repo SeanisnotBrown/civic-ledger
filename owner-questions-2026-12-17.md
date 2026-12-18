@@ -401,3 +401,45 @@ conference-report lines in `site/src/lib/v4/stories.ts`. A title over 90 charact
 replaced by the bill number in the headline, and the full title is printed under it.
 - **A (default taken).** As listed. *Plain, present tense, newspaper style.*
 - B. You reword any line. *Each change is one line in one table.*
+
+## Part 6. The politician directory (WP-7, branch `v4-wp7-directory`)
+
+Written by the WP-7 build session. Nobody is waiting: each default is in place and can be
+undone in one file. None changes a fact or a grade; they decide how the list is shown and
+what the new filters mean.
+
+#### WP7-1. Which view opens first
+The directory now has a card view (portrait, name, seat, grade, attendance, last vote) and
+the existing table. Both show the same members; a link with `?view=table` opens the table.
+- **A (default taken).** Cards open first, and a page without JavaScript shows cards.
+  *A newcomer sees faces and one grade per person; the full table is one tap away.*
+- B. The table opens first, as before. *Every measure is visible at once on a computer;
+  on a phone the first screen is denser and has no portraits.*
+
+#### WP7-2. Who counts as a "current" member
+The record keeps a `serving` flag that, by its own definition, still includes members
+whose terms ended during the Congress (it counts 557). The new filter uses the rule
+"Your representatives" already uses.
+- **A (default taken).** Current means one of the member's terms covers the record's own
+  date (Dec 16 today): 538 current, 102 former. A former member's card reads "Former member
+  · served until <the end date of their last term on the record>". *Matches who holds a seat
+  today; the definition is printed under the list.*
+- B. Use the `serving` flag. *557 current; members who resigned or died mid-term would
+  show as current.*
+
+#### WP7-3. What the "Congress" filter means
+- **A (default taken).** A member is listed under the 118th (2023-2024) or 119th
+  (2025-2026) Congress when any of their terms overlaps those two years (each Congress runs
+  January 3 to January 3). *Mechanical: a member who served one week counts; no minimum.*
+- B. Only members who cast at least one recorded vote in that Congress. *Excludes members
+  sworn in too late to vote; needs a per-Congress vote count the record has but the page
+  does not carry today.*
+
+#### WP7-4. "Recent activity" on each card
+The prompt asks for recent activity per member. The record does not mark any vote as
+important, so the card prints one fact: the date of the member's last recorded roll-call
+vote ("Last recorded vote Dec 15, 2026"), and "No recorded vote" when there is none. The
+list can be sorted by it.
+- **A (default taken).** As described. *Factual; says nothing about what the vote was.*
+- B. Also name the last measure the member voted on. *More useful, but the last roll call
+  is often a procedural motion, which can read as more important than it was.*

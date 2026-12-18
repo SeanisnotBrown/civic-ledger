@@ -255,9 +255,10 @@ this worktree).
 ## Not done
 
 - Lighthouse not run in this session (the PR's checks run it). Risk named plainly:
-  `/congress` now carries 654 stories, 1.02 MB of HTML (86 KB gzipped); `content-visibility`
-  defers off-screen days. If the 0.90 performance gate fails there, the fix is to render
-  30 days on demand per month page and keep 7 days on `/congress`.
+  `/congress` now carries 654 stories, 1.02 MB of HTML (86 KB gzipped). `content-visibility`
+  was tried and removed: it blanked full-page screenshots, and axe measured off-screen text
+  against the footer, which gave false contrast failures. If the 0.90 performance gate fails
+  there, the fix is to keep 7 days on `/congress` and leave the rest to the month pages.
 - No "Major votes" tooltip next to the chip; the definition is in `feed.ts` and goes to
   `/methods` (WP-13 request).
 - "Why it matters", "what happens next" and nominee names are absent: they need WP-12's AI

@@ -59,6 +59,11 @@ The file is a wrapper:
 | `totals` | object(string→int) | **Chamber-wide** tally: `yea`/`nay`/`present`/`not_voting`. See the recompute note. |
 | `party_totals` | object(string→object) \| null | **Aggregate** per-party split of `totals`, keyed by party letter (`D`/`R`/`I`), each `{yea,nay,present,not_voting}`. Derived from the raw response's per-member party (D36 retired at V2-1 — individual positions are now stored too, see `member_votes` below; `party_totals` is kept as the chamber's own official per-party tally, not a stand-in for missing data). `null` on `non_position` rolls. Sums to `totals` per category (verify-recompute invariant 4). Feeds party-unity. |
 | `source_url` | string | Official record URL. |
+| `amendment_number` / `amendment_sponsor` | string \| null | House amendment rolls only; see "Which amendment a House amendment vote was on". |
+| `requirement` | string \| null | The fraction the roll's own XML **states** (`"1/2"`, `"2/3"`, `"3/5"`), verbatim. `null` = not collected, or a House vote type that states none. See "What a roll call needed". |
+| `requirement_source_text` | string \| null | The element `requirement` was read from, verbatim (House `<vote-type>`, Senate `<majority_requirement>`). Non-null means the document was read. |
+| `vote_title` | string \| null | Senate `<vote_title>`, verbatim (names a nominee and the office). Always `null` for the House: its XML has no such element. |
+| `document_text` | string \| null | Senate `<vote_document_text>`, verbatim. Always `null` for the House. |
 
 `member_votes` (array of `MemberVote`), **every covered member of the roll's
 chamber** (V2-1/D61 — every House and Senate seat, including the 6 non-voting
@@ -627,6 +632,46 @@ Senate is out of scope by its own record — it writes the designation into the
 question text itself (`On the Amendment S.Amdt. 316 to S.Con.Res. 7`) and names
 no sponsor anywhere in its vote XML, so a Senate amendment's sponsor would have
 to come from a different endpoint and is not published.
+
+## What a roll call needed (V4 WP-2)
+
+**Source.** The official roll-call XML each vote row already cites as
+`rollcall.source_url`: `clerk.house.gov/evs/<year>/roll<NNN>.xml` for the House,
+`senate.gov/legislative/LIS/roll_call_votes/.../vote_<c>_<s>_<NNNNN>.xml` for the
+Senate. Read by `uv run python -m ingest.vote_requirements`, one request per roll call
+not yet read, through `ingest.cache.fetch` (cached first, one request a second per
+host). A document whose own roll number (`<rollcall-num>`, `<vote_number>`) is not the
+row's is refused and counted as a failure; it never fills the row.
+
+| XML element | Field on `RollCall` | Example |
+| --- | --- | --- |
+| House `<vote-type>` | `requirement_source_text` | `2/3 YEA-AND-NAY` |
+| a fraction at the front of House `<vote-type>` | `requirement` | `2/3` |
+| Senate `<majority_requirement>` | `requirement_source_text`, and `requirement` when it is a fraction | `1/2`, `3/5`, `2/3` |
+| Senate `<vote_title>` | `vote_title` | `Motion to Invoke Cloture: Philip Axt to be U.S. District Judge for the District of North Dakota` |
+| Senate `<vote_document_text>` | `document_text` | `Philip Axt, of North Dakota, to be United States District Judge for the District of North Dakota` |
+
+**What is NOT claimed.** Most House vote types state no fraction (`YEA-AND-NAY`,
+`RECORDED VOTE`, `QUORUM`); those rolls keep `requirement: null`, which is not read as
+"a simple majority", because the document does not say so. The House `<vote-desc>`
+(a short title of the measure, often empty) is not collected. Until the command has
+run over a roll, all four fields are `null` (D27 "not collected") and the site prints
+no threshold for it.
+
+**How the site uses it.** `site/src/lib/v4/outcome.ts` maps each exact `result`
+string to a direction (carried, not carried, neither) and a mark; nothing reads the
+counts. `site/src/lib/v4/requirements.ts` builds the T-2 tally line and, only when
+`requirement` is set, the T-3 sentence ("More voted Yes than No, but this vote needed
+two-thirds and fell short."). No "needed" count is computed: each chamber's denominator
+rule differs (two-thirds of those voting for a House suspension, three-fifths of the
+Senators duly chosen and sworn for most Senate cloture) and none has a verified
+citation that settles who is counted yet. `npm run test:outcomes` checks every
+`result` is mapped, that every stored `requirement` matches its source text, and a
+regression set of named real roll calls.
+
+**Not recomputable from `data/votes` alone** (it is read from the source documents),
+so `verify-recompute` does not cover it; `test:outcomes` checks it against itself and
+against the roll calls named in its regression set.
 
 ## What a vote decided (the motion table)
 

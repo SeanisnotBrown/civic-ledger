@@ -239,9 +239,36 @@ the House reserves for its leadership and that have no action on the record. On 
 want the two lines to match, that is a separate choice: one total for both, or a
 few words saying what each one counts.
 
+## Part 3. Owner questions, 2026-12-17 (WP-2, outcomes and vote thresholds, branch `v4-wp2-outcomes`)
+
+### Q1. Filling in "what each vote needed" for every past vote takes about an hour (NOT STARTED; default taken)
+
+The site can now say "More voted Yes than No, but this vote needed two-thirds and
+fell short." It only says it for a vote once the vote's official record has been read
+again, and so far only 19 votes have been read (as a test, and not saved).
+
+- Reading all 3,622 votes means about 3,600 requests to clerk.house.gov and
+  senate.gov at one a second: **about 60 minutes**, no AI, $0. That is over the
+  one-hour line for a single run, so it was not started.
+- **Default taken:** nothing runs now. Once WP-14 adds the step to the nightly, each
+  night reads only votes not read before, so the first night after that is the long
+  one (about an hour) and every night after is a few seconds.
+- **A:** let the first nightly do it (the default). Consequence: one slow night.
+- **B:** a person runs `uv run python -m ingest.vote_requirements` once by hand on
+  the main checkout. Consequence: an hour of one computer's time; the nightly then
+  stays fast.
+
+### Q2. No "it needed 280 votes" number yet (FYI; default taken)
+
+The sentence says a vote needed two-thirds, not how many votes that was. The number
+depends on who counts (everyone voting Yes or No, or also those answering Present, or
+every senator sworn in), and the rule books could not be read on 2026-12-17 to settle
+it (the House and Senate rule books came back as PDFs that could not be read). Default:
+no number is shown until each rule is checked against its official text.
+
 ---
 
-## Part 3. Schedule defaults (WP-5, branch `v4-wp5-schedule`)
+## Part 4. Schedule defaults (WP-5, branch `v4-wp5-schedule`)
 
 Written by the WP-5 build session. Nobody is waiting: each default is in place and can be
 undone. None changes a fact; they decide how a fact is worded or shown.

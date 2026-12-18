@@ -154,7 +154,7 @@ Reviewed and changed after looking: week labels shortened to "Dec 14 – 20"; th
 
 ## Paths edited outside WP-5's "Owns" list
 
-- `owner-questions-2026-12-17.md`: Part 3, WP5-1 to WP5-4, each with its default taken
+- `owner-questions-2026-12-17.md`: Part 4, WP5-1 to WP5-4, each with its default taken
   (CLAUDE.md and the session brief send questions there).
 - `docs/design/v4/status/WP-5.md`, `docs/design/v4/wp-5/`: §7.1 rules 10 and 11.
 - `data/schema/schedule.schema.json`: "schedule schema" is owned; it is not written by

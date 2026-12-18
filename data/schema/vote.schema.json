@@ -91,6 +91,18 @@
           "title": "Date",
           "type": "string"
         },
+        "document_text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Document Text"
+        },
         "id": {
           "title": "Id",
           "type": "string"
@@ -126,6 +138,30 @@
           "title": "Question",
           "type": "string"
         },
+        "requirement": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Requirement"
+        },
+        "requirement_source_text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Requirement Source Text"
+        },
         "result": {
           "title": "Result",
           "type": "string"
@@ -160,6 +196,18 @@
         "vote_class_rule": {
           "title": "Vote Class Rule",
           "type": "string"
+        },
+        "vote_title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Vote Title"
         }
       },
       "required": [

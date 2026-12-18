@@ -1,9 +1,72 @@
 ---
-// Homepage section A: masthead status strip (IMPLEMENTATIONv4.md §3.2, prompt §6). Stub created by
-// WP-1 so pages/index.astro never changes again; WP-3 owns this file and replaces the
-// body. The section's root element carries data-home-section="A": the hook an order
-// test reads (A to H, prompt §6).
+// Homepage section A: masthead status strip (IMPLEMENTATIONv4.md §3.2 A, §5.1 T-7;
+// prompt §6 A; WP-3). Branding, navigation and search are the header's (WP-1, WP-10).
 //
-// WP-1 stub: renders nothing. A production build of WP-1 shows the header, an empty
-// homepage body and the footer; that is why WP-1 merges into redesign-v4, not master.
+// Only dated facts from the record. Never "LIVE", never "in session": the site builds
+// nightly and has no source that says a chamber is sitting now (§9 item 3).
+//   - the reader's own date, written by a script on their clock (absent without
+//     JavaScript; the built page never prints a build-time "today");
+//   - per chamber, the date of the last recorded vote the record holds, linked to it;
+//   - when WP-5's House floor log is ingested: "House met Dec 17, convened 9:00 a.m. ET"
+//     (lib/v4/schedule.ts convenedLine), linked to the Clerk's log, as a dated fact;
+//   - "Record updated <date>" from data/manifest.json generated_at (the footer's date);
+//   - while data/quality/senate-outage.json exists, the owner's notice line, verbatim
+//     (display.ts senateOutageLine; test:senate-notice wants it here and in the footer).
+import { getAllVotes, getManifest, getSenateOutage } from "../../lib/data";
+import { formatDate, formatMonthDay, senateOutageLine } from "../../lib/display";
+import { convenedLine, getSchedule } from "../../lib/v4/schedule";
+
+const latest: Record<"house" | "senate", { id: string; date: string } | null> = { house: null, senate: null };
+for (const v of getAllVotes()) {
+  const rc = v.rollcall;
+  if (rc.jurisdiction !== "us") continue;
+  const cur = latest[rc.chamber];
+  if (!cur || rc.date > cur.date || (rc.date === cur.date && rc.id > cur.id)) {
+    latest[rc.chamber] = { id: rc.id, date: rc.date };
+  }
+}
+const manifest = getManifest();
+const floorLog = getSchedule()?.house_floor_log ?? null;
+const convened = convenedLine(floorLog);
+const outage = getSenateOutage();
+const chambers = (["house", "senate"] as const).map((c) => ({
+  name: c === "house" ? "House" : "Senate",
+  last: latest[c],
+}));
 ---
+<section class="home-a" data-home-section="A" aria-label="Status of the record">
+  <div class="home-a-row">
+    <p class="home-a-today" data-strip-today hidden></p>
+    <ul class="home-a-facts">
+      {chambers.map((c) => (
+        <li>
+          <span class="home-a-chamber">{c.name}</span>{" "}
+          {c.last ? (
+            <a href={`/v/${c.last.id}`}>last recorded vote <time datetime={c.last.date.slice(0, 10)}>{formatMonthDay(c.last.date)}</time></a>
+          ) : (
+            <span>no recorded vote in the record</span>
+          )}
+        </li>
+      ))}
+      {convened && floorLog && (
+        <li>
+          <a href={floorLog.source_url}>{convened}</a>
+        </li>
+      )}
+      <li class="home-a-record">
+        Record updated <time datetime={manifest.generated_at.slice(0, 10)}>{formatDate(manifest.generated_at)}</time>
+      </li>
+    </ul>
+  </div>
+  {outage && <p class="home-a-notice">{senateOutageLine(outage)}</p>}
+  <script is:inline>
+    (function () {
+      var el = document.querySelector("[data-strip-today]");
+      if (!el) return;
+      el.textContent = new Date().toLocaleDateString("en-US", {
+        weekday: "long", month: "long", day: "numeric", year: "numeric",
+      });
+      el.hidden = false;
+    })();
+  </script>
+</section>

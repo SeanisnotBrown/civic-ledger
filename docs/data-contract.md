@@ -579,6 +579,38 @@ member header falls back to the member's initials, and the build checks which fi
 actually exist (`memberPhotoUrl` in `site/src/lib/data.ts`) so no page ever links an
 image that is not there.
 
+### Larger portraits for the homepage hero — `site/public/photos/450/` (V4 WP-3)
+
+| Item | Value |
+|------|-------|
+| Served from | `https://unitedstates.github.io/images/congress/450x550/{bioguide}.jpg` (same project, source and licence as above) |
+| Fetched by | `uv run python -m ingest.photos --size 450x550`, 1 request/second |
+| Raw cache | `data/raw/photos/450x550/{bioguide}.jpg` (gitignored), `.absent` sidecar on a 404 |
+| Published copy | `site/public/photos/450/{bioguide}.jpg`, committed, served at `/photos/450/{bioguide}.jpg`. The bytes are the project's, unchanged (JPEG; no AVIF or WebP copy, see below) |
+| Manifest | `data/media/portraits.json`: the set's `source_project`, `source_url_pattern`, `original_source`, `licence` and `credit` once, then per bioguide `{file, width, height, sha256}`. Width and height are read from each JPEG's own header: "450x550" is the project's name for the set, and like the 225 set (93 of 618 files are not 225x275) not every file is that size |
+| Used by | the hero (homepage section B), rule (a) of `IMPLEMENTATIONv4.md` §5.2: a slide that names a measure's sponsor shows that member's portrait in a side panel at most 288 CSS px wide, so a file is used only when it is at least 360 px wide (1.25x). Caption: name, role, "Official portrait", the credit and "Public domain", with a link to the project |
+| Checked by | `npm run test:media` (`site/scripts/check-media.mjs`): every file listed, every listed file present with its measured size and hash, every hero image a manifest entry |
+
+Not recomputable from the record, so `verify-recompute` does not cover it; the
+manifest's hashes and `test:media` do.
+
+No AVIF or WebP copies are made (§4.6 asks for AVIF with a WebP fallback): there is no
+image encoder in the Python environment and adding one is a new dependency, and two
+extra files per portrait would take the deployed file count past the 18,000 warning.
+The first hero image is about 40 KB as JPEG.
+
+### Landscape photographs — `data/media/images.json`, `site/public/media/` (V4 WP-3)
+
+Rule (b) of §5.2: a photograph of the chamber or office where an action happened, used
+only when this manifest lists it with a verified source, licence and credit and it is
+at least 1920 px wide. Only public-domain U.S. government photographs qualify (copilot
+call CC-1): no stock, no press photograph, no AI-generated image. **The list is empty**:
+no landscape source with a verified licence has been found (§3.5; owner question
+OQ-1). Schema `data/media/images.schema.json`; each entry `{id, file, width, height,
+alt, depicts: ["house" | "senate" | "president"], source_url, source_publisher,
+licence, credit, verified_on, verified_by, sha256}`. `npm run test:media` fails on any
+file under `site/public/media/` without an entry, and on any entry missing a field.
+
 ## Committee assignments — `data/committees/membership.json` (P2 task 7)
 
 | Item | Value |

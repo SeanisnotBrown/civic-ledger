@@ -347,3 +347,57 @@ If a bill has a procedural vote on Monday and passes on Wednesday, it is two sto
 Monday and Wednesday; Wednesday's lists the earlier steps under "earlier steps".
 Grouping a whole week into one story would change the story depending on which days the
 reader picked, so it was not done.
+
+---
+
+## Part 5. Lead stories and the hero (WP-3, branch `v4-wp3-hero`)
+
+Written by the WP-3 build session. Nobody is waiting: each default is in place and can be
+undone. None changes a fact; they decide which facts lead and how they are shown. The
+rule itself (OQ-2, default A) is unchanged.
+
+#### WP3-1. Which week counts as "the last 7 days"
+The rule picks stories from "the last 7 days of the record". The record has two dates:
+the night the data was last updated (Dec 16 today), and the newest bill action in it
+(Dec 15 today; the Senate's last vote was Dec 16).
+- **A (default taken).** The 7 days ending on the date the data was last updated, the
+  same date the top strip prints as "Record updated". *The strip and the hero agree;
+  today that is Dec 10-16: 2 new laws, 3 bills that passed both chambers, 1 failed vote.*
+- B. The 7 days ending on the newest bill action. *Today that is Dec 9-15, which holds 8
+  new laws (6 signed on Dec 9), so all six slides would be "became law".*
+
+#### WP3-2. Whose photograph appears
+The only photographs cleared for use are official member portraits. A bill story can
+show the bill's sponsor.
+- **A (default taken).** Every bill story names its sponsor and shows their official
+  portrait beside the headline, captioned "Sponsor" with name, party and state.
+  Nominations and members with no portrait get the type-only slide. *Same rule for every
+  bill and every party; a face sits beside a failure as well as a success. Today five of
+  the six sponsors are Republicans and one is a Democrat; the rule does not look at who
+  sponsored a measure.*
+- B. Portraits only on finished business (became law, passed both chambers); vote
+  results are type-only. *Fewer faces next to failed votes; the rule is no longer the
+  same for every story.*
+- C. No portraits at all; every slide type-only. *Nobody is singled out; the hero has no
+  photography.*
+
+#### WP3-3. House "rules" count as measures
+A House "rule" is a resolution that sets the terms for debating another bill ("Providing
+for consideration of..."). The site's approved motion table counts the vote on one as a
+vote on a measure, so a rule that fails on a recorded vote is a lead-story candidate
+(tier 4). Today none of the six slides is one: three rules failed in the window, and
+they rank after the six shown.
+- **A (default taken).** Included, as the motion table already decides. *A failed rule
+  can lead the homepage; it usually means the majority could not bring a bill up.*
+- B. Leave rules out of the hero. *Only bills and standalone resolutions lead; a
+  notable floor defeat for the majority goes unmentioned there.*
+
+#### WP3-4. Headline wording
+Headlines are built from a fixed table, never written per story: "{title} becomes law",
+"{title} is vetoed", "{title} goes to the President", "{title} passes both chambers",
+"{title} fails in House vote", "{title} passes Senate", "{title} is agreed to in House"
+(resolutions), "Senate confirms nomination PN1478", and the veto-override and
+conference-report lines in `site/src/lib/v4/stories.ts`. A title over 90 characters is
+replaced by the bill number in the headline, and the full title is printed under it.
+- **A (default taken).** As listed. *Plain, present tense, newspaper style.*
+- B. You reword any line. *Each change is one line in one table.*

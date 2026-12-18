@@ -1,9 +1,327 @@
 ---
-// Homepage section B: rotating story hero (IMPLEMENTATIONv4.md §3.2, prompt §6). Stub created by
-// WP-1 so pages/index.astro never changes again; WP-3 owns this file and replaces the
-// body. The section's root element carries data-home-section="B": the hook an order
-// test reads (A to H, prompt §6).
+// Homepage section B: the rotating lead-story hero (IMPLEMENTATIONv4.md §5.2; prompt §6 B,
+// §15, §17; WP-3).
 //
-// WP-1 stub: renders nothing. A production build of WP-1 shows the header, an empty
-// homepage body and the footer; that is why WP-1 merges into redesign-v4, not master.
+// Stories: lib/v4/stories.ts (R-LEAD, a published mechanical rule). Images:
+// lib/v4/media.ts, three slide kinds: (a) portrait of the named sponsor, (b) a
+// verified landscape photograph (none exists today), (c) type-only, with the tally as
+// the graphic. No stock, no AI image, no stand-in photograph.
+//
+// Without JavaScript every slide renders, stacked, as a list. The inline script right
+// after the root's opening tag sets data-js before the slides are parsed, so the
+// carousel layout is the first one painted (no shift). Then the module script below
+// runs the rotation: 8 s, crossfade, previous / next / pause, a numbered rail that
+// works without waiting, swipe, arrow keys while focused, pause on hover and on focus,
+// and no automatic rotation under prefers-reduced-motion.
+import {
+  leadStories, NO_ROLL_LINE, LEAD_TIERS, LEAD_NOT_USED, LEAD_WINDOW_DAYS, LEAD_MIN_STORIES,
+  LEAD_MAX_SLIDES, LEAD_MAX_NOMINATIONS,
+} from "../../lib/v4/stories";
+import { heroImage, heroFixtureMode, FIXTURE_LANDSCAPE, type HeroImage } from "../../lib/v4/media";
+import { formatDate } from "../../lib/display";
+import OutcomeMark from "../ui/OutcomeMark.astro";
+import Tally from "../ui/Tally.astro";
+
+const lead = await leadStories();
+const fixture = heroFixtureMode();
+const slides = lead.stories.map((s, i) => {
+  let image: HeroImage | null = heroImage(s);
+  let devFixture = false;
+  if (fixture && i === 1) { image = FIXTURE_LANDSCAPE; devFixture = true; }
+  if (fixture && i === 2) { image = null; devFixture = true; }
+  const kind = image ? image.kind : "type";
+  return { s, image, kind, devFixture, n: i + 1 };
+});
+const firstImage = slides.findIndex((x) => x.image !== null);
+const total = slides.length;
+const pad = (n: number) => String(n).padStart(2, "0");
+// A credit or licence ends with our own full stop, so drop any it already has.
+const clause = (t: string) => t.trim().replace(/\.+$/, "");
+// A headline longer than this sets one step smaller, so a long official title does
+// not push the band past the fold on a phone.
+const LONG_HEADLINE = 60;
+// "Became Public Law No: 119-163." -> "119-163", the number as the record prints it.
+const lawNumber = (s: { kind: string; sentence: { text: string } | null }) =>
+  s.kind === "became_law" ? (/Law No: (\d+-\d+)/.exec(s.sentence?.text ?? "")?.[1] ?? null) : null;
+const windowLine = `${formatDate(lead.from).replace(/, \d{4}$/, "")} to ${formatDate(lead.to)}`;
 ---
+<section
+  class="hero"
+  data-home-section="B"
+  id="lead-stories"
+  aria-roledescription="carousel"
+  aria-labelledby="lead-stories-h"
+  data-count={total}
+>
+  <script is:inline>document.currentScript.parentElement.setAttribute("data-js", "");</script>
+  <h2 id="lead-stories-h" class="sr-only">Lead stories</h2>
+  {total === 0 ? (
+    <p class="hero-none">
+      No measure was resolved on the floor of the House or Senate in the {lead.days} days of the record ending {formatDate(lead.to)}.
+    </p>
+  ) : (
+    <>
+      <div class="hero-stage" data-hero-stage aria-live="off">
+        {slides.map(({ s, image, kind, devFixture, n }, i) => (
+          <article
+            class:list={["hero-slide", `hero-slide-${kind}`]}
+            id={`lead-${n}`}
+            data-hero-slide={i}
+            data-kind={kind}
+            data-tier={s.tier}
+            data-dev-fixture={devFixture ? "" : undefined}
+            data-active={i === 0 ? "" : undefined}
+            aria-roledescription="slide"
+            aria-label={`${n} of ${total}`}
+          >
+            {kind === "landscape" && image && (
+              <div class="hero-landscape">
+                <img
+                  src={image.src}
+                  width={image.width}
+                  height={image.height}
+                  alt={image.alt}
+                  loading={i === firstImage ? "eager" : "lazy"}
+                  fetchpriority={i === firstImage ? "high" : undefined}
+                  decoding="async"
+                  data-hero-img
+                />
+              </div>
+            )}
+            <div class="hero-copy">
+              <p class="hero-meta">
+                <span class="hero-num" aria-hidden="true">{pad(n)}</span>
+                <span class="hero-where">{s.where}</span>
+                {s.outcome && <OutcomeMark kind={s.outcome.kind} label={s.outcome.label} class="hero-mark" />}
+              </p>
+              <h3 class:list={["hero-headline", { "hero-headline-long": s.headline.length > LONG_HEADLINE }]}>
+                {s.href ? <a href={s.href}>{s.headline}</a> : s.headline}
+              </h3>
+              {s.official_title && (
+                <p class="hero-official">
+                  <span class="hero-official-k">{s.measure_label}</span> {s.official_title}
+                </p>
+              )}
+              {s.sentence && (
+                s.sentence.from === "action" ? (
+                  <p class="hero-dek">Official action: <q>{s.sentence.text}</q></p>
+                ) : (
+                  <p class="hero-dek">{s.sentence.text}</p>
+                )
+              )}
+            </div>
+            <div class="hero-aside">
+              <div class="hero-facts">
+                {s.tally ? (
+                  <Tally yea={s.tally.yea} nay={s.tally.nay} present={s.tally.present} notVoting={s.tally.not_voting} bar class="hero-tally" />
+                ) : s.status ? (
+                  <p class:list={["hero-status", { "hero-status-quiet": s.status === NO_ROLL_LINE }]}>{s.status}</p>
+                ) : null}
+                <p class="hero-date"><time datetime={s.date}>{formatDate(s.date)}</time></p>
+              </div>
+              {s.sponsor && kind !== "portrait" && (
+                <p class="hero-sponsor">Sponsor: <a href={`/m/${s.sponsor.id}/1`}>{s.sponsor.name}</a>, {s.sponsor.role}</p>
+              )}
+              <p class="hero-links">
+                {s.href && <a class="hero-full" href={s.href}>Full record</a>}
+                <a class="hero-source" href={s.source_url} data-official-source>Official record: {s.source_publisher}</a>
+              </p>
+              {kind === "landscape" && image && (
+                <p class="hero-credit">Photo: {clause(image.credit)}. {clause(image.licence)}. <a href={image.source_url}>Source: {image.source_label}</a></p>
+              )}
+            </div>
+            {kind === "portrait" && image && s.sponsor && (
+              <figure class="hero-portrait">
+                <img
+                  src={image.src}
+                  width={image.width}
+                  height={image.height}
+                  alt={image.alt}
+                  loading={i === firstImage ? "eager" : "lazy"}
+                  fetchpriority={i === firstImage ? "high" : undefined}
+                  decoding="async"
+                  data-hero-img
+                />
+                <figcaption>
+                  <span class="hero-portrait-role">Sponsor</span>
+                  <a class="hero-portrait-name" href={`/m/${s.sponsor.id}/1`}>{s.sponsor.name}</a><span class="hero-portrait-meta">{s.sponsor.role}</span>
+                  <span class="hero-credit">Official portrait: {clause(image.credit)}. {clause(image.licence)}. <a href={image.source_url}>Source: {image.source_label}</a></span>
+                </figcaption>
+              </figure>
+            )}
+            {kind === "type" && (
+              <div class="hero-type" aria-hidden="true">
+                {s.tally ? (
+                  <>
+                    <span class="hero-type-fig"><b>{s.tally.yea}</b><i>Yes</i></span>
+                    <span class="hero-type-fig"><b>{s.tally.nay}</b><i>No</i></span>
+                  </>
+                ) : lawNumber(s) ? (
+                  <>
+                    <span class="hero-type-cap">Public Law</span>
+                    <span class="hero-type-label">{lawNumber(s)}</span>
+                  </>
+                ) : (
+                  <>
+                    <span class="hero-type-cap">{s.outcome?.label ?? s.where}</span>
+                    <span class="hero-type-label">{formatDate(s.date).replace(/, \d{4}$/, "")}</span>
+                  </>
+                )}
+              </div>
+            )}
+          </article>
+        ))}
+      </div>
+      <div class="hero-foot">
+      <div class="hero-bar" data-hero-controls>
+        <ol class="hero-rail" aria-label="Lead stories">
+          {slides.map(({ s, n }, i) => (
+            <li>
+              <a
+                href={`#lead-${n}`}
+                class="hero-rail-item"
+                data-hero-goto={i}
+                aria-current={i === 0 ? "true" : undefined}
+              >
+                <span class="hero-rail-n">{pad(n)}</span>
+                <span class="hero-rail-t">{s.subject}</span>
+                <span class="hero-rail-p" aria-hidden="true"></span>
+              </a>
+            </li>
+          ))}
+        </ol>
+        <div class="hero-ctl">
+          <button type="button" class="hero-btn" data-hero-prev aria-label="Previous story">
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          </button>
+          <button type="button" class="hero-btn hero-pause" data-hero-pause aria-label="Pause rotation">
+            <svg class="hero-i-pause" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M5 3v10M11 3v10" stroke="currentColor" stroke-width="2.4"/></svg>
+            <svg class="hero-i-play" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M5 3l8 5-8 5z" fill="currentColor"/></svg>
+          </button>
+          <button type="button" class="hero-btn" data-hero-next aria-label="Next story">
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          </button>
+          <span class="hero-count" data-hero-count aria-hidden="true">1 / {total}</span>
+        </div>
+      </div>
+      <details class="hero-rule">
+        <summary>How these stories are chosen</summary>
+        <p>
+          By a fixed rule, from the official record of {windowLine}{lead.days !== LEAD_WINDOW_DAYS && ` (${lead.days} days, because the last ${LEAD_WINDOW_DAYS} held fewer than ${LEAD_MIN_STORIES} stories)`}. Each measure appears once, under the first of these that applies, and newest first within each:
+        </p>
+        <ol>
+          {LEAD_TIERS.map((t) => <li>{t.name}.</li>)}
+        </ol>
+        <p>At most {LEAD_MAX_SLIDES} stories and {LEAD_MAX_NOMINATIONS} nominations. {LEAD_NOT_USED}</p>
+      </details>
+      </div>
+    </>
+  )}
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>("section.hero[data-js]");
+  const slides = root ? Array.from(root.querySelectorAll<HTMLElement>("[data-hero-slide]")) : [];
+  if (root && slides.length > 1) {
+    const INTERVAL = 8000;
+    const rail = Array.from(root.querySelectorAll<HTMLAnchorElement>("[data-hero-goto]"));
+    const pauseBtn = root.querySelector<HTMLButtonElement>("[data-hero-pause]")!;
+    const count = root.querySelector<HTMLElement>("[data-hero-count]");
+    const stage = root.querySelector<HTMLElement>("[data-hero-stage]")!;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let index = 0;
+    let userPaused = reduce.matches;
+    let hover = false;
+    let focus = false;
+    let timer: number | undefined;
+    // The first slide is shown still; the entrance animation runs only on a change.
+    let started = false;
+
+    const running = () => !userPaused && !hover && !focus && !reduce.matches && !document.hidden;
+
+    function show(next: number) {
+      index = (next + slides.length) % slides.length;
+      if (started) root!.setAttribute("data-moved", "");
+      started = true;
+      slides.forEach((s, i) => {
+        const on = i === index;
+        s.toggleAttribute("data-active", on);
+        s.toggleAttribute("inert", !on);
+        if (on) s.removeAttribute("aria-hidden");
+        else s.setAttribute("aria-hidden", "true");
+        if (on) {
+          s.querySelectorAll<HTMLImageElement>("img[loading=lazy]").forEach((img) => (img.loading = "eager"));
+        }
+      });
+      rail.forEach((a, i) => {
+        if (i === index) a.setAttribute("aria-current", "true");
+        else a.removeAttribute("aria-current");
+      });
+      if (count) count.textContent = `${index + 1} / ${slides.length}`;
+      schedule();
+    }
+
+    function schedule() {
+      window.clearTimeout(timer);
+      // Restart the progress bar on the active rail item from zero.
+      root!.removeAttribute("data-tick");
+      void root!.offsetWidth;
+      const on = running();
+      root!.toggleAttribute("data-playing", on);
+      if (on) {
+        root!.setAttribute("data-tick", "");
+        timer = window.setTimeout(() => show(index + 1), INTERVAL);
+      }
+    }
+
+    function setPaused(p: boolean) {
+      userPaused = p;
+      root!.toggleAttribute("data-paused", p);
+      pauseBtn.setAttribute("aria-label", p ? "Resume rotation" : "Pause rotation");
+      // A paused carousel announces slide changes; a rotating one does not.
+      stage.setAttribute("aria-live", p ? "polite" : "off");
+      schedule();
+    }
+
+    root.querySelector("[data-hero-prev]")!.addEventListener("click", () => show(index - 1));
+    root.querySelector("[data-hero-next]")!.addEventListener("click", () => show(index + 1));
+    pauseBtn.addEventListener("click", () => setPaused(!userPaused));
+    rail.forEach((a, i) =>
+      a.addEventListener("click", (e) => {
+        e.preventDefault();
+        show(i);
+      }),
+    );
+    root.addEventListener("keydown", (e) => {
+      const t = e.target as HTMLElement;
+      if (t.closest("input, textarea, select")) return;
+      if (e.key === "ArrowRight") { e.preventDefault(); show(index + 1); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); show(index - 1); }
+    });
+    root.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { hover = true; schedule(); } });
+    root.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") { hover = false; schedule(); } });
+    root.addEventListener("focusin", () => { focus = true; schedule(); });
+    root.addEventListener("focusout", (e) => {
+      if (!root.contains(e.relatedTarget as Node | null)) { focus = false; schedule(); }
+    });
+    document.addEventListener("visibilitychange", schedule);
+    reduce.addEventListener("change", () => { if (reduce.matches) setPaused(true); else schedule(); });
+
+    // Swipe: a horizontal touch drag of 40 px or more, more sideways than down.
+    let x0 = 0, y0 = 0, tracking = false;
+    stage.addEventListener("pointerdown", (e) => {
+      if (e.pointerType === "mouse") return;
+      tracking = true; x0 = e.clientX; y0 = e.clientY;
+    });
+    stage.addEventListener("pointerup", (e) => {
+      if (!tracking) return;
+      tracking = false;
+      const dx = e.clientX - x0, dy = e.clientY - y0;
+      if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy)) show(index + (dx < 0 ? 1 : -1));
+    });
+    stage.addEventListener("pointercancel", () => { tracking = false; });
+
+    setPaused(userPaused);
+    show(0);
+  }
+</script>

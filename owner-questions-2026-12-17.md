@@ -348,6 +348,18 @@ Monday and Wednesday; Wednesday's lists the earlier steps under "earlier steps".
 Grouping a whole week into one story would change the story depending on which days the
 reader picked, so it was not done.
 
+### Q5. /congress holds the latest 7 days; earlier days are on the month pages (default taken, 2026-12-17)
+
+With 30 days, /congress was 1 MB of HTML and scored 0.82 for performance on the mobile
+Lighthouse check, under the 0.90 bar you set. It now holds the latest 7 days and says
+so, with a link to the month pages. A homepage figure for earlier dates (last week's
+counts, the older weeks under "Recent history") now opens the month page that holds them,
+filtered the same way. When a week starts in one month and ends in the next, the page
+shows its own month's days and links to the other month's page for the rest.
+- **A (default taken):** 7 days on /congress. *Fast page; older days take one more click.*
+- B: 14 days (this week and last week). *Last week's counts open /congress itself;
+  about twice the page weight; not yet measured against the bar.*
+
 ---
 
 ## Part 5. Lead stories and the hero (WP-3, branch `v4-wp3-hero`)

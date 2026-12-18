@@ -2,7 +2,7 @@
 // The chronological feed (IMPLEMENTATIONv4.md §3.2 D, S-12; prompt §6 D; WP-4): days
 // newest first, each day's stories in the fixed order of lib/v4/feed.ts, with filters
 // (All, House, Senate, Passed, Failed, Major votes, Nominations, Procedural) and the
-// period views (the record's latest day, the day before, 7 days, 30 days, dates).
+// period views (the record's latest day, the day before, 7 days, dates).
 //
 // Modes:
 //   home   the homepage's section D. Featured and standard stories, and every recorded
@@ -10,10 +10,13 @@
 //          decided without a recorded vote lists the first of them (fixed order) and
 //          links to the rest on /congress; floor steps on other measures are counted
 //          and linked. Nothing is dropped: every count links to its rows.
-//   full   /congress: every story in the window.
+//   full   /congress: every story of the record's latest 7 days.
 //   month  /congress/<month>: every story in the month, and the measures introduced
 //          each day.
-// With JavaScript off, everything rendered is visible and the controls stay hidden.
+// With JavaScript off, everything rendered is visible and the controls stay hidden. With
+// it on, a one-line inline script shows the controls as the page is parsed, before the
+// stories below them are painted, so nothing moves when the feed script arrives
+// (layout shift, §8.4).
 import type { FeedDay, FeedWindow } from "../../lib/v4/feed";
 import { formatDate, formatMonthDay, billLabel } from "../../lib/display";
 import FeedStory from "./FeedStory.astro";
@@ -28,9 +31,12 @@ interface Props {
   urlParams?: boolean;
   /** Offer a date-range form bounded by these dates. */
   range?: { min: string; max: string };
+  /** The first and last dates this page carries (defaults to `range`). A URL range
+   *  reaching outside them is cut to them, and the page links to where the rest is. */
+  bounds?: { min: string; max: string };
   headingLevel?: 3 | 4;
 }
-const { days, mode, windows = [], defaultWindow, urlParams = false, range, headingLevel = 3 } = Astro.props;
+const { days, mode, windows = [], defaultWindow, urlParams = false, range, bounds = range, headingLevel = 3 } = Astro.props;
 const HOME_STANDARD = 4;
 const WEEKDAY = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const weekday = (iso: string) => WEEKDAY[new Date(`${iso}T00:00:00Z`).getUTCDay()];
@@ -44,9 +50,10 @@ const SHOWS: [string, string][] = [
   ["failed", "Failed"], ["major", "Major votes"], ["nominations", "Nominations"], ["procedural", "Procedural"],
 ];
 const winLabel = (w: FeedWindow) =>
-  w.key === "7" ? "Last 7 days" : w.key === "30" ? "Last 30 days" : formatMonthDay(w.from);
+  w.key === "7" ? "Last 7 days" : formatMonthDay(w.from);
 ---
-<div class="fd" data-fd data-fd-mode={mode} data-fd-url={urlParams ? "" : undefined}>
+<div class="fd" data-fd data-fd-mode={mode} data-fd-url={urlParams ? "" : undefined}
+  data-fd-min={urlParams ? bounds?.min : undefined} data-fd-max={urlParams ? bounds?.max : undefined}>
   <div class="fd-controls" data-fd-controls hidden>
     <div class="fd-chips" role="group" aria-label="Show">
       {SHOWS.map(([k, label]) => (
@@ -62,7 +69,6 @@ const winLabel = (w: FeedWindow) =>
             {(w.key === "d0" || w.key === "d1") ? <span data-rel-day={w.from}>{winLabel(w)}</span> : winLabel(w)}
           </button>
         ))}
-        {mode === "home" && <a class="fd-chip fd-chip-link" href="/congress#feed">Last 30 days</a>}
         {mode === "home" && <a class="fd-chip fd-chip-link" href="/congress#months">Pick a month</a>}
       </div>
     )}
@@ -74,7 +80,9 @@ const winLabel = (w: FeedWindow) =>
       </form>
     )}
     <p class="fd-status" aria-live="polite"><span data-fd-status></span> <button type="button" class="fd-reset" data-fd-reset>Show everything</button></p>
+    <p class="fd-elsewhere" data-fd-elsewhere hidden></p>
   </div>
+  <script is:inline>document.currentScript.previousElementSibling.hidden = false;</script>
 
   <p class="fd-empty" data-fd-empty hidden>Nothing in the record matches this view.</p>
 

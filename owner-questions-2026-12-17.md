@@ -413,3 +413,44 @@ conference-report lines in `site/src/lib/v4/stories.ts`. A title over 90 charact
 replaced by the bill number in the headline, and the full title is printed under it.
 - **A (default taken).** As listed. *Plain, present tense, newspaper style.*
 - B. You reword any line. *Each change is one line in one table.*
+
+## Part 6. Bill and vote pages (WP-9, branch `v4-wp9-bills`)
+
+Written by the WP-9 build session. Nobody is waiting: each default is in place and can be
+undone. None changes a fact.
+
+#### WP9-1. The "needed" mark on a vote's bar
+The design asks for a mark on the vote bar showing where the line to pass sits (for
+example two-thirds). Where that mark goes depends on who is counted: everyone voting Yes
+or No, or Present answers too. The official rule texts that settle it could not be read
+on 2026-12-17 (your Part 3 Q2).
+- **A (default taken).** No mark on the bar. When the record says what a vote needed, the
+  page prints it in words ("Needed: two-thirds") with the sentence "More voted Yes than
+  No, but this vote needed two-thirds and fell short." *Nothing drawn that could be off by
+  a few votes.* Today no vote shows even the words: the field is not filled yet (Part 3 Q1).
+- B. Draw the mark at two-thirds of Yes plus No. *Matches the House suspension rule as it
+  is usually described; wrong if Present answers count.*
+
+#### WP9-2. "What happens next" sentences on bill pages
+Fixed sentences keyed by where the measure stands, for example "Passed the House. It goes
+to the Senate." and, for anything from the 118th Congress that did not finish, "The 118th
+Congress has ended. Measures do not carry over: to move again, it would have to be
+introduced in a new Congress." After a failed vote the page says nothing about what comes
+next. The full list is in `site/src/lib/v4/next-steps.ts`.
+- **A (default taken).** As written. *Process facts only; no prediction, nothing after a
+  failed vote.*
+- B. After a failed vote, add "A failed vote does not end a measure by itself." *Answers
+  the reader's question; it is a general statement, not about this measure.*
+
+#### WP9-3. Order of parties in the chamber drawing
+The drawing on each vote page puts one dot per member in a half circle, grouped by party.
+- **A (default taken).** Alphabetical: Democrats on the left, Independents, Republicans on
+  the right, with a note that it is not a seating chart. *Happens to match the usual
+  left/right picture.*
+- B. Largest party first. *Order changes from vote to vote and Congress to Congress.*
+
+#### WP9-4. Breadcrumb on bill and vote pages
+The new top menu calls these pages "Votes & Bills"; the line above the title still starts
+"Congress" (your answer of 2026-12-03, pinned by a test WP-9 does not own).
+- **A (default taken).** Keep "Congress". *Matches your earlier answer.*
+- B. Change to "Votes & Bills". *Matches the menu; the test changes in the same commit.*

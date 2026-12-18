@@ -1,2 +1,135 @@
-/* Bill pages (WP-9). Placeholder created by WP-1 so the stylesheet entry never changes; the
-   owner fills it. IMPLEMENTATIONv4.md §7.3. */
+/* Bill pages (WP-9). IMPLEMENTATIONv4.md §4, §7.3; prompt §12.
+   The P10 (d) rules for the timeline and the feed box moved here from the page's
+   <style is:global> (prefixed bp- and bt-; global because scripts/check-action-rows.mjs
+   matches the bare `<li class="py-2 text-sm">`, which a scoped style would stamp).
+   New: the top block (lead column and rail), the status line, "What happens next",
+   the stage tracker (st-), and the list of recorded votes (vr-, shared with /v/). */
+@layer components {
+  .bp-crumb { font-size: var(--text-meta); color: var(--ink-2); }
+
+  /* ---- Top block: lead column + rail (§4.6 editorial asymmetry) ---- */
+  .bp-head { margin-top: var(--space-4); display: grid; gap: var(--space-6); }
+  @media (min-width: 1024px) {
+    .bp-head { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: var(--space-7); align-items: start; }
+    .bp-rail { border-left: 1px solid var(--rule); padding-left: var(--space-5); }
+  }
+  .bp-lead { min-width: 0; }
+  .bp-kicker { display: flex; flex-wrap: wrap; gap: 0 4px; }
+  .bp-num { color: var(--ink); }
+  .bp-type { margin: 0 0 var(--space-3); font-size: var(--text-small); color: var(--ink-2); }
+  .bp-title { max-width: 30ch; overflow-wrap: anywhere; }
+  .bp-info { margin-left: 2px; font: 400 14px/1 var(--font-sans); color: var(--ink-3); cursor: help; }
+  .bp-official { margin: 0; font-size: var(--text-small); color: var(--ink-2); }
+
+  .bp-status { margin: var(--space-4) 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+  .bp-status .ui-outcome { font-size: var(--text-body); padding: 6px 12px 6px 10px; }
+  .bp-status .ui-outcome-shape { width: 14px; height: 14px; }
+  .bp-status-date { font-size: var(--text-small); color: var(--ink-3); }
+
+  .bp-latest { margin-top: var(--space-5); border-left: 3px solid var(--ink); padding-left: var(--space-3); max-width: var(--measure); }
+  .bp-latest-text { margin: var(--space-1) 0 0; font-size: var(--text-body); line-height: 1.55; color: var(--ink); overflow-wrap: anywhere; }
+  .bp-latest-date { margin: var(--space-1) 0 0; font-size: var(--text-meta); color: var(--ink-3); }
+
+  .bp-next { margin-top: var(--space-4); max-width: var(--measure); background: var(--sunk); padding: var(--space-3) var(--space-4); border-left: 3px solid var(--accent); }
+  .bp-next-text { margin: var(--space-1) 0 0; font: 400 var(--text-lead) / var(--lh-lead) var(--font-sans); color: var(--ink); }
+  .bp-next-basis { margin: var(--space-1) 0 0; font-size: var(--text-meta); color: var(--ink-3); }
+
+  /* ---- Rail: sponsor, cosponsors, topics, the record ---- */
+  .bp-rail { min-width: 0; display: grid; gap: var(--space-5); align-content: start; }
+  .bp-sponsor-row { margin-top: var(--space-2); display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: var(--space-3); align-items: start; }
+  .bp-sponsor-row:not(:has(img)) { grid-template-columns: minmax(0, 1fr); }
+  .bp-photo { width: 72px; height: 88px; object-fit: cover; background: var(--sunk); }
+  .bp-sponsor-name { margin: 0; font: 600 var(--text-h3) / var(--lh-h3) var(--font-sans); }
+  .bp-sponsor-seat { margin: 2px 0 0; font-size: var(--text-small); color: var(--ink-2); }
+  .bp-credit { margin: var(--space-1) 0 0; font-size: 12px; line-height: 1.4; color: var(--ink-3); }
+  .bp-rail-p { margin: var(--space-1) 0 0; font-size: var(--text-small); color: var(--ink-2); }
+  .bp-cosponsors .ui-disclosure { margin-top: var(--space-1); }
+  .bp-cos-list { margin: var(--space-2) 0 0; padding: 0; list-style: none; display: grid; gap: 2px; font-size: var(--text-small); max-height: 320px; overflow-y: auto; }
+
+  .bp-meta { margin: 0; display: grid; gap: var(--space-3); }
+  .bp-meta > div { display: grid; gap: 2px; }
+  .bp-meta dt { font: 600 var(--text-label) / 16px var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }
+  .bp-meta dd { margin: 0; font-size: var(--text-small); line-height: 1.6; color: var(--ink); }
+  .bp-subjects { display: flex; flex-wrap: wrap; gap: 2px 6px; margin-top: var(--space-2); }
+  .bp-record { margin: 0; font-size: var(--text-small); }
+
+  /* ---- Sections ---- */
+  .bp-slot { margin-top: var(--space-3); }
+  .bp-slot-lg { margin-top: var(--space-5); min-height: 96px; }
+  .bp-sec { margin-top: var(--space-7); }
+  .bp-h2 { margin: 0; border-top: 2px solid var(--ink); padding-top: var(--space-3); font: 600 var(--text-section) / var(--lh-section) var(--font-serif); letter-spacing: -0.01em; color: var(--ink); }
+  .bp-p { margin: var(--space-3) 0 0; max-width: var(--measure); font-size: 15px; line-height: 1.6; color: var(--ink); }
+  .bp-note { margin: var(--space-3) 0 0; max-width: var(--measure); font-size: var(--text-meta); line-height: 1.5; color: var(--ink-2); }
+  .bp-quiet { font-size: var(--text-meta); color: var(--ink-3); }
+  .bp-cbo { margin: var(--space-3) 0 0; padding: 0; list-style: none; display: grid; gap: var(--space-2); font-size: var(--text-small); }
+
+  /* ---- Stage tracker (st-) ----
+     Phone: a vertical list, the mark in a gutter with a rule joining the marks.
+     From 768 px: one row, the rule running through the marks. Text carries the state;
+     the rule is solid between reached steps and dotted towards steps not reached. */
+  .st { margin: var(--space-4) 0 0; padding: 0; list-style: none; display: grid; }
+  .st-step { position: relative; display: grid; grid-template-columns: 28px minmax(0, 1fr); column-gap: var(--space-2); align-content: start; padding-bottom: var(--space-4); }
+  .st-step::before { content: ""; position: absolute; left: 13px; top: 22px; bottom: -2px; border-left: 2px dotted var(--rule-strong); }
+  .st-step:has(+ .st-step:not(.st-todo))::before { border-left-style: solid; border-left-color: var(--ink); }
+  .st-step:last-child::before { display: none; }
+  .st-mark { grid-row: 1 / span 4; width: 28px; height: 22px; display: flex; align-items: center; justify-content: center; }
+  .st-name { font: 600 var(--text-h3) / var(--lh-h3) var(--font-sans); color: var(--ink); }
+  .st-word { font-size: var(--text-small); color: var(--ink-2); }
+  .st-date { font-size: var(--text-meta); color: var(--ink-3); }
+  .st-latest { justify-self: start; margin-top: 2px; font: 600 var(--text-label) / 16px var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+  .st-todo .st-name, .st-skipped .st-name { color: var(--ink-3); font-weight: 400; }
+  .st-failed .st-word { color: var(--failed); font-weight: 600; }
+  .st-current .st-word { color: var(--ink); font-weight: 600; }
+  .st-fill { fill: var(--ink); }
+  .st-ring { fill: none; stroke: var(--ink-2); stroke-width: 2; }
+  .st-ring-todo { stroke: var(--rule-strong); stroke-width: 1.5; }
+  .st-ring-failed { stroke: var(--failed); }
+  .st-current .st-fill { stroke: var(--accent); stroke-width: 3; paint-order: stroke; }
+  .st-note { margin: 0; max-width: var(--measure); font-size: var(--text-meta); line-height: 1.5; color: var(--ink-3); }
+  @media (min-width: 768px) {
+    .st { grid-template-columns: repeat(var(--st-n), minmax(0, 1fr)); }
+    .st-step { grid-template-columns: minmax(0, 1fr); padding: 0 var(--space-3) var(--space-4) 0; }
+    .st-step::before { left: 24px; right: 0; top: 10px; bottom: auto; border-left: 0; border-top: 2px dotted var(--rule-strong); }
+    .st-step:has(+ .st-step:not(.st-todo))::before { border-top-style: solid; border-top-color: var(--ink); }
+    .st-mark { grid-row: auto; width: 20px; height: 20px; margin-bottom: var(--space-2); position: relative; z-index: 1; background: var(--canvas); justify-content: flex-start; }
+  }
+
+  /* ---- Recorded votes (vr-), shared with /v/ ---- */
+  .vr-list { margin: var(--space-3) 0 0; padding: 0; list-style: none; max-width: 52rem; }
+  .vr-row { padding: var(--space-4) 0; border-bottom: 1px solid var(--rule); display: grid; gap: var(--space-1); }
+  .vr-row:first-child { padding-top: var(--space-2); }
+  .vr-meta { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); font-size: var(--text-meta); color: var(--ink-3); }
+  .vr-when { color: var(--ink-2); font-weight: 600; }
+  .vr-q { margin: 0; font-size: var(--text-body); line-height: 1.5; color: var(--ink); max-width: var(--measure); overflow-wrap: anywhere; }
+  .vr-out { margin: var(--space-1) 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-4); }
+  .vr-result { font-weight: 600; color: var(--ink); }
+  .vr-tally { font-size: var(--text-small); color: var(--ink-2); }
+  .vr-t3 { margin: 0; font-size: var(--text-small); color: var(--ink); }
+  .vr-link { margin: 0; font-size: var(--text-small); }
+
+  /* ---- Action timeline (P10 AES-19, moved verbatim) ---- */
+  .bt-list { margin-top: var(--space-4); }
+  .bt-list > li { padding: 0; border: 0; }
+  .bt-item { display: grid; gap: var(--space-1); padding: var(--space-2) 0; }
+  .bt-start { border-top: 1px solid var(--rule); padding-top: var(--space-4); }
+  .bt-list > li:first-child .bt-start { border-top: 0; padding-top: var(--space-2); }
+  .bt-date { margin: 0; font: 600 var(--text-small) / 1.4 var(--font-sans); color: var(--ink); }
+  .bt-date-same { display: contents; }
+  @media (min-width: 768px) {
+    .bt-item { grid-template-columns: 9.5rem minmax(0, 1fr); gap: var(--space-4); }
+    .bt-date-same { display: block; }
+  }
+  .bt-body { min-width: 0; max-width: var(--measure); }
+  .bt-src { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); font-size: var(--text-meta); color: var(--ink-2); }
+  .bt-src-name { font-weight: 600; letter-spacing: 0.02em; color: var(--ink); }
+  .bt-time { color: var(--ink-2); }
+  .bt-text { margin: 2px 0 0; font-size: 15px; line-height: 1.55; color: var(--ink); overflow-wrap: anywhere; }
+  .bt-repeat { margin: var(--space-1) 0 0; font-size: var(--text-meta); color: var(--ink); }
+  .bt-sub { margin: 2px 0 0; font-size: 12px; line-height: 1.5; color: var(--ink-2); }
+
+  /* ---- Feed box (P10 AES-20, moved verbatim; corners 2 px, §4.6) ---- */
+  .bp-feed { margin-top: var(--space-3); max-width: 640px; display: grid; gap: var(--space-2); }
+  .bp-feed-url { width: 100%; min-width: 0; min-height: 44px; padding: 0 var(--space-3); border: 1px solid var(--rule-strong); border-radius: 2px; background: var(--surface); font: 13px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--ink); }
+  .bp-feed-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .bp-coverage { margin-top: var(--space-6); font-size: var(--text-meta); color: var(--ink-3); }
+}

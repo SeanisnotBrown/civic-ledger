@@ -1,14 +1,22 @@
 ---
 // P10 (e): layout and type only, on the shared article template (components/ui/Article).
-// Every sentence is unchanged; tests/test_privacy_accuracy.py pins them, including the
-// storage list (rendered from lib/storageDisclosure.ts), the K floor interpolation and
-// the link to /threat-model.
+// tests/test_privacy_accuracy.py pins the sentences, including both storage lists
+// (rendered from lib/storageDisclosure.ts), the K floor interpolation and the link to
+// /threat-model.
+//
+// V4 WP-6 (rule 0: the copy changes in the same commit as the feature): the site now
+// keeps two things in the reader's own browser, each only when the reader asks. The
+// "today" bullet says so, and the section "Kept in your browser, only if you choose"
+// (#on-this-device) lists both keys from STORED_ON_DEVICE, with a live readout and one
+// button that deletes both (components/reps/DeviceStorage.astro).
 import Layout from "../components/Layout.astro";
 import Article from "../components/ui/Article.astro";
 import PageTitle from "../components/ui/PageTitle.astro";
 import SectionHead from "../components/ui/SectionHead.astro";
+import DeviceStorage from "../components/reps/DeviceStorage.astro";
 import {
   STORED_WHEN_ACCOUNTS_SHIP,
+  STORED_ON_DEVICE,
   K_ANON_PUBLISH_FLOOR,
 } from "../lib/storageDisclosure";
 ---
@@ -30,9 +38,10 @@ import {
       <div class="ui-prose">
         <ul>
           <li>
-            There is no account system yet, so the site itself keeps nothing about
+            There is no account system yet, so the site's servers keep nothing about
             you. Every page is static, built ahead of time from a dataset the
-            operator maintains.
+            operator maintains. Two choices you can make are kept in your own
+            browser instead, and only if you make them; the next section lists both.
           </li>
           <li>
             The site is delivered by Cloudflare. Like any company that delivers a
@@ -62,6 +71,31 @@ import {
           Some working files used to build that dataset are not in it.
         </p>
       </div>
+    </section>
+
+    <section class="ui-article-sec" id="on-this-device">
+      <SectionHead>Kept in your browser, only if you choose</SectionHead>
+      <div class="ui-prose">
+        <p>
+          Two things can be kept in this browser's local storage, on this device. Each
+          is written only when you press the control named below, and each has a
+          control that deletes it. The page's own script reads them to show you the
+          page. They are not part of any request your browser makes, so they do not
+          reach the operator or Cloudflare.
+        </p>
+        <ul>
+          {STORED_ON_DEVICE.map((d) => (
+            <li><strong>{d.name}</strong>, stored as <code>{d.key}</code>. {d.says}</li>
+          ))}
+        </ul>
+        <p>
+          Showing your representatives loads their official portraits from this site.
+          Cloudflare's logs of your requests therefore show which portraits your
+          browser asked for, as they show any page you open. Clearing this site's data
+          in your browser's settings also removes both items.
+        </p>
+      </div>
+      <DeviceStorage />
     </section>
 
     <section class="ui-article-sec">

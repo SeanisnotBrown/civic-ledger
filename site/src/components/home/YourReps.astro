@@ -1,9 +1,117 @@
 ---
-// Homepage section F: your representatives (IMPLEMENTATIONv4.md §3.2, prompt §6). Stub created by
-// WP-1 so pages/index.astro never changes again; WP-6 owns this file and replaces the
-// body. The section's root element carries data-home-section="F" and id="your-representatives" (the header's "Find my representatives" link, lib/v4/nav.ts FIND_REPS_HREF): the hook an order
-// test reads (A to H, prompt §6).
+// Homepage section F: your representatives (IMPLEMENTATIONv4.md §3.2 F, S-10, §7.3 WP-6;
+// prompt §6 F). Root: id="your-representatives" (the header's "Find my representatives"
+// link, lib/v4/nav.ts) and data-home-section="F" (the A-H order hook).
 //
-// WP-1 stub: renders nothing. A production build of WP-1 shows the header, an empty
-// homepage body and the footer; that is why WP-1 merges into redesign-v4, not master.
+// A picker by state, then by district for the House. It shows each member's official
+// portrait (or initials), name, party, seat, chamber, attendance grade with its ratified
+// label and rate, their newest vote on a roll call that resolved a measure with their
+// position, and a link to the full record. "Remember on this device" stores the choice
+// in localStorage (lib/v4/myreps.ts), only when pressed; "Forget" deletes it. Both are
+// on /privacy (lib/storageDisclosure.ts).
+//
+// The data is one inline JSON block (components/reps/build.ts): the page makes no
+// request to show a choice except the portraits themselves, which come from this site.
+// The same block carries every current member's position on the roll calls shown in
+// "What just happened" (section D, WP-4), so those stories can say how the reader's own
+// members voted (components/reps/island.ts fills WP-4's [data-reps-vote] mounts).
+//
+// With JavaScript off the picker is hidden and every delegation is listed, by state,
+// inside <noscript>: with script on that list is inert text and costs no layout.
+import Select from "../ui/Select.astro";
+import { repsData, repsBase, inlineJson } from "../reps/build";
+import { feedDays, feedWindows } from "../../lib/v4/feed";
+import { seatLabel, roleWord, PARTY_WORD } from "../../lib/v4/myreps";
+import { formatDate } from "../../lib/display";
+import { portraitManifest } from "../../lib/v4/media";
+
+// The roll calls section D shows: its default window (the last 7 days of the record).
+const week = feedWindows().find((w) => w.key === "7")!;
+const rollIds = feedDays(week.from, week.to).flatMap((d) => d.stories.map((s) => s.roll_id).filter((x): x is string => !!x));
+const data = repsData(rollIds);
+const base = repsBase();
+const asOf = formatDate(data.as_of);
+const pm = portraitManifest();
+const credit = pm?.original_source ?? "U.S. Government Publishing Office";
+// The no-script list: every delegation, senators first, then House seats in order.
+const staticStates = base.states.map((s) => ({ ...s, members: base.members.filter((m) => m.state === s.code) }));
 ---
+<section class="rp" id="your-representatives" data-home-section="F" aria-labelledby="rp-h" data-reps>
+  <div class="rp-head">
+    <p class="ui-label">Who represents you</p>
+    <h2 id="rp-h" class="rp-h">Your representatives</h2>
+    <p class="rp-sub">Two senators for your state and one member of the House for your district: how often they vote, how they voted last, and their full record.</p>
+  </div>
+
+  <noscript set:html={"<style>[data-reps-picker],[data-reps-empty]{display:none}</style>"} />
+
+  <div class="rp-grid">
+    <div class="rp-pick" data-reps-picker>
+      <Select id="state-pick" label="Your state" data-reps-select>
+        <option value="">Pick a state…</option>
+        {base.states.map((s) => <option value={s.code}>{s.name}</option>)}
+      </Select>
+      <div class="rp-district" data-reps-district-wrap hidden>
+        <Select id="district-pick" label="Your House district" data-reps-district>
+          <option value="">Pick a district…</option>
+        </Select>
+      </div>
+      <p class="rp-hint">
+        Not sure which district you live in?
+        <a class="ui-link" href="https://www.house.gov/representatives/find-your-representative" rel="nofollow">The House looks it up from your address</a>
+        on its own site.
+      </p>
+      <div class="rp-save" data-reps-save hidden>
+        <button type="button" class="ui-btn ui-btn-primary" data-reps-remember>Remember on this device</button>
+        <p class="rp-saved" data-reps-saved hidden>
+          <span class="rp-saved-text">Saved on this device.</span>
+          <button type="button" class="ui-btn ui-btn-secondary" data-reps-forget>Forget</button>
+        </p>
+        <p class="rp-save-note">
+          Kept only in this browser, and only after you press the button.
+          <a class="ui-link" href="/privacy#on-this-device">What is stored</a>
+        </p>
+      </div>
+    </div>
+
+    <div class="rp-out">
+      <p class="rp-empty" data-reps-empty>
+        Pick your state to see your senators, then your district for your member of the
+        House. Once you pick, each recorded vote under “What just happened” also shows how
+        they voted.
+      </p>
+      <p class="sr-only" aria-live="polite" data-reps-status></p>
+      <div class="rp-panels" data-reps-panels></div>
+
+      <noscript>
+        <div class="rp-panels rp-panels-all" data-reps-panels>
+          {staticStates.map((s) => (
+            <div data-state={s.code} class="rp-state rp-state-static">
+              <h3 class="rp-state-h">{s.name}</h3>
+              <ul class="rp-static-list">
+                {s.members.map((m) => (
+                  <li>
+                    <a href={`/m/${m.id}/1`}>{m.name}</a>
+                    <span class="rp-static-meta">{PARTY_WORD[m.party] ?? m.party} · {roleWord(m.chamber, m.state)}{m.chamber === "house" ? ` · ${seatLabel(m.district)}` : ""}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </noscript>
+    </div>
+  </div>
+
+  <p class="rp-credit">
+    Record as of {asOf}. Official portraits: {credit}, public domain, via
+    <a class="ui-link" href={pm?.source_project ?? "https://github.com/unitedstates/images"} rel="nofollow">unitedstates/images</a>.
+  </p>
+
+  <script type="application/json" data-reps-data set:html={inlineJson(data)}></script>
+</section>
+
+<script>
+  import { initPicker } from "../reps/picker";
+  initPicker();
+</script>

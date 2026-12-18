@@ -413,3 +413,66 @@ conference-report lines in `site/src/lib/v4/stories.ts`. A title over 90 charact
 replaced by the bill number in the headline, and the full title is printed under it.
 - **A (default taken).** As listed. *Plain, present tense, newspaper style.*
 - B. You reword any line. *Each change is one line in one table.*
+
+## Part 6. Your representatives, the light/dark switch, and what is kept on your device (WP-6, branch `v4-wp6-reps`)
+
+Written by the WP-6 build session. Nobody is waiting: each default is in place and can be
+undone in one small change. None of these decides what counts as good or bad; they decide
+what the "Your representatives" section shows and what the site keeps in a reader's
+browser.
+
+#### WP6-1. What the site keeps in your browser
+Two things, each only when the reader presses a button, each deletable in one click, both
+listed on /privacy by their real names, with a live readout and a "Delete both" button.
+- **A (default taken).** The state and district (`civic-ledger:my-reps`, after "Remember
+  on this device") and the Light or Dark choice (`civic-ledger:theme`, after picking one).
+  *Nothing else; no cookies; neither value is put into any request.*
+- B. Keep the light/dark choice only for the current visit (nothing stored). *One fewer
+  stored item; a reader who wants dark has to pick it again on every visit.*
+
+#### WP6-2. Portraits reveal which members were looked at
+Showing your representatives loads their official portraits from this site, so
+Cloudflare's logs record which portraits a browser asked for (as they record any page
+opened). With a saved choice this happens on every visit to the front page. /privacy says
+so in plain words.
+- **A (default taken).** Show the portraits, and say so on /privacy. *The section looks
+  like the rest of the site; a log line shows which members' photos were loaded.*
+- B. Show initials instead of portraits when the choice comes from storage (portraits
+  only after a fresh pick). *No repeated pattern in the logs; a returning reader sees
+  initials.*
+
+#### WP6-3. "Most recent vote" means the newest vote on a measure
+The card shows the member's newest recorded position on a roll call that decided a
+measure itself (the approved motion table's rule, the same one the green and red marks
+use). Procedural votes and nomination votes are skipped.
+- **A (default taken).** Newest vote that decided a measure. *Today that is the same roll
+  call for 99 of 100 senators (the Dec 11 motion to concur on H.R. 1520) and for all 432
+  voting House members (Dec 15, S. 4668): it shows each member's own position on it.*
+- B. Newest vote of any kind, procedural included. *Always the latest, often a cloture
+  or "previous question" vote that means little on its own.*
+- C. Newest vote that decided a measure or a nomination. *Senate cards would often show
+  a confirmation.*
+
+#### WP6-4. Delegates' grade line
+Non-voting delegates and Puerto Rico's resident commissioner are not graded on
+attendance (the existing rule). Their card says "Not graded on attendance: a delegate
+does not vote on final passage." rather than the general "Too few votes to grade", which
+would be wrong for them. The wording follows the sentence already on their profile pages.
+- **A (default taken).** As written.
+- B. You reword it.
+
+#### WP6-5. "Not sure of your district?" link
+Address lookup is not built (OQ-10 in Part 1: it would send a reader's address to a third
+party). The picker instead links to the House's own "Find your representative" page,
+labelled as the House's site.
+- **A (default taken).** Link to house.gov. *Readers who do not know their district can
+  find it; the address goes to the House, not to Civic Ledger.*
+- B. No link. *Readers who do not know their district are stuck.*
+
+#### WP6-6. The light/dark switch on the smallest phones
+At widths under 360 px (older small phones) the header has no room for a third button, so
+the switch is hidden there; the page follows the phone's own setting, and a stored choice
+still applies.
+- **A (default taken).** Hidden under 360 px; WP-1 asked to add an "Appearance" entry to
+  the phone menu. *Smallest phones cannot change it until then.*
+- B. Shrink the header buttons below 44 px. *Below the site's own tap-target size.*

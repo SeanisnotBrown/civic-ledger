@@ -17,7 +17,7 @@
 // is called major or significant: the record carries no such mark (§3.2 H).
 import type { Chamber } from "../data";
 import {
-  addDays, federalRolls, feedDays, recordDate, rollDay, weekStart,
+  addDays, congressWindow, federalRolls, feedDays, recordDate, rollDay, weekStart,
   type FeedDay,
 } from "./feed";
 import { isNominationQuestion } from "./outcome";
@@ -82,15 +82,19 @@ export function scoreboard(): ScoreboardPeriod[] {
   }));
 }
 
-/** The /congress view behind a figure. The feed script applies these parameters;
- *  with JavaScript off the link opens the whole list, which contains them. */
+/** The view behind a figure. /congress carries the record's latest 7 days; a range
+ *  that starts earlier opens the month page holding its last day. The feed script
+ *  applies these parameters; where a range crosses the page's first day (a week that
+ *  starts in the month before), the page shows its own dates and links to the rest.
+ *  With JavaScript off the link opens the whole page, which contains its rows. */
 export function feedHref(p: { chamber?: Chamber; show: string; from: string; to: string }): string {
   const q = new URLSearchParams();
   if (p.chamber) q.set("chamber", p.chamber);
   q.set("show", p.show);
   q.set("from", p.from);
   q.set("to", p.to);
-  return `/congress?${q.toString()}#feed`;
+  const page = p.from >= congressWindow().from ? "/congress" : `/congress/${p.to.slice(0, 7)}`;
+  return `${page}?${q.toString()}#feed`;
 }
 
 // --- Section H -----------------------------------------------------------------------

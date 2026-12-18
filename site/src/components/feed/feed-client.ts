@@ -155,6 +155,14 @@ function apply(root: HTMLElement, st: State): void {
   if (empty) empty.hidden = visible.length > 0;
 }
 
+function shiftDay(iso: string, n: number): string {
+  const d = new Date(`${iso}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+const monthName = (iso: string) =>
+  new Date(`${iso.slice(0, 7)}-01T00:00:00Z`).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+
 /** Wire one feed root. Reads `?chamber=&show=&from=&to=` when the root allows it. */
 export function initFeed(root: HTMLElement): void {
   const controls = root.querySelector<HTMLElement>("[data-fd-controls]");
@@ -176,6 +184,48 @@ export function initFeed(root: HTMLElement): void {
     if (show && (show in SHOW_WORDS || ["all", "major", "nominations", "procedural"].includes(show))) st.show = show as Show;
     if (from && /^\d{4}-\d{2}-\d{2}$/.test(from)) st.from = from;
     if (to && /^\d{4}-\d{2}-\d{2}$/.test(to)) st.to = to;
+    // The page carries only its own dates (/congress the latest 7 days, a month page its
+    // month). A range reaching outside them is cut to them, the status line prints the
+    // dates shown, and a line links to the month page holding the rest.
+    const min = root.dataset.fdMin;
+    const max = root.dataset.fdMax;
+    if (min && max && st.from && st.to && st.from <= st.to) {
+      const restHref = (f: string, t: string) => {
+        const p = new URLSearchParams(q);
+        p.set("from", f);
+        p.set("to", t);
+        return `/congress/${t.slice(0, 7)}?${p.toString()}#feed`;
+      };
+      if (st.to < min || st.from > max) {
+        const href = restHref(st.from, st.to);
+        if (!href.startsWith(`${location.pathname.replace(/\/$/, "")}?`)) {
+          location.replace(href);
+          return;
+        }
+      }
+      const notes: [string, string, string][] = [];
+      if (st.from < min) {
+        notes.push([`Dates before ${md(min)} are on the `, restHref(st.from, shiftDay(min, -1)), monthName(shiftDay(min, -1))]);
+        st.from = min;
+      }
+      if (st.to > max && st.from <= max) {
+        notes.push([`Dates after ${md(max)} are on the `, restHref(shiftDay(max, 1), st.to), monthName(st.to)]);
+        st.to = max;
+      }
+      const el = root.querySelector<HTMLElement>("[data-fd-elsewhere]");
+      if (el && notes.length) {
+        for (const [text, href, name] of notes) {
+          const line = document.createElement("span");
+          const a = document.createElement("a");
+          a.href = href;
+          a.className = "ui-link";
+          a.textContent = `${name} page`;
+          line.append(text, a, ". ");
+          el.append(line);
+        }
+        el.hidden = false;
+      }
+    }
     if (q.has("show") || q.has("from")) {
       // A figure's own view: no chip describes it, so none is pressed.
       root.querySelectorAll("[data-fd-show],[data-fd-win]").forEach((b) => b.setAttribute("aria-pressed", "false"));

@@ -1,9 +1,107 @@
 ---
-// Homepage section C: Congress at a glance (IMPLEMENTATIONv4.md §3.2, prompt §6). Stub created by
-// WP-1 so pages/index.astro never changes again; WP-4 owns this file and replaces the
-// body. The section's root element carries data-home-section="C": the hook an order
-// test reads (A to H, prompt §6).
+// Homepage section C: Congress at a glance (IMPLEMENTATIONv4.md §3.2 C, §5.1 T-7;
+// prompt §6 C; WP-4). A box score per chamber: recorded votes, measures passed,
+// measures failed, for the record's latest day, its calendar week and the week before.
+// Counts come from lib/v4/scoreboard.ts, which reads the same stories as the feed;
+// every figure links to the /congress view that lists exactly those records.
 //
-// WP-1 stub: renders nothing. A production build of WP-1 shows the header, an empty
-// homepage body and the footer; that is why WP-1 merges into redesign-v4, not master.
+// Session status and the next scheduled meeting are omitted, not shown blank: neither
+// is in the record this build reads (§3.2 C; WP-5's House floor log can supply the
+// House's next meeting once it merges: request to WP-14 in the status note).
+// Labels print dates; "Today", "This week" and "Last week" appear only when the
+// reader's own clock makes them true.
+import { scoreboard, feedHref, type ChamberCounts, type ScoreboardPeriod } from "../../lib/v4/scoreboard";
+import { formatMonthDay } from "../../lib/display";
+import { recordDate } from "../../lib/v4/feed";
+
+const periods = scoreboard();
+const d0 = recordDate();
+const DEFAULT = "week";
+const n = (x: number) => x.toLocaleString("en-US");
+const span = (p: ScoreboardPeriod) =>
+  p.from === p.through ? formatMonthDay(p.from) : `${formatMonthDay(p.from)} – ${formatMonthDay(p.through)}`;
+const tabLabel = (p: ScoreboardPeriod) => p.key === "day" ? formatMonthDay(p.from) : `Week of ${formatMonthDay(p.from)}`;
+const CH: ["house" | "senate", string][] = [["house", "House"], ["senate", "Senate"]];
+const max = (c: ChamberCounts) => Math.max(1, ...c.per_day.map((d) => d.votes));
 ---
+<section class="sb" data-home-section="C" aria-labelledby="sb-h" data-sb>
+  <div class="sb-head">
+    <h2 id="sb-h" class="sb-h">Congress at a glance</h2>
+    <div class="sb-tabs" role="group" aria-label="Period" data-sb-tabs hidden>
+      {periods.map((p) => (
+        <button type="button" class="fd-chip" data-sb-tab={p.key} aria-pressed={p.key === DEFAULT ? "true" : "false"}>
+          {p.key === "day" ? <span data-rel-day={p.from}>{tabLabel(p)}</span>
+            : <span data-rel-week={p.from}>{tabLabel(p)}</span>}
+        </button>
+      ))}
+    </div>
+  </div>
+
+  {periods.map((p) => (
+    <div class="sb-panel" data-sb-panel={p.key}>
+      <p class="sb-period">
+        <span class="ui-label">{p.key === "day" ? "Latest day in the record" : p.key === "week" ? "Calendar week of the latest record" : "The week before"}</span>
+        <span class="tabular-nums">{span(p)}{p.key === "week" && p.through < p.to ? ` (record through ${formatMonthDay(p.through)})` : ""}</span>
+      </p>
+      <table class="sb-table">
+        <caption class="sr-only">Recorded votes and measures decided by chamber, {span(p)}</caption>
+        <thead>
+          <tr>
+            <th scope="col" class="sb-col-ch"><span class="sr-only">Chamber</span></th>
+            <th scope="col">Recorded votes</th>
+            <th scope="col">Measures passed</th>
+            <th scope="col">Measures failed</th>
+          </tr>
+        </thead>
+        <tbody>
+          {CH.map(([key, word]) => {
+            const c = p[key];
+            const m = max(c);
+            return (
+              <tr>
+                <th scope="row" class="sb-ch">{word}</th>
+                <td class="sb-cell">
+                  <a class="sb-fig tabular-nums" data-sb-fig="votes" data-chamber={key}
+                    href={feedHref({ chamber: key, show: "votes", from: p.from, to: p.through })}
+                    aria-label={`${n(c.votes)} recorded ${c.votes === 1 ? "vote" : "votes"} in the ${word}, ${span(p)}`}>{n(c.votes)}</a>
+                  {p.key !== "day" && (
+                    <span class="sb-bars" aria-hidden="true">
+                      {c.per_day.map((d) => (
+                        <span class="sb-bar" data-empty={d.votes === 0 ? "" : undefined}
+                          style={`--h:${Math.round((d.votes / m) * 100)}%`} title={`${formatMonthDay(d.date)}: ${d.votes}`}></span>
+                      ))}
+                    </span>
+                  )}
+                </td>
+                <td class="sb-cell">
+                  <a class="sb-fig tabular-nums" data-sb-fig="passed" data-chamber={key}
+                    href={feedHref({ chamber: key, show: "passed", from: p.from, to: p.through })}
+                    aria-label={`${n(c.passed)} ${c.passed === 1 ? "measure" : "measures"} passed the ${word}, ${span(p)}`}>
+                    <svg class="sb-mark sb-mark-passed" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="currentColor" /></svg>{n(c.passed)}
+                  </a>
+                </td>
+                <td class="sb-cell">
+                  <a class="sb-fig tabular-nums" data-sb-fig="failed" data-chamber={key}
+                    href={feedHref({ chamber: key, show: "failed", from: p.from, to: p.through })}
+                    aria-label={`${n(c.failed)} ${c.failed === 1 ? "measure" : "measures"} failed in the ${word}, ${span(p)}`}>
+                    <svg class="sb-mark sb-mark-failed" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6" /><line x1="2.6" y1="9.4" x2="9.4" y2="2.6" stroke="currentColor" stroke-width="1.6" /></svg>{n(c.failed)}
+                  </a>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  ))}
+  <p class="sb-note">
+    Counted from the official record through {formatMonthDay(d0)}. A measure counts as passed or failed when the
+    chamber's action line or a recorded vote on the measure itself says so; votes on motions and other procedural questions count only as recorded votes.
+    <a href="/congress" class="ui-link">Every floor action, newest first</a>
+  </p>
+</section>
+
+<script>
+  import { initTabs } from "../feed/feed-client";
+  document.querySelectorAll<HTMLElement>("[data-sb]").forEach(initTabs);
+</script>

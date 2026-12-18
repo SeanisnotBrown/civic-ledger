@@ -1,94 +1,74 @@
 ---
-// The full list behind the homepage "In Congress" band (P2). The band shows the
-// leading items and says how many more there are; this is where "see all" goes, so
-// the count on the homepage is always reachable rather than a dead end.
+// /congress, V4 (IMPLEMENTATIONv4.md §3.2 D, §7.3 WP-4, S-12): the full feed. Every
+// floor action and recorded vote of the last 30 days of the record, newest first,
+// grouped by measure and day (lib/v4/feed.ts), with the filters and period views of
+// prompt §6 D. The figures of the homepage's scoreboard and history open this page with
+// ?chamber=&show=&from=&to=, which the feed script applies; with JavaScript off the
+// page shows the whole window, which holds those rows.
 //
-// Same window and the same ratified order as the band — one call into
-// recentChamberActivity, so the two surfaces can never disagree.
+// Earlier records: one page per month, /congress/<YYYY-MM>, back to January 2023.
 //
-// P10 (d): the order is ratified and unchanged (§2, revised 2026-10-07). AES-28: the
-// date window and the count stay in view; the explanation of the order moves into a
-// closed disclosure, its text unchanged. AES-29: the rows are the homepage's action
-// row (components/ActivityItem.astro). Phase 5's "upcoming items" place is reserved
-// behind the flag (an outline only); each row already reserves its summary line.
+// The ranked order this page carried in P10 ("In Congress order, revised") is
+// superseded by S-12: the feed is chronological, and nothing is ordered by party or
+// topic. The Phase 5 slot keeps its anchor (cg-upcoming) in a flag-on build.
 import Layout from "../../components/Layout.astro";
-import ActivityItem from "../../components/ActivityItem.astro";
+import Feed from "../../components/feed/Feed.astro";
 import FutureSlot from "../../components/ui/FutureSlot.astro";
 import UpcomingItems from "../../components/slots/UpcomingItems.astro";
-import { recentChamberActivity } from "../../lib/data";
+import { feedDays, feedWindows, feedMonths, recordDate } from "../../lib/v4/feed";
 import { formatDate } from "../../lib/display";
 
-const activity = recentChamberActivity(0);
+const wins = feedWindows();
+const month = wins.find((w) => w.key === "30")!;
+const days = feedDays(month.from, month.to);
+const months = feedMonths();
+const d0 = recordDate();
+const stories = days.reduce((a, d) => a + d.stories.length, 0);
 const n = (x: number) => x.toLocaleString("en-US");
+const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const byYear = new Map<string, string[]>();
+for (const m of months) {
+  const y = m.slice(0, 4);
+  byYear.set(y, [...(byYear.get(y) ?? []), m]);
+}
 ---
 <Layout
-  title="In Congress — Civic Ledger"
-  description="Every bill action in the last two weeks of the official record: what became law, what failed on the floor, what passed, and what is waiting to be called up."
+  title="Congress — Civic Ledger"
+  description="Every floor action and recorded vote in the House and Senate over the last 30 days of the official record, newest first, with the official source for each."
 >
-  <nav class="cg-crumb">
-    <a href="/" class="ui-link">Home</a>
-    <span aria-hidden="true"> / </span>In Congress
+  <nav class="cg-crumb" aria-label="Breadcrumb">
+    <a href="/" class="ui-link">Today</a>
+    <span aria-hidden="true"> / </span>Congress
   </nav>
 
-  <h1 class="ui-title cg-title">In Congress</h1>
+  <header class="cg-head">
+    <h1 class="ui-title cg-title">Congress</h1>
+    <p class="cg-window">
+      Floor actions and recorded votes, {formatDate(month.from)} – {formatDate(d0)}:
+      <span class="tabular-nums">{n(stories)}</span> {stories === 1 ? "story" : "stories"}, one per measure per day, newest first.
+      Each quotes the official record and links to it.
+    </p>
+    <p class="cg-links">
+      <a href="#months" class="ui-link">Earlier months</a>
+      <a href="/congress/upcoming" class="ui-link">What the chambers have scheduled</a>
+    </p>
+  </header>
 
-  {activity ? (
-    <>
-      <p class="cg-window">
-        Every bill action recorded {formatDate(activity.from)} – {formatDate(activity.to)} that
-        resolved a measure or put one in line for a vote — {n(activity.total)} in all, one line
-        per bill, each in the government's own wording.
-      </p>
-      <details class="ui-disclosure cg-order">
-        <summary>How this list is ordered</summary>
-        <div class="ui-disclosure-body">
-          <ol class="cg-order-list">
-            <li>Failed on the floor on a recorded roll call — every member who voted is on the record, and the measure is dead.</li>
-            <li>Passed on a recorded roll call, closest tally first — every member who voted is on the record, and the closer the tally the more divided the chamber was.</li>
-            <li>Became law. <span class="cg-n tabular-nums">({n(activity.totals.became_law)})</span> The final outcome — but a bill can reach it without anyone going on the record, by voice vote or unanimous consent.</li>
-            <li>Failed on the floor with no roll call in the record. <span class="cg-n tabular-nums">(1 and 4 together: {n(activity.totals.failed)})</span></li>
-            <li>Passed with no roll call in the record — a voice vote or unanimous consent leaves none, so no member went on the record. <span class="cg-n tabular-nums">(2 and 5 together: {n(activity.totals.passed)})</span></li>
-            <li>Placed on a calendar — eligible to be called up. The action record gives no vote date. <span class="cg-n tabular-nums">({n(activity.totals.calendared)})</span></li>
-          </ol>
-          <p class="cg-order-note">
-            Every key comes from the official record: the chamber's own action wording, and the
-            tally on the roll call that resolved the measure — the vote on the measure itself,
-            never an amendment or a procedural motion on the same day. Nothing is ordered by
-            topic, and nothing here is a prediction.
-          </p>
-        </div>
-      </details>
+  <FutureSlot phase={5} class="cg-slot"><UpcomingItems id="cg-upcoming" heading="Coming up" items={null} /></FutureSlot>
 
-      <FutureSlot phase={5} class="cg-slot"><UpcomingItems id="cg-upcoming" heading="Coming up" items={null} /></FutureSlot>
+  <div id="feed" class="cg-feed">
+    <Feed days={days} mode="full" windows={wins} defaultWindow="30" urlParams range={{ min: month.from, max: d0 }} />
+  </div>
 
-      {activity.total === 0 ? (
-        <p class="cg-empty">No such action in the record for these {activity.days} days.</p>
-      ) : (
-        <ol class="cg-list">
-          {activity.ranked.map((row) => <ActivityItem row={row} />)}
-        </ol>
-      )}
-    </>
-  ) : (
-    <p class="cg-empty">No bill-action record is published yet.</p>
-  )}
-
-  <p class="cg-back">
-    <a href="/" class="ui-link">← Back to the homepage</a>
-  </p>
+  <section class="cg-months" id="months" aria-labelledby="cg-months-h">
+    <h2 id="cg-months-h" class="cg-months-h">Every month in the record</h2>
+    {[...byYear].map(([y, ms]) => (
+      <div class="cg-year">
+        <h3 class="cg-year-h tabular-nums">{y}</h3>
+        <ul class="cg-month-list">
+          {ms.map((m) => <li><a href={`/congress/${m}`} class="ui-link">{MONTH_NAMES[Number(m.slice(5)) - 1]}</a></li>)}
+        </ul>
+      </div>
+    ))}
+  </section>
 </Layout>
-
-<style is:global>
-  /* P10 (d) /congress, prefixed cg-. */
-  .cg-crumb { font-size: var(--text-meta); color: var(--color-ink-2); }
-  .cg-title { margin-top: var(--space-3); }
-  .cg-window { margin: var(--space-3) 0 0; max-width: var(--measure); font-size: var(--text-lead); line-height: 1.55; color: var(--color-ink); }
-  .cg-order { margin-top: var(--space-4); }
-  .cg-order-list { margin: 0; padding-left: 1.25rem; display: grid; gap: var(--space-2); font-size: 15px; line-height: 1.55; }
-  .cg-order-note { margin: var(--space-3) 0 0; font-size: var(--text-small); line-height: 1.55; color: var(--color-ink-2); }
-  .cg-n { color: var(--color-ink-2); }
-  .cg-slot { margin-top: var(--space-5); min-height: 72px; max-width: 760px; }
-  .cg-list { margin: var(--space-5) 0 0; padding: 0; list-style: none; max-width: 760px; border-top: 2px solid var(--color-ink); }
-  .cg-empty { margin-top: var(--space-5); font-size: 15px; color: var(--color-ink-2); }
-  .cg-back { margin-top: var(--space-6); font-size: var(--text-small); }
-</style>

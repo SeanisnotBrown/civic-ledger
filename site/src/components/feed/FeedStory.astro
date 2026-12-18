@@ -1,0 +1,169 @@
+---
+// One story in the feed (IMPLEMENTATIONv4.md §3.2 D; prompt §6 D; WP-4). Built from
+// lib/v4/feed.ts; nothing here is written by a model or chosen by judgment.
+//
+// The five questions of prompt §6 D, and where each is answered:
+//   What happened?        the T-1 headline, the outcome mark (chamber's own words), the
+//                         official line quoted and attributed, the T-2 tally, T-3
+//   Why does it matter?   AI text only (WP-12), labeled; absent until it exists
+//   What happens next?    WP-9's T-4 table; absent until it exists (§3.2 D: a missing
+//                         line is absent, never filler)
+//   How did my reps vote? on roll-call stories only: "How each member voted" opens the
+//                         roll call; WP-6 mounts its island on [data-reps-vote]
+//   Where is the evidence? "Official record", always present
+//
+// Weights: featured (R-LEAD tiers), standard (a measure passed or failed with no roll
+// call in the record), compact (procedural votes and other floor steps).
+import type { FeedStory } from "../../lib/v4/feed";
+import { NO_RECORDED_VOTE } from "../../lib/v4/feed";
+import { aiTextFor } from "../../lib/v4/aitext";
+import { formatDate, formatMonthDay } from "../../lib/display";
+import OutcomeMark from "../ui/OutcomeMark.astro";
+import Tally from "../ui/Tally.astro";
+import AiText from "../ai/AiText.astro";
+
+interface Props { story: FeedStory; level?: 3 | 4 }
+const { story: s, level = 4 } = Astro.props;
+const H = level === 3 ? "h3" : "h4";
+const CH: Record<string, string> = { house: "House", senate: "Senate", both: "House and Senate" };
+const chamberWord = s.chambers.length ? s.chambers.map((c) => CH[c]).join(" · ") : "President";
+const ai = s.bill_id ? aiTextFor(s.bill_id) : null;
+const rollItems = s.items.filter((i) => i.roll);
+// The other lines of this story, beside the lead line and the lead roll call.
+let leadLineSeen = false;
+const others = s.items.filter((i) => {
+  if (i.roll && i.roll.id === s.roll_id) return false;
+  if (!i.roll && !leadLineSeen && i.text === s.official_text) { leadLineSeen = true; return false; }
+  return true;
+});
+// Earlier steps (the developing story) are listed on featured stories; a standard
+// story links to the measure's full history instead, which keeps long lists light.
+const earlier = s.weight === "featured" ? s.earlier.slice(0, 4) : [];
+// At most six of the day's other lines are listed; the rest are on the record pages.
+const OTHERS_MAX = 6;
+const othersShown = others.slice(0, OTHERS_MAX);
+const earlierTotal = s.weight === "featured" ? s.earlier_total : 0;
+// The expandable timeline belongs to featured stories; a standard story's other lines
+// are the same step in a second source's words, and its link opens every step.
+const stepCount = s.weight === "featured" ? others.length + earlier.length : 0;
+const truncated = others.length > othersShown.length || earlierTotal > earlier.length;
+const attrs = {
+  "data-story": s.id,
+  "data-date": s.date,
+  "data-weight": s.weight,
+  "data-lead": s.lead_kind,
+  "data-chambers": s.chambers.join(" "),
+  "data-passed": s.passed_in.join(" "),
+  "data-failed": s.failed_in.join(" "),
+  "data-bill": s.bill_id ?? undefined,
+  "data-major": s.major ? "" : undefined,
+  "data-nom": s.is_nomination ? "" : undefined,
+  "data-proc": s.procedural ? "" : undefined,
+  "data-veto": s.items.some((i) => i.cls === "vetoed" || i.roll?.vote_class === "veto_override") ? "" : undefined,
+};
+---
+{s.weight === "compact" ? (
+  <li class="fs fs-compact" {...attrs}>
+    <span class="fs-c-mark">{s.outcome ? <OutcomeMark kind={s.outcome.kind} label={s.outcome.label} /> : <span class="ui-label">{chamberWord}</span>}</span>
+    <span class="fs-c-body">
+      <a href={s.href ?? s.source_url} class="fs-c-head">{s.headline}</a>
+      <span class="fs-c-line">“{s.official_text}”</span>
+      {rollItems.map((i) => (
+        <span class="fs-c-tally tabular-nums" data-roll-item={i.roll!.id} data-chamber={i.chamber} data-date={i.date}
+          data-class={i.roll!.vote_class} data-nomq={i.nomination && i.roll!.vote_class === "nomination" ? "" : undefined}>{i.tally}</span>
+      ))}
+      <a href={s.source_url} class="fs-c-src" rel="nofollow">Official record</a>
+    </span>
+  </li>
+) : (
+  <li class:list={["fs", `fs-${s.weight}`]} {...attrs}>
+    <article aria-labelledby={`h-${s.id}`}>
+      <p class="fs-meta">
+        <span class="ui-label">{chamberWord}</span>
+        {s.outcome && <OutcomeMark kind={s.outcome.kind} label={s.outcome.label} tint={s.weight === "featured"} />}
+        {s.label && <span class="fs-num">{s.label}</span>}
+      </p>
+      <H class="fs-head" id={`h-${s.id}`}>
+        {s.href ? <a href={s.href}>{s.headline}</a> : s.headline}
+      </H>
+      {s.title && <p class="fs-title" data-clamp>{s.title}</p>}
+      {s.vote_title && <p class="fs-title">“{s.vote_title}”</p>}
+
+      {s.weight === "featured" && s.tally && s.roll_id && (
+        <p class="fs-q"><span class="ui-label">Recorded vote</span> {rollItems.find((i) => i.roll!.id === s.roll_id)?.text}</p>
+      )}
+      {s.weight === "featured" && s.tally && s.roll_id && (
+        <div class="fs-tally" data-roll={s.roll_id} data-tally={rollItems.find((i) => i.roll!.id === s.roll_id)?.tally}>
+          <Tally yea={s.tally.yea} nay={s.tally.nay} present={s.tally.present} notVoting={s.tally.not_voting} bar />
+        </div>
+      )}
+      {s.threshold_sentence && <p class="fs-threshold" data-threshold>{s.threshold_sentence}</p>}
+
+      <blockquote class="fs-official">
+        <p>“{s.official_text}”</p>
+        <footer>{s.items.find((i) => i.text === s.official_text)?.source_system ?? "Official record"}, {formatDate(s.date)}</footer>
+      </blockquote>
+      {s.no_recorded_vote && <p class="fs-novote">{NO_RECORDED_VOTE}</p>}
+      {s.weight === "featured" && s.meaning && <p class="fs-meaning"><span class="ui-label">What the question decides</span> {s.meaning}</p>}
+      {ai && <AiText record={ai} field="summary" />}
+
+      <p class="fs-links">
+        {s.roll_id && <a href={`/v/${s.roll_id}`} class="ui-link">How each member voted</a>}
+        <a href={s.source_url} class="ui-link" rel="nofollow">Official record</a>
+        {s.record_href && (s.record_href !== s.href || s.weight === "standard") && (
+          <a href={s.record_href} class="ui-link" rel={s.record_href.startsWith("/") ? undefined : "nofollow"}>
+            {s.weight === "standard" ? "Every step" : s.record_href.startsWith("/") ? "Bill page" : "Bill on congress.gov"}
+          </a>
+        )}
+      </p>
+      {s.roll_id && <div class="fs-reps" data-reps-vote={s.roll_id} hidden></div>}
+
+      {rollItems.length > 0 && s.weight !== "featured" && rollItems.map((i) => (
+        <p class="fs-c-tally tabular-nums" data-roll-item={i.roll!.id} data-chamber={i.chamber} data-date={i.date}
+          data-class={i.roll!.vote_class} data-nomq={i.nomination && i.roll!.vote_class === "nomination" ? "" : undefined}>
+          {i.tally}
+        </p>
+      ))}
+      {s.weight === "featured" && rollItems.map((i) => (
+        <span hidden data-roll-item={i.roll!.id} data-chamber={i.chamber} data-date={i.date}
+          data-class={i.roll!.vote_class} data-nomq={i.nomination && i.roll!.vote_class === "nomination" ? "" : undefined}></span>
+      ))}
+
+      {stepCount > 0 && (
+        <details class="fs-steps">
+          <summary>
+            {others.length > 0 && <>{others.length} more {others.length === 1 ? "line" : "lines"} this day</>}
+            {others.length > 0 && earlierTotal > 0 && " · "}
+            {earlierTotal > 0 && <>{earlierTotal} earlier {earlierTotal === 1 ? "step" : "steps"}</>}
+          </summary>
+          <ol class="fs-steps-list">
+            {othersShown.map((i) => (
+              <li>
+                <span class="fs-step-date tabular-nums">{formatMonthDay(i.date)}</span>
+                <span class="fs-step-text">
+                  {i.roll ? (
+                    <><a href={`/v/${i.roll.id}`} class="ui-link">{i.text}</a>{i.outcome && <> · <OutcomeMark kind={i.outcome.kind} label={i.outcome.label} /></>} · <span class="tabular-nums">{i.tally}</span></>
+                  ) : <>“{i.text}”</>}
+                  <span class="fs-step-src"> {i.source_system}</span>
+                </span>
+              </li>
+            ))}
+            {earlier.map((a) => (
+              <li class="fs-step-earlier">
+                <span class="fs-step-date tabular-nums">{formatDate(a.date)}</span>
+                <span class="fs-step-text">“{a.text}”<span class="fs-step-src"> {a.source_system}</span></span>
+              </li>
+            ))}
+          </ol>
+          {truncated && s.record_href && (
+            <p class="fs-steps-more">
+              <a href={s.record_href} class="ui-link" rel={s.record_href.startsWith("/") ? undefined : "nofollow"}>
+                The full action history on the {s.record_href.startsWith("/") ? "bill page" : "bill's congress.gov page"}
+              </a>
+            </p>
+          )}
+        </details>
+      )}
+    </article>
+  </li>
+)}

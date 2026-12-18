@@ -1,10 +1,27 @@
 ---
-// Homepage section D: what just happened (the feed) (IMPLEMENTATIONv4.md §3.2, prompt §6). Stub created by
-// WP-1 so pages/index.astro never changes again; WP-4 owns this file and replaces the
-// body. The section's root element carries data-home-section="D" and id="what-just-happened"
-// (the replacement the contract baseline names for the retired #week-h): the hook an order
-// test reads (A to H, prompt §6).
+// Homepage section D: what just happened (IMPLEMENTATIONv4.md §3.2 D, S-12; prompt §6 D;
+// WP-4). The chronological feed for the last 7 days of the record, the default window,
+// rendered in full in the page so it works without JavaScript. The day before and the
+// latest day are filters over the same rows; 30 days and earlier months open /congress.
 //
-// WP-1 stub: renders nothing. A production build of WP-1 shows the header, an empty
-// homepage body and the footer; that is why WP-1 merges into redesign-v4, not master.
+// Root: id="what-just-happened" (the contract's replacement for the retired #week-h)
+// and data-home-section="D".
+import Feed from "../feed/Feed.astro";
+import { feedDays, feedWindows, recordDate } from "../../lib/v4/feed";
+import { formatMonthDay } from "../../lib/display";
+
+const wins = feedWindows();
+const week = wins.find((w) => w.key === "7")!;
+const days = feedDays(week.from, week.to);
+const d0 = recordDate();
 ---
+<section class="hf" id="what-just-happened" data-home-section="D" aria-labelledby="hf-h">
+  <div class="hf-head">
+    <h2 id="hf-h" class="hf-h">What just happened</h2>
+    <p class="hf-range tabular-nums">{formatMonthDay(week.from)} – {formatMonthDay(d0)}, newest first, from the official record</p>
+  </div>
+  <Feed days={days} mode="home" windows={wins.filter((w) => w.key !== "30")} defaultWindow="7" />
+  <p class="hf-all">
+    <a href="/congress" class="ui-link">Every floor action and recorded vote of the last 30 days</a>
+  </p>
+</section>

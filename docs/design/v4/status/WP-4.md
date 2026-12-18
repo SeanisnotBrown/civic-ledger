@@ -218,8 +218,8 @@ this worktree).
   (now: a day's first featured story runs wide, the rest two abreast from 1280 px;
   decided-without-a-vote rows two abreast from 1024); the scoreboard spread three figures
   across empty width (now an 8/4 lead-and-rail with the note in the rail); days below the
-  fold rendered blank in full-page captures (`content-visibility` now only on /congress
-  and month pages); a tally under "presented to the President" did not say which vote it
+  fold rendered blank in full-page captures (`content-visibility` removed; see Not done
+  below); a tally under "presented to the President" did not say which vote it
   counted (every featured tally now prints its roll call's question, verbatim); the
   "Week of Last week" header; a day with only presented-to-President lines was not
   linked in the calendar.

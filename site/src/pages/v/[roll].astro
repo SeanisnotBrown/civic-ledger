@@ -1,12 +1,26 @@
 ---
+// Roll-call page, V4 (IMPLEMENTATIONv4.md §3.2 §12, §3.4, §4.4, §7.3 WP-9; prompt §12,
+// §13).
+//
+// Every number here is the record's: the result is the chamber's recorded `result`
+// (its mark from rollOutcome(), WP-2), the counts are `totals`, the party rows are
+// `party_totals`. Nothing compares counts to decide who won, and no margin is printed
+// (the old "(margin N)" line went with WP-2's audit: 92 roll calls showed a "margin"
+// for a side that lost). The threshold appears only when the record carries the
+// requirement (T-3); no "needed" count is computed, because no denominator rule is
+// settled (requirements.ts DENOMINATOR_RULES), so no marker is drawn on the bar.
 import Layout from "../../components/Layout.astro";
 import Badge from "../../components/Badge.astro";
-import SplitBar from "../../components/charts/SplitBar.astro";
-import { getAllVotes, getMember, getAbsence, getBill } from "../../lib/data";
+import ChamberDiagram from "../../components/vote/ChamberDiagram.astro";
+import RollList from "../../components/vote/RollList.astro";
+import { getAllVotes, getMember, getAbsence, getBill, getVotesForBill } from "../../lib/data";
 import type { VoteFile } from "../../lib/data";
 import { POSITION_LABEL, formatDate, billLabel, ordinal } from "../../lib/display";
 import { motionMeaning } from "../../lib/motions";
 import { STATE_NAME } from "../../lib/states";
+import { rollOutcome } from "../../lib/v4/outcome";
+import { REQUIREMENT_WORDS, thresholdSentence } from "../../lib/v4/requirements";
+import { familyOf } from "../../lib/v4/stages";
 
 export function getStaticPaths() {
   return getAllVotes().map((v) => ({ params: { roll: v.rollcall.id }, props: { vote: v } }));
@@ -20,52 +34,31 @@ const chamber = rc.chamber === "house" ? "House" : "Senate";
 // The measure this roll call was on, so the question is tied to the bill (AES-21).
 const bill = rc.bill_id ? getBill(rc.bill_id) : undefined;
 const billTitle = bill?.title_official ?? null;
+const family = bill ? familyOf(bill) : null;
 // What a Yea and a Nay on this question did, from the fixed table in lib/motions.ts,
 // verbatim; a question the table does not cover gets no line at all, never a guess.
-// The tally beside the result is THIS question's tally. It is never published as the
-// margin a bill passed or failed by: that needs `resolvesMeasure()` (lib/motions.ts),
-// and this page makes no such claim.
 const motion = motionMeaning(rc.question, billTitle);
+const outcome = rollOutcome(rc);
 
-// Position colours. P10 (d): the positions are ink tones (owner, 2026-12-01, "Visual
-// direction picked": ink only, told apart by the printed label), darkest for Yea. The
-// bar's segments always carry their label and count beside them. SplitBar needs hex
-// values to test its inline-number contrast, so the tokens' values are repeated here:
-// --color-pos-yea, --color-pos-nay, a lighter ink for Present (the nay token would
-// make the two segments one colour), --color-pos-notvoting.
-const POS_ORDER = ["yea", "nay", "present", "not_voting"] as const;
-const POS_HEX: Record<string, string> = {
-  yea: "#3b3833", nay: "#8f8778", present: "#c4bcad", not_voting: "#e4ddcf",
-};
-
-const chamberSegs = POS_ORDER.map((k) => ({
-  key: k, label: POSITION_LABEL[k], count: rc.totals[k] ?? 0, color: POS_HEX[k],
-}));
-const posSum = chamberSegs.reduce((s, x) => s + x.count, 0);
-const hasSplit = posSum > 0;
 const yea = rc.totals.yea ?? 0;
 const nay = rc.totals.nay ?? 0;
+const present = rc.totals.present ?? 0;
+const notVoting = rc.totals.not_voting ?? 0;
+const posSum = yea + nay + present + notVoting;
+const hasSplit = posSum > 0;
 const fmt = (n: number) => n.toLocaleString("en-US");
 
-// Per-party rows, in a fixed order, skipping parties with no positions on this roll.
-const PARTY = [
-  { key: "D", label: "Democrats", color: "var(--color-party-d)" },
-  { key: "R", label: "Republicans", color: "var(--color-party-r)" },
-  { key: "I", label: "Independents", color: "var(--color-party-i)" },
-];
-const partyRows = PARTY.map((p) => {
-  const pt = rc.party_totals?.[p.key];
-  if (!pt) return null;
-  const segs = POS_ORDER.map((k) => ({
-    key: k, label: POSITION_LABEL[k], count: pt[k] ?? 0, color: POS_HEX[k],
-  }));
-  const tot = segs.reduce((s, x) => s + x.count, 0);
-  // AES-22: the exact counts, printed beside the row. Built from the same
-  // `label count` pairs SplitBar puts in its aria-label, so the visible text and
-  // the screen-reader text cannot drift apart. Zero positions are left out.
-  const counts = segs.filter((x) => x.count > 0).map((x) => `${x.label} ${fmt(x.count)}`).join(" · ");
-  return tot === 0 ? null : { ...p, segs, tot, counts };
-}).filter((x): x is NonNullable<typeof x> => x != null);
+// T-3 and the requirement, only when the record carries it (WP-2).
+const req = rc.requirement ?? null;
+const reqWords = req && Object.prototype.hasOwnProperty.call(REQUIREMENT_WORDS, req) ? REQUIREMENT_WORDS[req] : null;
+const t3 = thresholdSentence(rc);
+
+const FIGS = [
+  { key: "yea", word: "Yes", n: yea, always: true },
+  { key: "nay", word: "No", n: nay, always: true },
+  { key: "present", word: "Present", n: present, always: false },
+  { key: "not-voting", word: "Not voting", n: notVoting, always: false },
+].filter((f) => f.always || f.n > 0);
 
 // Every individual position, grouped by position, then by member name. Each carries
 // its member + any curated absence explanation.
@@ -81,9 +74,15 @@ const rows = vote.member_votes
     return pr !== 0 ? pr : (a.member?.name ?? a.mv.member_id).localeCompare(b.member?.name ?? b.mv.member_id);
   });
 const statedAbsences = rows.filter((r) => r.absence?.stated_reason);
+// A seat: "D · CA-12"; an at-large House seat (district 0 in the record) reads
+// "At-Large", never "District 0" (§3.2 F).
 const seat = (m: ReturnType<typeof getMember>) =>
-  m ? `${m.party} · ${m.state}${m.district != null ? `-${m.district}` : ""}` : "";
-const presentPositions = POS_ORDER.filter((k) => rows.some((r) => r.mv.position === k));
+  m ? `${m.party} · ${m.state}${m.district != null ? (m.district === 0 ? " At-Large" : `-${m.district}`) : ""}` : "";
+const presentPositions = (["yea", "nay", "present", "not_voting"] as const).filter((k) => rows.some((r) => r.mv.position === k));
+
+// Other recorded votes on the same measure, newest first.
+const others = rc.bill_id ? getVotesForBill(rc.bill_id).filter((x) => x.id !== rc.id) : [];
+const sourceHost = (() => { try { return new URL(rc.source_url).hostname.replace(/^www\./, ""); } catch { return null; } })();
 ---
 <Layout title={`${chamber} Roll ${rc.number} (${rc.congress}th) — Civic Ledger`}>
   <nav class="rp-crumb">
@@ -95,17 +94,31 @@ const presentPositions = POS_ORDER.filter((k) => rows.some((r) => r.mv.position 
        session and date follow as secondary facts. -->
   <header class="rp-head">
     <p class="ui-kicker">{chamber} · Roll #{rc.number} · {formatDate(rc.date)}</p>
-    <h1 class="ui-title rp-title">
-      {rc.result}{(yea > 0 || nay > 0) && <> — <span class="tabular-nums">{fmt(yea)} yea to {fmt(nay)} nay</span></>}
+    <h1 class:list={["ui-title", "rp-title", outcome && `rp-title-${outcome.kind}`]}>
+      {outcome && (
+        <svg class="rp-shape" width="22" height="22" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+          {outcome.kind === "passed" && <circle cx="6" cy="6" r="5" fill="currentColor" />}
+          {outcome.kind === "failed" && (<><circle cx="6" cy="6" r="4.6" fill="none" stroke="currentColor" stroke-width="1.4" /><line x1="2.6" y1="9.4" x2="9.4" y2="2.6" stroke="currentColor" stroke-width="1.4" /></>)}
+          {outcome.kind === "decided" && <rect x="1.4" y="1.4" width="9.2" height="9.2" fill="none" stroke="currentColor" stroke-width="1.4" />}
+        </svg>
+      )}{rc.result}{(yea > 0 || nay > 0) && <span class="rp-title-tally"> — <span class="tabular-nums">{fmt(yea)} yea to {fmt(nay)} nay</span></span>}
     </h1>
-    {yea !== nay && (yea > 0 || nay > 0) && (
-      <p class="rp-margin tabular-nums">(margin {fmt(Math.abs(yea - nay))})</p>
-    )}
+
+    <p class="ui-label rp-k-label">What was voted on</p>
     <p class="rp-question">{rc.question}</p>
+    {rc.vote_title && (
+      <p class="rp-vtitle"><span class="rp-k">The {chamber}'s title for this vote:</span> {rc.vote_title}</p>
+    )}
     {rc.bill_id && (
       <p class="rp-bill">
         <a href={`/b/${rc.bill_id}`} class="ui-link">{billLabel(rc.bill_id)}</a>
+        {family && <span class="rp-bill-type"> {family.name}</span>}
         {billTitle && <span class="rp-bill-title"> {billTitle}</span>}
+      </p>
+    )}
+    {rc.amendment_number && (
+      <p class="rp-amdt">
+        <span class="rp-k">Amendment:</span> {rc.amendment_number}{rc.amendment_sponsor && <> ({rc.amendment_sponsor})</>}
       </p>
     )}
     {motion && motion.meaning && (
@@ -124,47 +137,35 @@ const presentPositions = POS_ORDER.filter((k) => rows.some((r) => r.mv.position 
     </div>
   </header>
 
+  {hasSplit && (
+    <section class="rp-figs-sec" aria-label="The count">
+      <dl class="rp-figs">
+        {FIGS.map((f) => (
+          <div class={`rp-fig rp-fig-${f.key}`}>
+            <dt class="rp-fig-k">{f.word}</dt>
+            <dd class="rp-fig-n tabular-nums">{fmt(f.n)}</dd>
+          </div>
+        ))}
+      </dl>
+      <span class="ui-tally-bar rp-bar" aria-hidden="true">
+        {[["yea", yea], ["nay", nay], ["present", present], ["not-voting", notVoting]].filter(([, v]) => (v as number) > 0).map(([k, v]) => (
+          <span class={`ui-tally-seg ui-tally-seg-${k}`} style={`flex-grow:${v}`}></span>
+        ))}
+      </span>
+      {reqWords && (
+        <p class="rp-req">
+          <span class="rp-k">Needed:</span> {reqWords}
+          {rc.requirement_source_text && <span class="rp-quiet"> (the official record: “{rc.requirement_source_text}”)</span>}
+        </p>
+      )}
+      {t3 && <p class="rp-t3">{t3}</p>}
+    </section>
+  )}
+
   {hasSplit ? (
     <section class="rp-sec" aria-labelledby="rp-split-h">
-      <h2 id="rp-split-h" class="rp-h2">Chamber split</h2>
-      <div class="rp-bar">
-        <SplitBar segments={chamberSegs} height={34} />
-      </div>
-      <ul class="rp-legend">
-        {chamberSegs.map((s) => (
-          <li>
-            <span aria-hidden="true" class="rp-swatch" style={`background:${s.color}`}></span>
-            {s.label} <span class="rp-n tabular-nums">{fmt(s.count)}</span>
-          </li>
-        ))}
-      </ul>
-
-      {partyRows.length > 0 && (
-        <div class="rp-parties">
-          <h3 class="rp-h3">By party</h3>
-          <!-- AES-22: each bar is normalised WITHIN its own party, so a one-member
-               row fills its track. The caption says so and every row prints its
-               exact counts, so bar length can never be read as group size. -->
-          <p class="rp-caption">
-            Each bar shows how that party's own members voted — a share within the
-            party, not of the chamber. Exact counts are beside every row.
-          </p>
-          <div class="rp-party-rows">
-            {partyRows.map((p) => (
-              <div class="rp-party">
-                <div class="rp-party-name">
-                  <span aria-hidden="true" class="rp-swatch rp-swatch-round" style={`background:${p.color}`}></span>
-                  {p.label}
-                </div>
-                <div class="rp-party-counts tabular-nums">{p.counts}</div>
-                <div class="rp-party-bar">
-                  <SplitBar segments={p.segs} height={22} minInline={8} />
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
+      <h2 id="rp-split-h" class="rp-h2">How the {chamber} voted, by party</h2>
+      <ChamberDiagram partyTotals={rc.party_totals} totals={rc.totals} chamber={chamber} />
     </section>
   ) : (
     <p class="rp-sec rp-p">
@@ -172,6 +173,8 @@ const presentPositions = POS_ORDER.filter((k) => rows.some((r) => r.mv.position 
       yea/nay positions, so no chamber split is shown.
     </p>
   )}
+
+  <div data-reps-vote={rc.id} hidden></div>
 
   {rows.length > 0 && (
     <section class="rp-sec" aria-labelledby="rp-pos-h">
@@ -234,6 +237,30 @@ const presentPositions = POS_ORDER.filter((k) => rows.some((r) => r.mv.position 
     </section>
   )}
 
+  {others.length > 0 && (
+    <section class="rp-sec" aria-labelledby="rp-others-h">
+      <h2 id="rp-others-h" class="rp-h2">Other recorded votes on {billLabel(rc.bill_id!)}</h2>
+      <RollList rolls={others} />
+    </section>
+  )}
+
+  <section class="rp-sec rp-sources" aria-labelledby="rp-src-h">
+    <h2 id="rp-src-h" class="rp-h2">Sources</h2>
+    <ul class="rp-src-list">
+      <li>
+        <a href={rc.source_url} rel="nofollow" class="ui-link">The official roll call</a>
+        {sourceHost && <span class="rp-quiet"> ({sourceHost})</span>}
+        <span class="rp-quiet"> — every member's recorded position, as the {chamber} published it.</span>
+      </li>
+      {bill && (
+        <li>
+          <a href={bill.source_url} rel="nofollow" class="ui-link">{billLabel(bill.id)} on congress.gov</a>
+          <span class="rp-quiet"> — the measure's text and full history.</span>
+        </li>
+      )}
+    </ul>
+  </section>
+
   <script is:inline>
     // AES-23, progressive enhancement: reveal the controls, then filter the rows that
     // are already in the page. Nothing is fetched and nothing is built per search.
@@ -264,65 +291,3 @@ const presentPositions = POS_ORDER.filter((k) => rows.some((r) => r.mv.position 
     })();
   </script>
 </Layout>
-
-<style is:global>
-  /* P10 (d) roll-call page, prefixed rp-. */
-  .rp-crumb { font-size: var(--text-meta); color: var(--color-ink-2); }
-  .rp-head { margin-top: var(--space-4); }
-  .rp-title { max-width: 26ch; }
-  .rp-margin { margin: var(--space-1) 0 0; font-size: var(--text-small); color: var(--color-ink-2); }
-  .rp-question { margin: var(--space-4) 0 0; max-width: var(--measure); font-size: var(--text-lead); line-height: 1.5; color: var(--color-ink); }
-  .rp-bill { margin: var(--space-3) 0 0; max-width: var(--measure); font-size: 15px; line-height: 1.55; }
-  .rp-bill-title { color: var(--color-ink); }
-  .rp-meaning { margin: var(--space-3) 0 0; max-width: var(--measure); font-size: var(--text-small); line-height: 1.55; color: var(--color-ink-2); }
-  .rp-k { font-weight: 600; color: var(--color-ink); }
-  .rp-facts { margin-top: var(--space-4); display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); font-size: var(--text-meta); color: var(--color-ink-2); }
-  .rp-rule { color: var(--color-ink-2); }
-
-  .rp-sec { margin-top: var(--space-7); }
-  .rp-h2 { margin: 0; border-top: 2px solid var(--color-ink); padding-top: var(--space-3); font: 600 var(--text-section) / 1.2 var(--font-serif); letter-spacing: -0.01em; color: var(--color-ink); }
-  .rp-h2-n { font: 400 var(--text-small) / 1 var(--font-sans); color: var(--color-ink-2); }
-  .rp-h3 { margin: 0; font: 500 var(--text-meta) / 1.3 var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-ink-2); }
-  .rp-p { max-width: var(--measure); font-size: 15px; line-height: 1.6; color: var(--color-ink-2); }
-  .rp-bar { margin-top: var(--space-4); }
-  .rp-legend { margin: var(--space-3) 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); font-size: var(--text-small); color: var(--color-ink-2); }
-  .rp-legend li { display: flex; align-items: center; gap: 6px; }
-  .rp-swatch { display: inline-block; width: 12px; height: 12px; border-radius: 2px; border: 1px solid var(--color-rule-strong); }
-  .rp-swatch-round { border-radius: 50%; border: 0; width: 10px; height: 10px; }
-  .rp-n { font-weight: 600; color: var(--color-ink); }
-
-  .rp-parties { margin-top: var(--space-6); }
-  .rp-caption { margin: var(--space-1) 0 0; max-width: var(--measure); font-size: var(--text-meta); line-height: 1.5; color: var(--color-ink-2); }
-  .rp-party-rows { margin-top: var(--space-3); display: grid; gap: var(--space-3); }
-  .rp-party { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-1) var(--space-3); }
-  .rp-party-name { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-small); color: var(--color-ink); }
-  .rp-party-counts { text-align: right; font-size: var(--text-meta); color: var(--color-ink-2); }
-  .rp-party-bar { grid-column: 1 / -1; }
-  @media (min-width: 768px) {
-    .rp-party { grid-template-columns: 8rem minmax(0, 1fr) minmax(12rem, auto); align-items: center; }
-    .rp-party-bar { grid-column: 2; grid-row: 1; }
-    .rp-party-counts { grid-column: 3; text-align: left; }
-  }
-
-  /* AES-23: a list with full names; search and position filter above it. */
-  .rp-find { margin-top: var(--space-4); display: grid; gap: var(--space-3); max-width: 720px; }
-  .rp-find[hidden] { display: none; }
-  @media (min-width: 640px) { .rp-find { grid-template-columns: minmax(0, 1fr) 14rem; } .rp-count { grid-column: 1 / -1; } }
-  .rp-find-pos .ui-select-wrap { max-width: none; }
-  .rp-count { margin: 0; min-height: 1.2em; font-size: var(--text-meta); color: var(--color-ink-2); }
-  .rp-list { margin: var(--space-3) 0 0; padding: 0; list-style: none; border-top: 1px solid var(--color-rule); }
-  @media (min-width: 1024px) { .rp-list { columns: 2; column-gap: var(--space-6); } }
-  .rp-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 var(--space-3); min-height: 44px; padding: var(--space-1) 0; border-bottom: 1px solid var(--color-rule); break-inside: avoid; }
-  .rp-row[hidden] { display: none; }
-  .rp-name { grid-column: 1; font-size: 15px; color: var(--color-ink); text-decoration: underline; text-decoration-color: var(--color-rule-strong); text-underline-offset: 3px; overflow-wrap: anywhere; }
-  .rp-name:hover { text-decoration-color: currentColor; }
-  .rp-seat { grid-column: 1; font-size: var(--text-meta); color: var(--color-ink-2); }
-  .rp-pos { grid-column: 2; grid-row: 1 / span 2; justify-self: end; font: 500 var(--text-meta) / 1.3 var(--font-sans); padding: 2px 8px; border-radius: 3px; color: var(--color-position); border: 1.5px solid var(--color-position); white-space: nowrap; }
-  .rp-pos-yea { background: var(--color-position); color: var(--color-canvas); }
-  .rp-pos-present { border-style: dashed; }
-  .rp-pos-not_voting { border-style: dotted; color: var(--color-ink-2); border-color: var(--color-ink-2); }
-  .rp-note { margin: var(--space-3) 0 0; max-width: var(--measure); font-size: var(--text-meta); line-height: 1.55; color: var(--color-ink-2); }
-  .rp-absences { margin-top: var(--space-5); max-width: var(--measure); display: grid; gap: var(--space-2); }
-  .rp-absence { margin: 0; border-left: 2px solid var(--color-ink); padding-left: var(--space-3); font-size: var(--text-small); line-height: 1.55; color: var(--color-ink-2); }
-  .rp-absence-name { color: var(--color-ink); }
-</style>

@@ -107,6 +107,12 @@ only the port changed (4321 is not used by this session); that copy was deleted.
 | `CI=true npx playwright test` (full) | `454 passed, 5 failed, 1 skipped (1.6m)`. The 5: `mobile.spec.ts` 380px layout on `/congress`, `/federal`, `/topics`, `/topics/policy-area/health`, `/topics/subject/congressional-oversight`, each "Test timeout of 30000ms exceeded". Rerun alone, `mobile.spec.ts --workers=2`: `25 passed`. **Load timeouts, not real failures.** |
 | `e2e/reps.spec.ts` (new, WP-6) | `17 passed` |
 
+Coverage gap, named: `test:grade-labels` scans the built `index.html`, but section F's
+grade labels are drawn by script from the data block, so that guard does not see them.
+The guard for F is `reps.spec.ts` ("each card's grade and latest vote are the record's"),
+which checks each label against `data/grades/attendance.json`; the labels themselves are
+copied from that file at build time, never typed.
+
 Not run, as instructed: the full pytest suite, Lighthouse. Homepage weight for the
 Lighthouse run in CI: `dist/index.html` 357 KB raw (section F adds the 53 KB data block and
 a 75 KB no-script list that is inert text with script on).
@@ -129,8 +135,9 @@ round trip.
 `docs/design/v4/wp-6/` (57 files). `npm run v4:shoot -- --wp 6 --pages /,/privacy`:
 above the fold at 375, 430, 768, 1024, 1440, 1920 in light and dark, full page at 375 and
 1440 light (home is capped at 6000 px, so section F is not in the full-page home shot).
-States `v4:shoot` cannot set (localStorage, open panels), from a script run against the
-same build: `f-empty-*` and `f-filled-*` (375 and 1440, light and dark; saved TX-7),
+States `v4:shoot` cannot set (localStorage, open panels), from
+`docs/design/v4/wp-6/shoot-states.mjs` (`node shoot-states.mjs <site dir> <out dir> <port>`,
+with a preview already running on that port) against the same build: `f-empty-*` and `f-filled-*` (375 and 1440, light and dark; saved TX-7),
 `story-vote-line-*`, `header-reps-panel-*`, `header-theme-panel-*`, `header-<width>-light`
 (every gate width; sideways overflow 0 at all of them), `privacy-device-375-*`. The tall
 element shots show the sticky header and bottom bar stitched over the middle of the
@@ -237,6 +244,9 @@ list).
   mount `RepsVoteData` (requests above). On `/` they work for every roll-call story.
 - The header panel names no members on pages other than `/` (their data is only on `/`);
   it shows the saved state and district in words.
+- The titles "Del." and "Res. Comm." and the words "Delegate" and "Resident
+  Commissioner" come from a hand-written table in `lib/v4/myreps.ts` (by state code, like
+  `STATE_NAME`), not from the record, which marks all six only as delegates.
 - No address lookup (OQ-10); the picker links to house.gov's own lookup instead (WP6-5).
 - "Latest vote on a measure" is, on the 2026-12-16 record, the same roll call for 99 of
   100 senators and for all 432 voting House members (each card shows the member's own

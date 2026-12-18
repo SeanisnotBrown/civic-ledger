@@ -75,7 +75,8 @@
   span.vc-band-R { background: var(--party-r); }
   span.vc-band-I { background: var(--party-i); }
   .vc-note { margin: 0; max-width: var(--measure); font-size: var(--text-meta); line-height: 1.5; color: var(--ink-3); }
-  .vc-table-wrap { min-width: 0; overflow-x: auto; }
+  .vc-table-wrap { min-width: 0; overflow-x: auto; order: 2; }
+  .vc-cap { order: 1; }
   .vc-table { width: 100%; border-collapse: collapse; font-size: var(--text-small); font-variant-numeric: tabular-nums lining-nums; }
   .vc-table th, .vc-table td { padding: var(--space-2) var(--space-2); border-bottom: 1px solid var(--rule); text-align: right; white-space: nowrap; }
   .vc-table th:first-child { text-align: left; padding-left: 0; }

@@ -84,20 +84,6 @@ const uid = "vc";
       ))}
     </svg>
   )}
-  <figcaption class="vc-cap">
-    <ul class="vc-legend" aria-hidden="true">
-      {shownPos.map((q) => (
-        <li><svg width="12" height="12" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.6" class={`vc-key vc-key-${q.key}`} /></svg>{q.word}</li>
-      ))}
-      {rows.map((p) => (
-        <li><span class={`vc-swatch vc-band-${p.key}`}></span>{p.name}</li>
-      ))}
-    </ul>
-    <p class="vc-note">
-      One dot per member's recorded position, grouped by party and then by position.
-      The order is fixed; it is not where members sit.
-    </p>
-  </figcaption>
 
   <div class="vc-table-wrap" tabindex="0" role="region" aria-label={`${chamber} positions by party`}>
     <table class="vc-table">
@@ -127,4 +113,18 @@ const uid = "vc";
       </tfoot>
     </table>
   </div>
+  <figcaption class="vc-cap">
+    <ul class="vc-legend" aria-hidden="true">
+      {shownPos.map((q) => (
+        <li><svg width="12" height="12" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.6" class={`vc-key vc-key-${q.key}`} /></svg>{q.word}</li>
+      ))}
+      {rows.map((p) => (
+        <li><span class={`vc-swatch vc-band-${p.key}`}></span>{p.name}</li>
+      ))}
+    </ul>
+    <p class="vc-note">
+      One dot per member's recorded position, grouped by party and then by position.
+      The order is fixed; it is not where members sit.
+    </p>
+  </figcaption>
 </figure>

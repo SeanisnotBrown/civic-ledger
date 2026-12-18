@@ -116,9 +116,9 @@ const subjectTopics = (bill.subjects ?? []).map((name) => ({
         {bill.congress != null && <><span aria-hidden="true"> · </span>{ordinal(bill.congress)} Congress</>}
       </p>
       {family && (
-        <p class="bp-type">
+        <div class="bp-type">
           <Tooltip term={family.name}>{family.definition}</Tooltip>
-        </p>
+        </div>
       )}
 
       {ai?.plain_title ? (

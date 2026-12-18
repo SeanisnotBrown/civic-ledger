@@ -107,29 +107,31 @@
   .vr-t3 { margin: 0; font-size: var(--text-small); color: var(--ink); }
   .vr-link { margin: 0; font-size: var(--text-small); }
 
-  /* ---- Action timeline (P10 AES-19, moved verbatim) ---- */
-  .bt-list { margin-top: var(--space-4); }
-  .bt-list > li { padding: 0; border: 0; }
-  .bt-item { display: grid; gap: var(--space-1); padding: var(--space-2) 0; }
-  .bt-start { border-top: 1px solid var(--rule); padding-top: var(--space-4); }
-  .bt-list > li:first-child .bt-start { border-top: 0; padding-top: var(--space-2); }
-  .bt-date { margin: 0; font: 600 var(--text-small) / 1.4 var(--font-sans); color: var(--ink); }
-  .bt-date-same { display: contents; }
-  @media (min-width: 768px) {
-    .bt-item { grid-template-columns: 9.5rem minmax(0, 1fr); gap: var(--space-4); }
-    .bt-date-same { display: block; }
-  }
-  .bt-body { min-width: 0; max-width: var(--measure); }
-  .bt-src { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); font-size: var(--text-meta); color: var(--ink-2); }
-  .bt-src-name { font-weight: 600; letter-spacing: 0.02em; color: var(--ink); }
-  .bt-time { color: var(--ink-2); }
-  .bt-text { margin: 2px 0 0; font-size: 15px; line-height: 1.55; color: var(--ink); overflow-wrap: anywhere; }
-  .bt-repeat { margin: var(--space-1) 0 0; font-size: var(--text-meta); color: var(--ink); }
-  .bt-sub { margin: 2px 0 0; font-size: 12px; line-height: 1.5; color: var(--ink-2); }
-
   /* ---- Feed box (P10 AES-20, moved verbatim; corners 2 px, §4.6) ---- */
   .bp-feed { margin-top: var(--space-3); max-width: 640px; display: grid; gap: var(--space-2); }
   .bp-feed-url { width: 100%; min-width: 0; min-height: 44px; padding: 0 var(--space-3); border: 1px solid var(--rule-strong); border-radius: 2px; background: var(--surface); font: 13px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--ink); }
   .bp-feed-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
   .bp-coverage { margin-top: var(--space-6); font-size: var(--text-meta); color: var(--ink-3); }
 }
+
+/* ---- Action timeline (P10 AES-19, moved verbatim). Outside the layer on purpose: the
+   pinned markup carries Tailwind's mt-2, divide-y and py-2, and unlayered rules beat
+   the utilities layer, as the page's old <style is:global> did. ---- */
+.bt-list { margin-top: var(--space-4); }
+.bt-list > li { padding: 0; border: 0; }
+.bt-item { display: grid; gap: var(--space-1); padding: var(--space-2) 0; }
+.bt-start { border-top: 1px solid var(--rule); padding-top: var(--space-4); }
+.bt-list > li:first-child .bt-start { border-top: 0; padding-top: var(--space-2); }
+.bt-date { margin: 0; font: 600 var(--text-small) / 1.4 var(--font-sans); color: var(--ink); }
+.bt-date-same { display: contents; }
+@media (min-width: 768px) {
+  .bt-item { grid-template-columns: 9.5rem minmax(0, 1fr); gap: var(--space-4); }
+  .bt-date-same { display: block; }
+}
+.bt-body { min-width: 0; max-width: var(--measure); }
+.bt-src { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); font-size: var(--text-meta); color: var(--ink-2); }
+.bt-src-name { font-weight: 600; letter-spacing: 0.02em; color: var(--ink); }
+.bt-time { color: var(--ink-2); }
+.bt-text { margin: 2px 0 0; font-size: 15px; line-height: 1.55; color: var(--ink); overflow-wrap: anywhere; }
+.bt-repeat { margin: var(--space-1) 0 0; font-size: var(--text-meta); color: var(--ink); }
+.bt-sub { margin: 2px 0 0; font-size: 12px; line-height: 1.5; color: var(--ink-2); }

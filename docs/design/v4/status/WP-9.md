@@ -84,6 +84,8 @@ each server stopped by its own PID or by Playwright itself.
 | after the fix and a rebuild: `e2e/a11y.spec.ts` alone, `--workers=2` | `49 passed`, `1 failed` (a11y light `/congress`, same contrast finding). Every `/v/`, `/b/` and `/ms/` page passes in both themes |
 | `/` and `/congress` a11y alone, `--workers=2` | `2 passed`, `2 failed` (light `/` and `/congress`) |
 | `congress.spec`, `activity.spec`, `widths.spec`, `mobile.spec`, `feeds.spec` on the fixed build, `--workers=2` | `303 passed` |
+| follow-up commit (timeline cascade, see below), rebuilt: `congress.spec`, `activity.spec`, `a11y.spec`, `--workers=2` | `82 passed`, `2 failed` (a11y light `/` and `/congress`, the same WP-4 contrast finding); every `/b/` and `/v/` page passes |
+| attribution test: WP-4's `.fs` animation set to `none` locally (not committed, reverted), a11y `/` and `/congress` both themes | `4 passed` |
 | `npx astro check` | 4 errors, all in files WP-9 does not own (`slots/CategoryCard.astro`, `ui/Button.astro`, `lib/data.ts` x2); none in WP-9's files |
 | pytest | Not run: no file under `ingest/` or `tests/` changed. Full suite skipped per the brief (CI runs it) |
 | Lighthouse | Not run, per the brief (CI runs it) |
@@ -91,7 +93,18 @@ each server stopped by its own PID or by Playwright itself.
 The `/` and `/congress` contrast failure is not a load timeout and not WP-9's: axe reads
 the feed's outcome label (`#1A7A3E` on its tint, 4.71) as `#217e44` / `#258147` (4.45)
 while WP-4's `.fs { animation: fd-in ... }` fade-in is still running. WP-9's CSS has no
-selector that matches those elements. Request to WP-4 below.
+selector that matches those elements. Proven: with only `.fs { animation: none }` changed
+locally, all four pass (row above); the change was reverted and is not in any commit.
+Request to WP-4 below.
+
+Follow-up commit (timeline cascade): the Action timeline rules (`.bt-list`, `.bt-list > li`,
+`.bt-item`, ...) sat in `@layer components`, so Tailwind's `mt-2`, `divide-y` and `py-2` on
+the pinned markup (`check-action-rows.mjs`) won and drew a rule under every action line.
+They now sit unlayered at the end of `bill.css`; measured on `/b/hr1-119`: li border 0px,
+padding 0px, list margin 16px (`--space-4`). `test:action-rows` still OK. Also: the family
+tooltip wrapper is a `div` (a `p` cannot hold the tooltip's block markup); the chamber
+diagram's figcaption is the figure's last child, with CSS `order` keeping the legend above
+the table. Bill pages re-shot into `docs/design/v4/wp-9/`.
 
 `test:*` (each `npm run -s test:<name>`; last line):
 
@@ -198,7 +211,7 @@ The brief named `docs/design/v4/wp-6/` and a `V4-WP6:` commit; §7.1 rules 10-11
 - **WP-8:** `charts/SplitBar.astro` still carries P10 warm-gray literals (WP-1's request);
   `/v/` no longer uses it, the member page may.
 - **WP-4:** axe fails light `/` and `/congress` on `.fs-meta .ui-outcome-tint` (4.45:1)
-  while the `.fs` `fd-in` fade-in runs; suggest no opacity in that animation, or axe after
+  while the `.fs` `fd-in` fade-in runs (proven: passes with that animation off); suggest no opacity in that animation, or axe after
   `animationend`.
 - **WP-6:** `/v/<id>` carries `<div data-reps-vote="<roll id>" hidden>` for the "how your
   representatives voted" island, same shape as WP-4's.

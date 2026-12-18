@@ -1,12 +1,14 @@
 ---
 // /congress, V4 (IMPLEMENTATIONv4.md §3.2 D, §7.3 WP-4, S-12): the full feed. Every
-// floor action and recorded vote of the last 30 days of the record, newest first,
-// grouped by measure and day (lib/v4/feed.ts), with the filters and period views of
-// prompt §6 D. The figures of the homepage's scoreboard and history open this page with
+// floor action and recorded vote of the record's latest 7 days, newest first, grouped
+// by measure and day (lib/v4/feed.ts), with the filters and period views of prompt §6
+// D. The homepage's figures whose dates fall in those 7 days open this page with
 // ?chamber=&show=&from=&to=, which the feed script applies; with JavaScript off the
 // page shows the whole window, which holds those rows.
 //
-// Earlier records: one page per month, /congress/<YYYY-MM>, back to January 2023.
+// Earlier records: one page per month, /congress/<YYYY-MM>, back to January 2023. The
+// window was 30 days until 2026-12-17; that page (1 MB of HTML) failed the §8.4
+// Lighthouse gate, so the days before the latest 7 now live only on the month pages.
 //
 // The ranked order this page carried in P10 ("In Congress order, revised") is
 // superseded by S-12: the feed is chronological, and nothing is ordered by party or
@@ -15,17 +17,20 @@ import Layout from "../../components/Layout.astro";
 import Feed from "../../components/feed/Feed.astro";
 import FutureSlot from "../../components/ui/FutureSlot.astro";
 import UpcomingItems from "../../components/slots/UpcomingItems.astro";
-import { feedDays, feedWindows, feedMonths, recordDate } from "../../lib/v4/feed";
+import { feedDays, feedWindows, feedMonths, recordDate, congressWindow, addDays } from "../../lib/v4/feed";
 import { formatDate } from "../../lib/display";
 
 const wins = feedWindows();
-const month = wins.find((w) => w.key === "30")!;
-const days = feedDays(month.from, month.to);
+const win = congressWindow();
+const days = feedDays(win.from, win.to);
 const months = feedMonths();
 const d0 = recordDate();
 const stories = days.reduce((a, d) => a + d.stories.length, 0);
 const n = (x: number) => x.toLocaleString("en-US");
 const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+// The month page holding the day before the window (the rest of that month).
+const beforeMonth = addDays(win.from, -1).slice(0, 7);
+const beforeName = `${MONTH_NAMES[Number(beforeMonth.slice(5)) - 1]} ${beforeMonth.slice(0, 4)}`;
 const byYear = new Map<string, string[]>();
 for (const m of months) {
   const y = m.slice(0, 4);
@@ -34,7 +39,7 @@ for (const m of months) {
 ---
 <Layout
   title="Congress — Civic Ledger"
-  description="Every floor action and recorded vote in the House and Senate over the last 30 days of the official record, newest first, with the official source for each."
+  description="Every floor action and recorded vote in the House and Senate over the latest 7 days of the official record, newest first, with the official source for each. Earlier days are on the month pages."
 >
   <nav class="cg-crumb" aria-label="Breadcrumb">
     <a href="/" class="ui-link">Today</a>
@@ -44,9 +49,14 @@ for (const m of months) {
   <header class="cg-head">
     <h1 class="ui-title cg-title">Congress</h1>
     <p class="cg-window">
-      Floor actions and recorded votes, {formatDate(month.from)} – {formatDate(d0)}:
+      Floor actions and recorded votes, {formatDate(win.from)} – {formatDate(d0)}:
       <span class="tabular-nums">{n(stories)}</span> {stories === 1 ? "story" : "stories"}, one per measure per day, newest first.
       Each quotes the official record and links to it.
+    </p>
+    <p class="cg-earlier">
+      This page holds the latest 7 days of the record. Days before {formatDate(win.from)} are on the
+      <a href={`/congress/${beforeMonth}`} class="ui-link">{beforeName}</a> page and the other
+      <a href="#months" class="ui-link">month pages</a>, back to January 2023.
     </p>
     <p class="cg-links">
       <a href="#months" class="ui-link">Earlier months</a>
@@ -57,7 +67,7 @@ for (const m of months) {
   <FutureSlot phase={5} class="cg-slot"><UpcomingItems id="cg-upcoming" heading="Coming up" items={null} /></FutureSlot>
 
   <div id="feed" class="cg-feed">
-    <Feed days={days} mode="full" windows={wins} defaultWindow="30" urlParams range={{ min: month.from, max: d0 }} />
+    <Feed days={days} mode="full" windows={wins} defaultWindow="7" urlParams range={{ min: win.from, max: d0 }} />
   </div>
 
   <section class="cg-months" id="months" aria-labelledby="cg-months-h">

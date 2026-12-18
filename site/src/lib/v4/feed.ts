@@ -547,15 +547,20 @@ export function monthDays(month: string): FeedDay[] {
 /** The views of prompt §6 D, anchored on the record date. Labels print dates; the
  *  feed script swaps in "Today" and "Yesterday" only when the reader's own date makes
  *  them true (§3.2 C). */
-export interface FeedWindow { key: "d0" | "d1" | "7" | "30"; from: string; to: string }
+export interface FeedWindow { key: "d0" | "d1" | "7"; from: string; to: string }
 export function feedWindows(): FeedWindow[] {
   const d0 = recordDate();
   return [
     { key: "d0", from: d0, to: d0 },
     { key: "d1", from: addDays(d0, -1), to: addDays(d0, -1) },
     { key: "7", from: addDays(d0, -6), to: d0 },
-    { key: "30", from: addDays(d0, -29), to: d0 },
   ];
+}
+
+/** The days /congress carries: the record's latest 7 days (§8.4 performance gate,
+ *  2026-12-17). Earlier days are on the month pages. */
+export function congressWindow(): FeedWindow {
+  return feedWindows().find((w) => w.key === "7")!;
 }
 
 /** Every month with an events file, newest first, for the month pages. */

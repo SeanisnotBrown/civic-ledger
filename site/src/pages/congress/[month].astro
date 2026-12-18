@@ -3,7 +3,9 @@
 // record (48 from January 2023), built from /events/<month>.json's source file and the
 // month's roll calls. A calendar of the month, then every day newest first with its
 // stories and, in a closed list, the measures introduced that day. Each day has the
-// anchor #d-YYYY-MM-DD; the homepage history and scoreboard link to them.
+// anchor #d-YYYY-MM-DD; the homepage history and scoreboard link to them. Since
+// 2026-12-17 /congress holds only the latest 7 days, so a homepage figure for earlier
+// dates opens the month page with ?chamber=&show=&from=&to=, as on /congress.
 import Layout from "../../components/Layout.astro";
 import Feed from "../../components/feed/Feed.astro";
 import HistoryCalendar from "../../components/feed/HistoryCalendar.astro";
@@ -64,7 +66,7 @@ const n = (x: number) => x.toLocaleString("en-US");
     </p>
     <nav class="cg-pager" aria-label="Months">
       {older ? <a href={`/congress/${older}`} class="ui-link" rel="prev">← {name(older)}</a> : <span></span>}
-      {newer ? <a href={`/congress/${newer}`} class="ui-link" rel="next">{name(newer)} →</a> : <a href="/congress" class="ui-link">Last 30 days →</a>}
+      {newer ? <a href={`/congress/${newer}`} class="ui-link" rel="next">{name(newer)} →</a> : <a href="/congress" class="ui-link">Last 7 days →</a>}
     </nav>
   </header>
 
@@ -73,6 +75,6 @@ const n = (x: number) => x.toLocaleString("en-US");
   </div>
 
   <div id="feed" class="cg-feed">
-    <Feed days={days} mode="month" />
+    <Feed days={days} mode="month" urlParams bounds={{ min: first, max: last < d0 ? last : d0 }} />
   </div>
 </Layout>

@@ -265,3 +265,48 @@ depends on who counts (everyone voting Yes or No, or also those answering Presen
 every senator sworn in), and the rule books could not be read on 2026-12-17 to settle
 it (the House and Senate rule books came back as PDFs that could not be read). Default:
 no number is shown until each rule is checked against its official text.
+
+## Part 4. Owner questions, 2026-12-17 (WP-4, scoreboard, feed, recent history, branch `v4-wp4-feed`)
+
+Every default below is reversible and already built. None is evaluative in the rule-1
+sense (no cutoff, grade or label), but each decides what a reader sees first, so each
+is yours to change.
+
+### Q1. Which stories get the big treatment in "What just happened" (default taken)
+
+Stories come in three sizes. **Default:** the big ones are exactly the lead-story list
+(OQ-2): became law; a veto or veto-override vote; cleared both chambers; failed or
+passed a chamber on a recorded vote on the measure itself; a nomination decided on a
+recorded vote. Medium: a measure passed or failed with no recorded vote (voice vote,
+unanimous consent). Small: procedural votes and other floor steps.
+- **A (default):** as above. Consequence: a bill passed by unanimous consent is never
+  big, even if it later becomes law (it becomes big that day).
+- **B:** tell us a different rule. Consequence: one table in `site/src/lib/v4/feed.ts`
+  changes; nothing else.
+
+### Q2. How much of the feed the homepage shows (default taken)
+
+**Default:** the homepage shows the last 7 days of the record. Each day shows every big
+story, every recorded procedural vote, and the first 4 measures decided without a
+recorded vote (in bill-number order); the rest of that day is one link ("12 more
+measures passed or failed without a recorded vote this day", "Floor steps on 13 other
+measures"). The full list, 30 days, is on `/congress`.
+- **A (default):** as above. Consequence: on a busy Senate day most unanimous-consent
+  passages are one click away.
+- **B:** show all of them on the homepage. Consequence: a much longer homepage.
+
+### Q3. Weeks run Monday to Sunday (default taken)
+
+"This week" and "Last week" on the scoreboard and the weeks in Recent history are
+calendar weeks, Monday to Sunday (the House's weekly floor list uses the same week).
+The labels print dates ("Week of Dec 14"); the words "This week", "Last week", "Today"
+and "Yesterday" appear only when the reader's own date makes them true.
+- **A (default):** Monday to Sunday. **B:** Sunday to Saturday. Consequence: only the
+  boundaries move.
+
+### Q4. A story is one measure on one day (FYI; default taken)
+
+If a bill has a procedural vote on Monday and passes on Wednesday, it is two stories, on
+Monday and Wednesday; Wednesday's lists the earlier steps under "earlier steps".
+Grouping a whole week into one story would change the story depending on which days the
+reader picked, so it was not done.

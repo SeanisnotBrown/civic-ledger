@@ -1,9 +1,72 @@
 ---
-// Homepage section H: recent history (IMPLEMENTATIONv4.md §3.2, prompt §6). Stub created by
-// WP-1 so pages/index.astro never changes again; WP-4 owns this file and replaces the
-// body. The section's root element carries data-home-section="H": the hook an order
-// test reads (A to H, prompt §6).
-//
-// WP-1 stub: renders nothing. A production build of WP-1 shows the header, an empty
-// homepage body and the footer; that is why WP-1 merges into redesign-v4, not master.
+// Homepage section H: recent history (IMPLEMENTATIONv4.md §3.2 H; prompt §6 H; WP-4).
+// The last four calendar weeks of the record: a compact calendar (one cell a day, each
+// linking to that day's list) and the same counts by week, each figure linking to the
+// records behind it. Counts only; nothing is called major or significant, and amendment
+// votes are "recorded amendment votes" (§3.2 H). A bill's whole progression is on its
+// own page, which every story links to.
+import HistoryCalendar from "../feed/HistoryCalendar.astro";
+import { recentHistory, HISTORY_ROWS, feedHref } from "../../lib/v4/scoreboard";
+import { formatMonthDay } from "../../lib/display";
+
+const weeks = recentHistory();
+const n = (x: number) => x.toLocaleString("en-US");
+const dayHref = (date: string) => `/congress/${date.slice(0, 7)}#d-${date}`;
+const calWeeks = weeks.map((w) => ({ from: w.from, days: w.days.map((d) => ({ ...d, href: dayHref(d.date) })) }));
+const first = weeks[0].from;
+const last = weeks[weeks.length - 1];
+const through = [...last.days].reverse().find((d) => d.in_record)?.date ?? last.to;
+// A week's figure opens /congress filtered to it; introductions are listed on the
+// month pages (the first day of the week that has any).
+function weekHref(w: (typeof weeks)[number], row: (typeof HISTORY_ROWS)[number]): string {
+  const to = [...w.days].reverse().find((d) => d.in_record)?.date ?? w.to;
+  if (row.key === "introduced") {
+    const d = w.days.find((x) => x.counts.introduced > 0);
+    return d ? dayHref(d.date) : `/congress/${w.from.slice(0, 7)}`;
+  }
+  const chamber = row.key === "passed_house" ? "house" : row.key === "passed_senate" ? "senate" : undefined;
+  return feedHref({ chamber, show: row.show, from: w.from, to });
+}
 ---
+<section class="rh" data-home-section="H" aria-labelledby="rh-h">
+  <div class="rh-head">
+    <h2 id="rh-h" class="rh-h">Recent history</h2>
+    <p class="rh-range tabular-nums">{formatMonthDay(first)} – {formatMonthDay(through)}, by day and by week</p>
+  </div>
+  <div class="rh-grid">
+    <div class="rh-cal">
+      <HistoryCalendar weeks={calWeeks} caption={`The record by day, ${formatMonthDay(first)} to ${formatMonthDay(through)}`} />
+    </div>
+    <div class="rh-weeks-wrap">
+      <table class="rh-weeks">
+        <caption class="sr-only">The record by week</caption>
+        <thead>
+          <tr>
+            <th scope="col"><span class="sr-only">Count</span></th>
+            {weeks.map((w) => <th scope="col" class="tabular-nums"><span data-rel-week={w.from}><span class="rh-wk">Week of</span> {formatMonthDay(w.from)}</span></th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {HISTORY_ROWS.map((row) => (
+            <tr>
+              <th scope="row">{row.label}</th>
+              {weeks.map((w) => (
+                <td class="tabular-nums">
+                  {w.totals[row.key] > 0
+                    ? <a href={weekHref(w, row)} class="rh-fig" data-rh-fig={row.key} data-from={w.from}>{n(w.totals[row.key])}</a>
+                    : <span class="rh-zero">0</span>}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p class="rh-more"><a href="/congress#months" class="ui-link">Every month in the record since January 2023</a></p>
+</section>
+
+<script>
+  import { relabel } from "../feed/feed-client";
+  document.querySelectorAll<HTMLElement>("[data-home-section='H']").forEach((s) => relabel(s));
+</script>

@@ -27,6 +27,7 @@ import type { ActivityRow } from "../lib/data";
 import { formatDate, billLabel } from "../lib/display";
 import FutureSlot from "./ui/FutureSlot.astro";
 import BillSummary from "./slots/BillSummary.astro";
+import { tallyLine } from "../lib/v4/requirements";
 
 interface Props { row: ActivityRow; compact?: boolean }
 const { row, compact = false } = Astro.props as Props;
@@ -52,13 +53,18 @@ const SHAPE: Record<string, string> = {
   {row.title && <p class="cl-act-title" data-clamp>{row.title}</p>}
   <p class="cl-act-text" data-clamp={compact ? true : undefined} data-clamp-kind={compact ? "action" : undefined}>{e.text}</p>
   <FutureSlot phase={5} class="cl-act-slot"><BillSummary summary={null} compact /></FutureSlot>
-  {/* `sharePct` is the PREVAILING side's share, taken from the roll's recorded
-       result (lib/data.ts marginOf); null when the record does not say which side
-       prevailed, and then the sentence is not shown. */}
-  {row.margin && row.margin.sharePct !== null && (
-    <p class="cl-act-margin">
-      {row.margin.sharePct}% of the yea/nay votes cast were on the winning side —
-      {" "}<a href={`/v/${row.margin.rollcallId}`} class="ui-link">see the roll call</a>.
+  {/* The roll call behind a passed or failed row (lib/data.ts marginOf): its T-2
+       tally, then the T-3 threshold sentence when the record carries the
+       requirement (lib/v4/requirements.ts). No share and no "winning side": the
+       larger count is not the side that won (V4 WP-2, IMPLEMENTATIONv4.md §3.4). */}
+  {row.margin && (
+    <p class="cl-act-margin" data-roll={row.margin.rollcallId}>
+      <span class="tabular-nums" data-tally>{tallyLine({
+        yea: row.margin.yea, nay: row.margin.nay,
+        present: row.margin.present, not_voting: row.margin.notVoting,
+      })}</span>.
+      {row.margin.thresholdSentence && <>{" "}<span data-threshold>{row.margin.thresholdSentence}</span></>}
+      {" "}<a href={`/v/${row.margin.rollcallId}`} class="ui-link">See the roll call</a>.
     </p>
   )}
   <p class="cl-act-links">

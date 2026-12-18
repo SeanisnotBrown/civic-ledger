@@ -12,6 +12,7 @@ This module is a thin fetcher now; INC-3 adds the parser + cross-check logic.
 
 from __future__ import annotations
 
+import re
 import xml.etree.ElementTree as ET
 
 from ingest.cache import CachedResponse, fetch
@@ -56,3 +57,37 @@ def parse_positions(xml_text: str, state: str | None = None) -> dict[str, str]:
             continue
         out[bioguide] = _VOTE_MAP.get(raw, raw)  # unmapped kept raw → mismatch surfaces
     return out
+
+
+# A fraction the Clerk writes at the FRONT of <vote-type> ("2/3 YEA-AND-NAY",
+# "2/3 RECORDED VOTE"). The Clerk writes none on most rolls ("YEA-AND-NAY",
+# "RECORDED VOTE"); that absence is not read as "a simple majority", because the
+# document does not say so (V4 WP-2: only what the source states).
+_VOTE_TYPE_FRACTION = re.compile(r"^(\d+/\d+)\s")
+
+
+def _text(root: ET.Element, tag: str) -> str | None:
+    el = root.find(f".//{tag}")
+    text = (el.text or "").strip() if el is not None else ""
+    return text or None
+
+
+def parse_vote_detail(xml_text: str) -> dict[str, object]:
+    """What a House roll call needed, from the Clerk's roll XML, verbatim.
+
+    Returns `number` (the document's own <rollcall-num>, so a caller can refuse a
+    document that is not the roll it asked for), `requirement` (the stated fraction
+    or None), `requirement_source_text` (<vote-type> verbatim, None when absent),
+    and `vote_title` / `document_text`, which the House XML does not carry (None).
+    """
+    root = ET.fromstring(xml_text)
+    num = _text(root, "rollcall-num")
+    vote_type = _text(root, "vote-type")
+    m = _VOTE_TYPE_FRACTION.match(vote_type or "")
+    return {
+        "number": int(num) if num and num.isdigit() else None,
+        "requirement": m.group(1) if m else None,
+        "requirement_source_text": vote_type,
+        "vote_title": None,
+        "document_text": None,
+    }

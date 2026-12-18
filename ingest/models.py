@@ -233,6 +233,30 @@ class RollCall(_Strict):
     # that the roll had no amendment: the page renders nothing when it is None.
     amendment_number: str | None = None
     amendment_sponsor: str | None = None
+    # What the roll call needed, and what it was about, in the chamber's own words
+    # (V4 WP-2, IMPLEMENTATIONv4.md §3.4). Filled by `ingest.vote_requirements`
+    # from the same official XML the row already cites as `source_url`. Every one
+    # is None until that has run over the roll: the D27 "not collected" sentinel.
+    #
+    #   requirement              the fraction the source STATES, verbatim ("1/2",
+    #                            "2/3", "3/5"). Senate: <majority_requirement>.
+    #                            House: only a fraction written at the front of
+    #                            <vote-type> ("2/3 YEA-AND-NAY"); a House roll whose
+    #                            vote type states none ("YEA-AND-NAY", "RECORDED
+    #                            VOTE") keeps None. Nothing here is inferred from the
+    #                            question, the counts, or a rule book.
+    #   requirement_source_text  the element `requirement` was read from, verbatim
+    #                            (House <vote-type>, Senate <majority_requirement>).
+    #                            Non-None means the document was read, so a re-run
+    #                            skips the roll; it also lets a reader check the
+    #                            fraction against the source's own words.
+    #   vote_title               Senate <vote_title>, verbatim (names a nominee and
+    #                            the office). The House XML carries no such element.
+    #   document_text            Senate <vote_document_text>, verbatim. House: None.
+    requirement: str | None = None
+    requirement_source_text: str | None = None
+    vote_title: str | None = None
+    document_text: str | None = None
 
 
 class MemberVote(_Strict):

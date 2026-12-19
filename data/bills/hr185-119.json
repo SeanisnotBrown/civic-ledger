@@ -1,6 +1,76 @@
 {
   "actions": [
     {
+      "action_code": "E40000",
+      "committees": null,
+      "date": "2026-12-17",
+      "rollcall_id": null,
+      "source_system": "Library of Congress",
+      "text": "Became Public Law No: 119-164.",
+      "time": null,
+      "type": "President"
+    },
+    {
+      "action_code": "36000",
+      "committees": null,
+      "date": "2026-12-17",
+      "rollcall_id": null,
+      "source_system": "Library of Congress",
+      "text": "Became Public Law No: 119-164.",
+      "time": null,
+      "type": "BecameLaw"
+    },
+    {
+      "action_code": null,
+      "committees": null,
+      "date": "2026-12-17",
+      "rollcall_id": null,
+      "source_system": "Senate",
+      "text": "Message on Senate action sent to the House.",
+      "time": null,
+      "type": "Floor"
+    },
+    {
+      "action_code": null,
+      "committees": null,
+      "date": "2026-12-17",
+      "rollcall_id": "s-119-2-0316",
+      "source_system": "Senate",
+      "text": "Passed Senate over veto by Yea-Nay Vote. 98 - 1. Record Vote Number: 316.",
+      "time": null,
+      "type": "Veto"
+    },
+    {
+      "action_code": "34000",
+      "committees": null,
+      "date": "2026-12-17",
+      "rollcall_id": "s-119-2-0316",
+      "source_system": "Library of Congress",
+      "text": "Passed Senate over veto: Passed Senate over veto by Yea-Nay Vote. 98 - 1. Record Vote Number: 316.",
+      "time": null,
+      "type": "Veto"
+    },
+    {
+      "action_code": null,
+      "committees": null,
+      "date": "2026-12-17",
+      "rollcall_id": null,
+      "source_system": "Senate",
+      "text": "Veto Message considered in Senate.",
+      "time": null,
+      "type": "Veto"
+    },
+    {
+      "action_code": null,
+      "committees": null,
+      "date": "2026-12-17",
+      "rollcall_id": null,
+      "source_system": "Senate",
+      "text": "Veto message received in Senate. Ordered held at the desk.",
+      "time": null,
+      "type": "Veto"
+    },
+    {
       "action_code": "H8D000",
       "committees": null,
       "date": "2026-12-17",
@@ -206,7 +276,7 @@
       "date": "2026-12-01",
       "rollcall_id": "h-119-2-0333",
       "source_system": "Library of Congress",
-      "text": "Passed/agreed to in House: On motion to suspend the rules and pass the bill, as amended Agreed to by the Yeas and Nays: (2/3 required): 419 - 4 (Roll no. 333). (text: CR H6451-6452)",
+      "text": "Passed House: On motion to suspend the rules and pass the bill, as amended Agreed to by the Yeas and Nays: (2/3 required): 419 - 4 (Roll no. 333). (text: CR H6451-6452)",
       "time": "18:01:04",
       "type": "Floor"
     },
@@ -562,7 +632,7 @@
   "cosponsor_ids": [],
   "id": "hr185-119",
   "jurisdiction": "us",
-  "latest_action": "The Chair directed the Clerk to notify the Senate of the action of the House.",
+  "latest_action": "Became Public Law No: 119-164.",
   "latest_action_date": "2026-12-17",
   "number": 185,
   "policy_area": "Law",

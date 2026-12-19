@@ -1,6 +1,58 @@
 {
   "actions": [
     {
+      "action_code": "E20000",
+      "committees": null,
+      "date": "2026-12-18",
+      "rollcall_id": null,
+      "source_system": "House floor actions",
+      "text": "Presented to President.",
+      "time": null,
+      "type": "Floor"
+    },
+    {
+      "action_code": "28000",
+      "committees": null,
+      "date": "2026-12-18",
+      "rollcall_id": null,
+      "source_system": "Library of Congress",
+      "text": "Presented to President.",
+      "time": null,
+      "type": "President"
+    },
+    {
+      "action_code": null,
+      "committees": [
+        "Agriculture, Nutrition, and Forestry Committee"
+      ],
+      "date": "2026-12-17",
+      "rollcall_id": null,
+      "source_system": "Senate",
+      "text": "Motion by Senator Thune to commit to Senate Committee on Agriculture, Nutrition, and Forestry with instructions to report back forthwith with the following amendment (SA 7097) fell when cloture was invoked on the measure in Senate.",
+      "time": null,
+      "type": "Floor"
+    },
+    {
+      "action_code": null,
+      "committees": null,
+      "date": "2026-12-17",
+      "rollcall_id": "s-119-2-0315",
+      "source_system": "Senate",
+      "text": "Cloture invoked in Senate by Yea-Nay Vote. 92 - 7. Record Vote Number: 315.",
+      "time": null,
+      "type": "Floor"
+    },
+    {
+      "action_code": null,
+      "committees": null,
+      "date": "2026-12-17",
+      "rollcall_id": null,
+      "source_system": "Senate",
+      "text": "Considered by Senate (Message from the House considered).",
+      "time": null,
+      "type": "Floor"
+    },
+    {
       "action_code": null,
       "committees": null,
       "date": "2026-12-15",
@@ -128,7 +180,7 @@
       "date": "2026-12-11",
       "rollcall_id": "h-119-2-0355",
       "source_system": "Library of Congress",
-      "text": "Passed/agreed to in House: On passage Passed by the Yeas and Nays: 376 - 43 (Roll no. 355).",
+      "text": "Passed House: On passage Passed by the Yeas and Nays: 376 - 43 (Roll no. 355). (text: CR H6875-7012)",
       "time": "10:54:22",
       "type": "Floor"
     },
@@ -242,8 +294,8 @@
   ],
   "id": "hr11270-119",
   "jurisdiction": "us",
-  "latest_action": "Cloture motion on the measure presented in Senate. (CR S6539)",
-  "latest_action_date": "2026-12-15",
+  "latest_action": "Presented to President.",
+  "latest_action_date": "2026-12-18",
   "number": 11270,
   "policy_area": "Agriculture and Food",
   "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/11270",

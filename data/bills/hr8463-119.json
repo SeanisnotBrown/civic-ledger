@@ -1,6 +1,26 @@
 {
   "actions": [
     {
+      "action_code": "E20000",
+      "committees": null,
+      "date": "2026-12-18",
+      "rollcall_id": null,
+      "source_system": "House floor actions",
+      "text": "Presented to President.",
+      "time": null,
+      "type": "Floor"
+    },
+    {
+      "action_code": "28000",
+      "committees": null,
+      "date": "2026-12-18",
+      "rollcall_id": null,
+      "source_system": "Library of Congress",
+      "text": "Presented to President.",
+      "time": null,
+      "type": "President"
+    },
+    {
       "action_code": "H41931",
       "committees": null,
       "date": "2026-12-09",
@@ -26,7 +46,7 @@
       "date": "2026-12-09",
       "rollcall_id": null,
       "source_system": "Library of Congress",
-      "text": "Resolving differences -- House actions: On motion that the House suspend the rules and agree to the Senate amendment Agreed to by voice vote.",
+      "text": "Resolving differences -- House actions: On motion that the House suspend the rules and agree to the Senate amendment Agreed to by voice vote. (text: CR H6646-6649)",
       "time": null,
       "type": "NotUsed"
     },
@@ -126,7 +146,7 @@
       "date": "2026-06-08",
       "rollcall_id": null,
       "source_system": "Library of Congress",
-      "text": "Passed/agreed to in House: On motion to suspend the rules and pass the bill, as amended Agreed to by voice vote. (text: CR H3919-3922)",
+      "text": "Passed House: On motion to suspend the rules and pass the bill, as amended Agreed to by voice vote. (text: CR H3919-3922)",
       "time": "14:39:08",
       "type": "Floor"
     },
@@ -296,8 +316,8 @@
   ],
   "id": "hr8463-119",
   "jurisdiction": "us",
-  "latest_action": "Motion to reconsider laid on the table Agreed to without objection.",
-  "latest_action_date": "2026-12-09",
+  "latest_action": "Presented to President.",
+  "latest_action_date": "2026-12-18",
   "number": 8463,
   "policy_area": "Government Operations and Politics",
   "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/8463",

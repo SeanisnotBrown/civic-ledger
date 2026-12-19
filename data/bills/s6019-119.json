@@ -1,6 +1,26 @@
 {
   "actions": [
     {
+      "action_code": "E20000",
+      "committees": null,
+      "date": "2026-12-18",
+      "rollcall_id": null,
+      "source_system": "House floor actions",
+      "text": "Presented to President.",
+      "time": null,
+      "type": "Floor"
+    },
+    {
+      "action_code": "28000",
+      "committees": null,
+      "date": "2026-12-18",
+      "rollcall_id": null,
+      "source_system": "Library of Congress",
+      "text": "Presented to President.",
+      "time": null,
+      "type": "President"
+    },
+    {
       "action_code": "H38310",
       "committees": null,
       "date": "2026-12-16",
@@ -26,7 +46,7 @@
       "date": "2026-12-16",
       "rollcall_id": "h-119-2-0375",
       "source_system": "Library of Congress",
-      "text": "Passed/agreed to in House: On motion to suspend the rules and pass the bill Agreed to by the Yeas and Nays: (2/3 required): 423 - 0 (Roll no. 375).",
+      "text": "Passed House: On motion to suspend the rules and pass the bill Agreed to by the Yeas and Nays: (2/3 required): 423 - 0 (Roll no. 375).",
       "time": "23:12:12",
       "type": "Floor"
     },
@@ -148,13 +168,25 @@
   ],
   "id": "s6019-119",
   "jurisdiction": "us",
-  "latest_action": "Motion to reconsider laid on the table Agreed to without objection.",
-  "latest_action_date": "2026-12-16",
+  "latest_action": "Presented to President.",
+  "latest_action_date": "2026-12-18",
   "number": 6019,
-  "policy_area": null,
+  "policy_area": "Crime and Law Enforcement",
   "source_url": "https://www.congress.gov/bill/119th-congress/senate-bill/6019",
   "sponsor_id": "G000386",
-  "subjects": [],
+  "subjects": [
+    "Administrative law and regulatory procedures",
+    "Crimes against children",
+    "Criminal procedure and sentencing",
+    "Digital media",
+    "Domestic violence and child abuse",
+    "Internet, web applications, social media",
+    "Photography and imaging",
+    "Pornography",
+    "Postal service",
+    "Sex offenses",
+    "U.S. Sentencing Commission"
+  ],
   "title_official": "James T. Woods Act",
   "type": "s"
 }

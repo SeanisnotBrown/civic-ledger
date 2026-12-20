@@ -125,7 +125,13 @@
       "type": "Committee"
     }
   ],
-  "cbo_estimates": [],
+  "cbo_estimates": [
+    {
+      "date": "2026-09-28T18:40:00Z",
+      "title": "S. 4784, the National Defense Authorization Act for Fiscal Year 2027",
+      "url": "https://www.cbo.gov/publication/62781"
+    }
+  ],
   "congress": 119,
   "cosponsor_ids": [],
   "id": "s4784-119",
@@ -136,7 +142,29 @@
   "policy_area": "Armed Forces and National Security",
   "source_url": "https://www.congress.gov/bill/119th-congress/senate-bill/4784",
   "sponsor_id": "W000437",
-  "subjects": [],
+  "subjects": [
+    "Advanced technology and technological innovations",
+    "Appropriations",
+    "Arms control and nonproliferation",
+    "Computer security and identity theft",
+    "Computers and information technology",
+    "Data collection, sharing, protection",
+    "Defense Nuclear Facilities Safety Board",
+    "Department of Defense",
+    "Europe",
+    "Government buildings, facilities, and property",
+    "Government employee pay, benefits, personnel management",
+    "Intelligence activities, surveillance, classified information",
+    "Middle East",
+    "Military assistance, sales, and agreements",
+    "Military medicine",
+    "Military operations and strategy",
+    "Military personnel and dependents",
+    "Military procurement, research, weapons development",
+    "Public contracts and procurement",
+    "Strategic materials and reserves",
+    "Wages and earnings"
+  ],
   "title_official": "National Defense Authorization Act for Fiscal Year 2027",
   "type": "s"
 }

@@ -3990,7 +3990,7 @@
   ],
   "lifetime_counts": {
     "cosponsored": 1938,
-    "sponsored": 489
+    "sponsored": 491
   },
   "member_id": "S001184",
   "source_url": "https://api.congress.gov/v3/member/S001184/sponsored-legislation",
@@ -4573,6 +4573,15 @@
     },
     {
       "became_law": false,
+      "bill_id": "s4-119",
+      "congress": 119,
+      "enacted_action": null,
+      "introduced_date": "2026-12-20",
+      "source_url": "https://www.congress.gov/bill/119th-congress/senate-bill/4",
+      "title": "A bill to provide for the long-term improvement of Historically Black Colleges and Universities, and for other purposes."
+    },
+    {
+      "became_law": false,
       "bill_id": "s4047-119",
       "congress": 119,
       "enacted_action": null,
@@ -4839,7 +4848,7 @@
       "enacted_action": null,
       "introduced_date": "2026-12-15",
       "source_url": "https://www.congress.gov/bill/119th-congress/senate-bill/5971",
-      "title": "A bill to direct the Secretary of Labor to establish a pilot program to award grants to establish talent marketplaces, and for other purposes."
+      "title": "MATCH Act of 2026"
     },
     {
       "became_law": false,
@@ -4966,6 +4975,15 @@
       "introduced_date": "2024-04-17",
       "source_url": "https://www.congress.gov/bill/118th-congress/senate-joint-resolution/72",
       "title": "A joint resolution providing for congressional disapproval under chapter 8 of title 5, United States Code, of the rule submitted by the Securities and Exchange Commission relating to \"The Enhancement and Standardization of Climate-Related Disclosures for Investors\"."
+    },
+    {
+      "became_law": false,
+      "bill_id": "sres1013-119",
+      "congress": 119,
+      "enacted_action": null,
+      "introduced_date": "2026-12-20",
+      "source_url": "https://www.congress.gov/bill/119th-congress/senate-resolution/1013",
+      "title": "A resolution commending the unwavering service and commitment of the South Carolina Air National Guard."
     },
     {
       "became_law": false,

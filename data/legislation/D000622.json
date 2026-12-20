@@ -2702,6 +2702,15 @@
     },
     {
       "became_law": false,
+      "bill_id": "s2858-119",
+      "congress": 119,
+      "enacted_action": null,
+      "introduced_date": "2026-12-18",
+      "source_url": "https://www.congress.gov/bill/119th-congress/senate-bill/2858",
+      "title": "SHINE for Autumn Act of 2025"
+    },
+    {
+      "became_law": false,
       "bill_id": "s2860-118",
       "congress": 118,
       "enacted_action": null,
@@ -9722,8 +9731,8 @@
     }
   ],
   "lifetime_counts": {
-    "cosponsored": 3436,
-    "sponsored": 619
+    "cosponsored": 3437,
+    "sponsored": 620
   },
   "member_id": "D000622",
   "source_url": "https://api.congress.gov/v3/member/D000622/sponsored-legislation",

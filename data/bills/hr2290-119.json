@@ -2,6 +2,58 @@
   "actions": [
     {
       "action_code": null,
+      "committees": null,
+      "date": "2026-12-20",
+      "rollcall_id": null,
+      "source_system": "Senate",
+      "text": "Senate agreed to the House amendments to Senate amendments 1 and 3 to H.R. 2290 by Voice Vote.",
+      "time": null,
+      "type": "ResolvingDifferences"
+    },
+    {
+      "action_code": "20500",
+      "committees": null,
+      "date": "2026-12-20",
+      "rollcall_id": null,
+      "source_system": "Library of Congress",
+      "text": "Resolving differences -- Senate actions: Senate agreed to the House amendments to Senate amendments 1 and 3 to H.R. 2290 by Voice Vote.",
+      "time": null,
+      "type": "NotUsed"
+    },
+    {
+      "action_code": null,
+      "committees": null,
+      "date": "2026-12-20",
+      "rollcall_id": null,
+      "source_system": "Senate",
+      "text": "Motion by Senator Thune to concur in the House amendments to Senate amendments numbered 1 and 3 to H.R. 2290 with an amendment (SA 7125) withdrawn in Senate.",
+      "time": null,
+      "type": "Floor"
+    },
+    {
+      "action_code": null,
+      "committees": null,
+      "date": "2026-12-20",
+      "rollcall_id": null,
+      "source_system": "Senate",
+      "text": "Cloture motion on the motion to concur in the House amendments to Senate amendments numbered 1 and 3 to H.R. 2290 withdrawn by unanimous consent in Senate.",
+      "time": null,
+      "type": "Floor"
+    },
+    {
+      "action_code": null,
+      "committees": [
+        "Energy and Natural Resources Committee"
+      ],
+      "date": "2026-12-20",
+      "rollcall_id": null,
+      "source_system": "Senate",
+      "text": "Motion by Senator Thune to refer to Senate Committee on Energy and Natural Resources the House message to accompany H.R. 2290 with instructions to report back forthwith with the following amendment (SA 7127) withdrawn in Senate by Unanimous Consent.",
+      "time": null,
+      "type": "Floor"
+    },
+    {
+      "action_code": null,
       "committees": [
         "Energy and Natural Resources Committee"
       ],
@@ -399,8 +451,8 @@
   ],
   "id": "hr2290-119",
   "jurisdiction": "us",
-  "latest_action": "Motion by Senator Thune to refer to Senate Committee on Energy and Natural Resources the House message to accompany H.R. 2290 with instructions to report back forthwith with the following amendment (SA 7127) made in Senate.",
-  "latest_action_date": "2026-12-17",
+  "latest_action": "Senate agreed to the House amendments to Senate amendments 1 and 3 to H.R. 2290 by Voice Vote.",
+  "latest_action_date": "2026-12-20",
   "number": 2290,
   "policy_area": "Public Lands and Natural Resources",
   "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/2290",

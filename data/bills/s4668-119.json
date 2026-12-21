@@ -2,6 +2,68 @@
   "actions": [
     {
       "action_code": null,
+      "committees": null,
+      "date": "2026-12-20",
+      "rollcall_id": "s-119-2-0333",
+      "source_system": "Senate",
+      "text": "Senate agreed to the House amendments to S. 4668 by Yea-Nay Vote. 71 - 27. Record Vote Number: 333.",
+      "time": null,
+      "type": "ResolvingDifferences"
+    },
+    {
+      "action_code": "20500",
+      "committees": null,
+      "date": "2026-12-20",
+      "rollcall_id": "s-119-2-0333",
+      "source_system": "Library of Congress",
+      "text": "Resolving differences -- Senate actions: Senate agreed to the House amendments to S. 4668 by Yea-Nay Vote. 71 - 27. Record Vote Number: 333.",
+      "time": null,
+      "type": "NotUsed"
+    },
+    {
+      "action_code": null,
+      "committees": null,
+      "date": "2026-12-20",
+      "rollcall_id": null,
+      "source_system": "Senate",
+      "text": "Considered by Senate.",
+      "time": null,
+      "type": "Floor"
+    },
+    {
+      "action_code": null,
+      "committees": null,
+      "date": "2026-12-20",
+      "rollcall_id": "s-119-2-0332",
+      "source_system": "Senate",
+      "text": "Cloture on the motion to concur in the House amendments to S. 4668 invoked in Senate by Yea-Nay Vote. 71 - 27. Record Vote Number: 332.",
+      "time": null,
+      "type": "Floor"
+    },
+    {
+      "action_code": null,
+      "committees": null,
+      "date": "2026-12-20",
+      "rollcall_id": null,
+      "source_system": "Senate",
+      "text": "Motion by Senator Thune to concur in the House amendments to S. 4668 with an amendment (SA 7115) withdrawn in Senate by Unanimous Consent.",
+      "time": null,
+      "type": "Floor"
+    },
+    {
+      "action_code": null,
+      "committees": [
+        "Commerce, Science, and Transportation Committee"
+      ],
+      "date": "2026-12-20",
+      "rollcall_id": null,
+      "source_system": "Senate",
+      "text": "Motion by Senator Thune to refer to Senate Committee on Commerce, Science, and Transportation the House message to accompany S. 4668 with instructions to report back forthwith with the following amendment (SA 7117) withdrawn in Senate by Unanimous Consent.",
+      "time": null,
+      "type": "Floor"
+    },
+    {
+      "action_code": null,
       "committees": [
         "Commerce, Science, and Transportation Committee"
       ],
@@ -546,8 +608,8 @@
   ],
   "id": "s4668-119",
   "jurisdiction": "us",
-  "latest_action": "Motion by Senator Thune to refer to Senate Committee on Commerce, Science, and Transportation the House message to accompany S. 4668 with instructions to report back forthwith with the following amendment (SA 7117) made in Senate.",
-  "latest_action_date": "2026-12-17",
+  "latest_action": "Senate agreed to the House amendments to S. 4668 by Yea-Nay Vote. 71 - 27. Record Vote Number: 333.",
+  "latest_action_date": "2026-12-20",
   "number": 4668,
   "policy_area": "Sports and Recreation",
   "source_url": "https://www.congress.gov/bill/119th-congress/senate-bill/4668",

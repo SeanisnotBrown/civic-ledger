@@ -55,7 +55,7 @@ All in WP-7's §7.3 list (`federal/index.astro`, `MemberBrowser.tsx`, `Compare.t
 - `site/src/styles/bridge.css` (WP-1's): one rule deleted. The file's own header says each
   rule's named owner "moves it into its own file and deletes it here", and WP-1's status
   note requests it of WP-7.
-- `owner-questions-2026-12-17.md`: Part 6 appended (the task's instruction).
+- `owner-questions-2026-12-17.md`: Part 7 appended (the task's instruction).
 
 Not changed (owned, no change needed): `columns.ts`, `pairing.astro`,
 `charts/Histogram.astro`, `charts/BandLegend.astro`, `slots/GradeRowCell.astro`,
@@ -146,5 +146,5 @@ or label.
   (§3.2 §8).
 - Lighthouse not run (above). Address lookup is not part of this package.
 - "Recent activity" is the date of the last recorded vote only (owner question WP7-4).
-- Owner questions: `owner-questions-2026-12-17.md` Part 6 (WP7-1 to WP7-4), each with
+- Owner questions: `owner-questions-2026-12-17.md` Part 7 (WP7-1 to WP7-4), each with
   the default taken.

@@ -191,7 +191,7 @@ All within WP-9's "Owns" list: `site/src/pages/b/[bill].astro`, `site/src/pages/
 `RollList.astro`, `hemicycle.ts`, `site/src/lib/v4/stages.ts`, `next-steps.ts`,
 `site/src/styles/pages/bill.css`, `vote.css`, `docs/data-contract.md` (new stage-mapping
 section only). Exceptions: `owner-questions-2026-12-17.md` (CLAUDE.md sends questions
-there, Part 6); this note and `docs/design/v4/wp-9/` (§7.1 rules 10 and 11). Not edited:
+there, Part 8); this note and `docs/design/v4/wp-9/` (§7.1 rules 10 and 11). Not edited:
 the `slots/` files (their props are used by the frozen `p10-preview` and by WP-4's
 `/congress`), `ActionRow.astro`, `charts/SplitBar.astro` (WP-8's).
 

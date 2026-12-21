@@ -53,3 +53,20 @@ test("removing a member updates the comparison and the URL", async ({ page }) =>
   await expect(page.getByRole("link", { name: "Open full record →" })).toHaveCount(1);
   await expect(page).toHaveURL(new RegExp(`\\?m=${b}$`));
 });
+
+// V4 WP-7: portraits or initials, the seat as the directory prints it (At-Large), and a
+// copy-link control; /compare?m= keeps its contract.
+test("compare shows portraits or initials and an at-large seat as At-Large", async ({ page }) => {
+  await page.goto("/federal");
+  const atLarge = await page.locator("#member-list [data-member]").evaluateAll((rows) =>
+    rows.filter((r) => /At-Large$/.test((r.querySelector(".c-seat")?.textContent ?? "").trim()))
+      .map((r) => (r as HTMLElement).dataset.id ?? ""));
+  expect(atLarge.length).toBeGreaterThan(0);
+  await page.goto(`/compare?m=${atLarge[0]}&m=${a}`);
+  const cards = page.locator(".cmp-card");
+  await expect(cards).toHaveCount(2);
+  await expect(cards.first().locator(".cmp-seat")).toContainText("At-Large");
+  for (let i = 0; i < 2; i++) await expect(cards.nth(i).locator(".cmp-photo")).toBeVisible();
+  await expect(page.locator("#cmp-add option").filter({ hasText: /-0\)/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Copy link to this comparison" })).toBeVisible();
+});

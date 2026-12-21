@@ -588,6 +588,54 @@
     }
   }
 
+  /* ---- phone only: the next section stays in view at 375x812 (WP-14 integration,
+     2026-12-21, copilot call; declared in docs/design/v4/status/WP-3.md). The band is
+     as tall as its tallest slide, so it is sized against the tallest slide R-LEAD has
+     produced on any record date since January 2023 (416 px before this block, at 375),
+     not against one night's headlines. Every word still prints; only space and type
+     steps change, and every control keeps its 44 px target. From 768 nothing changes. */
+  @media (max-width: 767px) {
+    .home-a {
+      padding: var(--space-2) 0;
+    }
+    .home-a,
+    .home-a-today,
+    .home-a-facts {
+      line-height: 18px;
+    }
+    .hero {
+      padding: var(--space-3) 0 var(--space-2);
+    }
+    .hero-slide {
+      gap: var(--space-2);
+    }
+    .hero-meta {
+      margin-bottom: var(--space-1);
+    }
+    .hero-official {
+      margin-top: var(--space-1);
+    }
+    .hero-headline {
+      font-size: 26px;
+      line-height: 30px;
+    }
+    .hero-headline-long {
+      font-size: 22px;
+      line-height: 26px;
+    }
+    .hero-dek {
+      font-size: 14px;
+      line-height: 20px;
+    }
+    .hero-portrait {
+      padding-top: var(--space-2);
+    }
+    .hero-foot {
+      margin-top: var(--space-2);
+      padding-top: var(--space-1);
+    }
+  }
+
   /* ---- from 768: the portrait becomes a side panel ---- */
   @media (min-width: 768px) {
     .hero {

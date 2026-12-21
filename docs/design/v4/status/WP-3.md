@@ -99,6 +99,35 @@ today: every lead story has a sponsor portrait. No AI, stock or press image.
 - `owner-questions-2026-12-17.md`: Part 5 (WP3-1 to WP3-4), as the rules require.
 - `docs/design/v4/status/WP-3.md` and `docs/design/v4/wp-3/` (35 screenshots), per §7.1.
 
+**Exception by another package, 2026-12-21 (WP-14 integration; copilot call, not an owner
+ruling).** WP-14 edited `site/src/styles/pages/home-hero.css`, WP-3's file, because WP-3 has no
+active session and the release gate was stopped on it. After the 12-18 to 12-21 nightlies,
+`e2e/hero.spec.ts:181` failed every run: at 375x812 the section after the hero started at 753 px
+against the limit of 732. With JavaScript on, every slide sits in one grid cell, so the band is as
+tall as its *tallest* slide; on 12-21 that was slide 3 (S. 1353: a 2-line official title plus a
+175-character official-action sentence), not slide 1.
+
+Sized against the data, not one night: R-LEAD (`selectLeadStories`, unchanged) was run for every
+record date from 2023-01-10 to 2026-12-21 (1,442 dates, 1,468 distinct stories) and each story was
+laid into the real 375 px slide. The longest headline it produces is 111 characters (the title is
+capped at 90, `HEADLINE_TITLE_MAX`), the longest official-action sentence 196, and the official
+title already stops at two lines. The tallest slide was 416 px before this change.
+
+The fix is one `@media (max-width: 767px)` block: tighter padding on the status strip and the band,
+an 8 px gap between the slide's blocks, 4 px under the meta line and over the official title, phone
+headline 26/30 (long 22/26), phone dek 14/20, and a tighter controls row. No word is cut, no
+clamp is added, and every control keeps its 44 px target. 768 px and wider are unchanged (1440x900:
+next section at 689 px, as before). Result at 375x812: next section at 689 px today; the tallest
+slide in the whole sweep is now 378 px against a budget of 421, so 43 px spare for the longest
+story the rule has produced. `e2e/hero.spec.ts` 22 of 22 passed, three runs. The 14 homepage
+screenshots in `docs/design/v4/wp-3/home-*.jpg` were re-shot; `hero-slide-*` and `hero-kind-*`
+were not.
+
+Not covered by the margin: the status strip's optional notice line (`.home-a-notice`) adds a line
+when it shows. The worst combination not yet seen (the 196-character sentence on a slide like
+S. 1353's) adds about one 20 px line, still inside the budget. 320x640 is not gated by this test (next section
+at 795 px there).
+
 ## Requests to other owners
 
 - **WP-13**: put the rule at `/methods#lead-stories`, rendered from `LEAD_TIERS`,

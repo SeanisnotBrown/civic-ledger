@@ -9,6 +9,10 @@ import { gradeRange, type GradeBar } from "../lib/display";
 // data/grades — no evaluative literal lives here), and colours are derived from the grade
 // letter, so nothing evaluative is invented client-side. Cap 2–4; a single ?m= (the
 // profile's "Compare with someone" link) lands on one member + a prompt to add.
+//
+// V4 WP-7: each summary carries the member's official portrait (or initials where the
+// collection has none), the seat as the directory prints it (At-Large, never "-0"),
+// and a "Copy link to this comparison" control; the URL already holds the selection.
 
 const MAX = 4;
 const GRADE_COLOR: Record<string, string> = {
@@ -35,6 +39,7 @@ interface Cell { display: string; fraction: string | null; fill: number }
 interface Grade { letter: string | null; label: string }
 interface Member {
   name: string; party: string; state: string; district: number | null; chamber: string;
+  seat: string; photo: boolean;
   isDelegate: boolean;
   attRank: { rank: number; percentile: number; covered: number } | null;
   grade: Grade | null;
@@ -43,17 +48,44 @@ interface Member {
 interface Column { key: string; short: string; domain: string; def: string }
 // `bars` (P10 (c), D3): the ratified attendance bars from data/grades, so the island can
 // print each letter's range from the data, never from a literal.
-interface Blob { columns: Column[]; cThreshold: number | null; bars?: GradeBar[]; members: Record<string, Member> }
+interface Blob {
+  columns: Column[]; cThreshold: number | null; bars?: GradeBar[]; members: Record<string, Member>;
+  /** V4 WP-7: the portrait collection's credit, from data/media/portraits.json. */
+  portraits?: { source: string; url: string } | null;
+}
 
 const ordinal = (n: number) => {
   const s = ["th", "st", "nd", "rd"], v = n % 100;
   return n + (s[(v - 20) % 10] ?? s[v] ?? s[0]);
 };
 const chamberWord = (c: string) => (c === "senate" ? "Senate" : "House");
+const SUFFIX = /^(Jr\.?|Sr\.?|II|III|IV|V)$/;
+const initialsOf = (name: string) => {
+  const w = name.split(/[\s,]+/).filter((x) => /^[A-Z]/.test(x) && !SUFFIX.test(x));
+  return w.length ? w[0][0] + (w.length > 1 ? w[w.length - 1][0] : "") : "";
+};
 
 export default function Compare() {
   const [blob, setBlob] = useState<Blob | null>(null);
   const [ids, setIds] = useState<string[]>([]);
+  const [copied, setCopied] = useState<"" | "ok" | "fail">("");
+
+  const copyLink = async () => {
+    const url = window.location.href;
+    let ok = false;
+    try {
+      if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(url); ok = true; }
+    } catch { ok = false; }
+    if (!ok) {
+      const ta = document.createElement("textarea");
+      ta.value = url; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { ok = document.execCommand("copy"); } catch { ok = false; }
+      ta.remove();
+    }
+    setCopied(ok ? "ok" : "fail");
+    window.setTimeout(() => setCopied(""), 4000);
+  };
 
   // Load the blob + initial selection on the client (the component is SSR'd with no
   // document, so this can't run during render).
@@ -121,7 +153,8 @@ export default function Compare() {
   // member's name beside their value. Wider screens set the same blocks side by side.
   return (
     <div class="cmp">
-      {/* Selection chips */}
+      {/* Selection chips, and the link to this comparison */}
+      <div class="cmp-bar">
       <div class="cmp-chips">
         {members.map(({ id, m }) => (
           <span class="cmp-chip">
@@ -134,6 +167,13 @@ export default function Compare() {
           <span class="cmp-more">· add up to {MAX - members.length} more</span>
         )}
       </div>
+      <div class="cmp-share">
+        <button type="button" class="pd-act" onClick={copyLink}>Copy link to this comparison</button>
+        <span class="pd-copied" role="status">
+          {copied === "ok" ? "Link copied." : copied === "fail" ? "Copy did not work here; the address bar holds this comparison's link." : ""}
+        </span>
+      </div>
+      </div>
 
       {/* One summary per member */}
       <div class="cmp-cards">
@@ -142,10 +182,17 @@ export default function Compare() {
           const range = m.grade?.letter ? gradeRange(m.grade.letter, bars) : null;
           return (
             <div class="cmp-card">
-              <div class="cmp-name">{m.name}</div>
-              <div class="cmp-seat">
-                <span aria-hidden="true" class="cmp-dot" style={`background:var(${PARTY_COLOR[m.party]})`}></span>
-                {PARTY_LABEL[m.party]} · {chamberWord(m.chamber)}, {m.state}{m.district != null ? `-${m.district}` : ""}
+              <div class="cmp-who">
+                {m.photo
+                  ? <img src={`/photos/${id}.jpg`} alt="" width={225} height={275} loading="lazy" decoding="async" class="cmp-photo" />
+                  : <span class="cmp-photo cmp-initials" aria-hidden="true">{initialsOf(m.name)}</span>}
+                <div>
+                  <div class="cmp-name">{m.name}</div>
+                  <div class="cmp-seat">
+                    <span aria-hidden="true" class="cmp-dot" style={`background:var(${PARTY_COLOR[m.party]})`}></span>
+                    {PARTY_LABEL[m.party]} · {chamberWord(m.chamber)}, {m.seat}
+                  </div>
+                </div>
               </div>
               {m.grade?.letter ? (
                 <div class="cmp-grade">
@@ -178,6 +225,13 @@ export default function Compare() {
           );
         })}
       </div>
+
+      {members.some(({ m }) => m.photo) && (
+        <p class="cmp-credit">
+          Portraits: official photographs, {blob.portraits?.source ?? "U.S. Government Publishing Office"}. Public domain.
+          {blob.portraits && <> Source: <a href={blob.portraits.url} class="ui-link">{blob.portraits.url.replace(/^https:\/\/github\.com\//, "")}</a>.</>}
+        </p>
+      )}
 
       {/* Attendance, on one axis */}
       <section class="cmp-sec" aria-labelledby="cmp-att-h">

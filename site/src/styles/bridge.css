@@ -3,15 +3,6 @@
    class beats a page's scoped selector. Every rule names the package that moves it
    into its own file and deletes it here. */
 
-/* The phone bottom navigation (§4.6) sits at the bottom of the screen, where /federal
-   pins its compare link. Lift the link above the bar. Owner: WP-7
-   (pages/federal/index.astro, .fd-compare). */
-@media (max-width: 767px) {
-  #mb-compare.fd-compare:not([hidden]) {
-    bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px) + 16px);
-  }
-}
-
 /* The masthead is sticky (§4.6), so the /methods section index, sticky from 1024 px,
    starts below it instead of under it. Owner: WP-13 (styles/pages/reference.css,
    .mx-index-wide). */

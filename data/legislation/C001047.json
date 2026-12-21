@@ -4178,6 +4178,15 @@
     },
     {
       "became_law": false,
+      "bill_id": "s5946-119",
+      "congress": 119,
+      "enacted_action": null,
+      "introduced_date": "2026-12-16",
+      "source_url": "https://www.congress.gov/bill/119th-congress/senate-bill/5946",
+      "title": "A bill to award a Congressional Gold Medal to the 761st Tank Battalion, collectively, in recognition of their crucial role in the success of Allied forces in Europe and for the example they set as the first Black soldiers to go to war as part of an American armored unit."
+    },
+    {
+      "became_law": false,
       "bill_id": "s6-119",
       "congress": 119,
       "enacted_action": null,
@@ -7535,12 +7544,21 @@
     }
   ],
   "lifetime_counts": {
-    "cosponsored": 4016,
-    "sponsored": 403
+    "cosponsored": 4017,
+    "sponsored": 404
   },
   "member_id": "C001047",
   "source_url": "https://api.congress.gov/v3/member/C001047/sponsored-legislation",
   "sponsored": [
+    {
+      "became_law": false,
+      "bill_id": "s1-119",
+      "congress": 119,
+      "enacted_action": null,
+      "introduced_date": "2026-12-20",
+      "source_url": "https://www.congress.gov/bill/119th-congress/senate-bill/1",
+      "title": "A bill to amend the Toxic Substances Control Act to extend the fee authority, and for other purposes."
+    },
     {
       "became_law": false,
       "bill_id": "s1064-118",

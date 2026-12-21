@@ -2324,6 +2324,15 @@
     },
     {
       "became_law": false,
+      "bill_id": "s3175-119",
+      "congress": 119,
+      "enacted_action": null,
+      "introduced_date": "2026-12-02",
+      "source_url": "https://www.congress.gov/bill/119th-congress/senate-bill/3175",
+      "title": "CIPZIP Act of 2025"
+    },
+    {
+      "became_law": false,
       "bill_id": "s318-118",
       "congress": 118,
       "enacted_action": null,
@@ -4088,6 +4097,15 @@
     },
     {
       "became_law": false,
+      "bill_id": "s5848-119",
+      "congress": 119,
+      "enacted_action": null,
+      "introduced_date": "2026-12-03",
+      "source_url": "https://www.congress.gov/bill/119th-congress/senate-bill/5848",
+      "title": "A bill to make technical changes to the Bipartisan American Affordability and Jobs Act of 2026 and the amendments made by that Act, and for other purposes."
+    },
+    {
+      "became_law": false,
       "bill_id": "s593-119",
       "congress": 119,
       "enacted_action": null,
@@ -4355,6 +4373,15 @@
       "introduced_date": "2023-05-16",
       "source_url": "https://www.congress.gov/bill/118th-congress/senate-bill/761",
       "title": "Stop Forced Organ Harvesting Act of 2023"
+    },
+    {
+      "became_law": false,
+      "bill_id": "s761-119",
+      "congress": 119,
+      "enacted_action": null,
+      "introduced_date": "2026-12-14",
+      "source_url": "https://www.congress.gov/bill/119th-congress/senate-bill/761",
+      "title": "Truth and Healing Commission on Indian Boarding School Policies Act of 2025"
     },
     {
       "became_law": false,
@@ -4751,6 +4778,15 @@
       "introduced_date": "2024-08-01",
       "source_url": "https://www.congress.gov/bill/118th-congress/senate-joint-resolution/108",
       "title": "A joint resolution proposing an amendment to the Constitution of the United States to reaffirm the principle that no person is above the law"
+    },
+    {
+      "became_law": false,
+      "bill_id": "sjres222-119",
+      "congress": 119,
+      "enacted_action": null,
+      "introduced_date": "2026-12-16",
+      "source_url": "https://www.congress.gov/bill/119th-congress/senate-joint-resolution/222",
+      "title": "A joint resolution providing for the appointment of Rachel Brand, James F. Dicke II, Hope Eccles, and Christine Udvar-Hazy, and the reappointment of Denise O'Leary and Franklin D. Raines, as citizen regents of the Board of Regents of the Smithsonian Institution."
     },
     {
       "became_law": false,
@@ -6272,11 +6308,20 @@
       "introduced_date": "2025-02-26",
       "source_url": "https://www.congress.gov/bill/119th-congress/senate-resolution/99",
       "title": "A resolution celebrating Black History Month."
+    },
+    {
+      "became_law": false,
+      "bill_id": "sres999-119",
+      "congress": 119,
+      "enacted_action": null,
+      "introduced_date": "2026-12-10",
+      "source_url": "https://www.congress.gov/bill/119th-congress/senate-resolution/999",
+      "title": "A resolution designating the week of October 18 through 24, 2026, as \"National Chemistry Week\"."
     }
   ],
   "lifetime_counts": {
-    "cosponsored": 3585,
-    "sponsored": 927
+    "cosponsored": 3591,
+    "sponsored": 935
   },
   "member_id": "P000595",
   "source_url": "https://api.congress.gov/v3/member/P000595/sponsored-legislation",
@@ -8187,7 +8232,16 @@
       "enacted_action": null,
       "introduced_date": "2026-12-01",
       "source_url": "https://www.congress.gov/bill/119th-congress/senate-bill/5835",
-      "title": "A bill to require SelectUSA to coordinate with State-level economic development organizations to increase foreign direct investment in semiconductor-related manufacturing and production."
+      "title": "Securing Semiconductor Supply Chains Act of 2025"
+    },
+    {
+      "became_law": false,
+      "bill_id": "s5846-119",
+      "congress": 119,
+      "enacted_action": null,
+      "introduced_date": "2026-12-02",
+      "source_url": "https://www.congress.gov/bill/119th-congress/senate-bill/5846",
+      "title": "Settlement Agreement Information Database Act of 2026"
     },
     {
       "became_law": false,
@@ -8197,6 +8251,69 @@
       "introduced_date": "2025-02-13",
       "source_url": "https://www.congress.gov/bill/119th-congress/senate-bill/594",
       "title": "HELP Response and Recovery Act"
+    },
+    {
+      "became_law": false,
+      "bill_id": "s6020-119",
+      "congress": 119,
+      "enacted_action": null,
+      "introduced_date": "2026-12-16",
+      "source_url": "https://www.congress.gov/bill/119th-congress/senate-bill/6020",
+      "title": "A bill to reauthorize the emergency and transitional pet shelter and housing assistance grant program."
+    },
+    {
+      "became_law": false,
+      "bill_id": "s6021-119",
+      "congress": 119,
+      "enacted_action": null,
+      "introduced_date": "2026-12-16",
+      "source_url": "https://www.congress.gov/bill/119th-congress/senate-bill/6021",
+      "title": "A bill to amend the Food, Agriculture, Conservation, and Trade Act of 1990 to manage and eradicate invasive species."
+    },
+    {
+      "became_law": false,
+      "bill_id": "s6075-119",
+      "congress": 119,
+      "enacted_action": null,
+      "introduced_date": "2026-12-18",
+      "source_url": "https://www.congress.gov/bill/119th-congress/senate-bill/6075",
+      "title": "A bill to reauthorize the Cybersecurity Act of 2015."
+    },
+    {
+      "became_law": false,
+      "bill_id": "s6076-119",
+      "congress": 119,
+      "enacted_action": null,
+      "introduced_date": "2026-12-18",
+      "source_url": "https://www.congress.gov/bill/119th-congress/senate-bill/6076",
+      "title": "A bill to authorize the multiyear procurement of the Joint Direct Attack Munition (JDAM)."
+    },
+    {
+      "became_law": false,
+      "bill_id": "s6077-119",
+      "congress": 119,
+      "enacted_action": null,
+      "introduced_date": "2026-12-18",
+      "source_url": "https://www.congress.gov/bill/119th-congress/senate-bill/6077",
+      "title": "A bill to require the Secretary of Defense to increase the limitation on the combined sum of purchase orders for technical assistance for public participation in defense environmental restoration activities, and for other purposes."
+    },
+    {
+      "became_law": false,
+      "bill_id": "s6079-119",
+      "congress": 119,
+      "enacted_action": null,
+      "introduced_date": "2026-12-18",
+      "source_url": "https://www.congress.gov/bill/119th-congress/senate-bill/6079",
+      "title": "A bill to amend title 10, United States Code, to require the provision of notice to certain entities regarding updates made to the public dashboard of the Department of Defense on remediation of perfluoroalkyl and polyfluoroalkyl substances, and for other purposes."
+    },
+    {
+      "became_law": false,
+      "bill_id": "s6080-119",
+      "congress": 119,
+      "enacted_action": null,
+      "introduced_date": "2026-12-18",
+      "source_url": "https://www.congress.gov/bill/119th-congress/senate-bill/6080",
+      "title": "A bill to require the Secretary of Defense to initiate certain removal actions with respect to perfluoroalkyl and polyfluoroalkyl substances, and for other purposes."
     },
     {
       "became_law": false,

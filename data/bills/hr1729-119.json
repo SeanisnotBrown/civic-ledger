@@ -2,6 +2,60 @@
   "actions": [
     {
       "action_code": null,
+      "committees": null,
+      "date": "2026-12-16",
+      "rollcall_id": null,
+      "source_system": "Senate",
+      "text": "Message on Senate action sent to the House.",
+      "time": null,
+      "type": "Floor"
+    },
+    {
+      "action_code": null,
+      "committees": null,
+      "date": "2026-12-16",
+      "rollcall_id": null,
+      "source_system": "Senate",
+      "text": "Passed Senate without amendment by Voice Vote.",
+      "time": null,
+      "type": "Floor"
+    },
+    {
+      "action_code": "17000",
+      "committees": null,
+      "date": "2026-12-16",
+      "rollcall_id": null,
+      "source_system": "Library of Congress",
+      "text": "Passed/agreed to in Senate: Passed Senate without amendment by Voice Vote.",
+      "time": null,
+      "type": "Floor"
+    },
+    {
+      "action_code": null,
+      "committees": [
+        "Energy and Natural Resources Committee"
+      ],
+      "date": "2026-12-16",
+      "rollcall_id": null,
+      "source_system": "Senate",
+      "text": "Senate Committee on Energy and Natural Resources discharged by Unanimous Consent.",
+      "time": null,
+      "type": "Discharge"
+    },
+    {
+      "action_code": "14500",
+      "committees": [
+        "Energy and Natural Resources Committee"
+      ],
+      "date": "2026-12-16",
+      "rollcall_id": null,
+      "source_system": "Library of Congress",
+      "text": "Senate Committee on Energy and Natural Resources discharged by Unanimous Consent.",
+      "time": null,
+      "type": "Committee"
+    },
+    {
+      "action_code": null,
       "committees": [
         "Energy and Natural Resources Committee"
       ],
@@ -168,8 +222,8 @@
   "cosponsor_ids": [],
   "id": "hr1729-119",
   "jurisdiction": "us",
-  "latest_action": "Received in the Senate and Read twice and referred to the Committee on Energy and Natural Resources.",
-  "latest_action_date": "2025-07-15",
+  "latest_action": "Message on Senate action sent to the House.",
+  "latest_action_date": "2026-12-16",
   "number": 1729,
   "policy_area": "Public Lands and Natural Resources",
   "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/1729",

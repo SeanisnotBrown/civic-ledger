@@ -2,6 +2,50 @@
   "actions": [
     {
       "action_code": null,
+      "committees": null,
+      "date": "2026-12-18",
+      "rollcall_id": null,
+      "source_system": "Senate",
+      "text": "Resolution agreed to in Senate without amendment and with a preamble by Unanimous Consent.",
+      "time": null,
+      "type": "Floor"
+    },
+    {
+      "action_code": "17000",
+      "committees": null,
+      "date": "2026-12-18",
+      "rollcall_id": null,
+      "source_system": "Library of Congress",
+      "text": "Agreed to in Senate: Resolution agreed to in Senate without amendment and with a preamble by Unanimous Consent.",
+      "time": null,
+      "type": "Floor"
+    },
+    {
+      "action_code": null,
+      "committees": [
+        "Armed Services Committee"
+      ],
+      "date": "2026-12-18",
+      "rollcall_id": null,
+      "source_system": "Senate",
+      "text": "Senate Committee on Armed Services discharged by Unanimous Consent.",
+      "time": null,
+      "type": "Discharge"
+    },
+    {
+      "action_code": "14500",
+      "committees": [
+        "Armed Services Committee"
+      ],
+      "date": "2026-12-18",
+      "rollcall_id": null,
+      "source_system": "Library of Congress",
+      "text": "Senate Committee on Armed Services discharged by Unanimous Consent.",
+      "time": null,
+      "type": "Committee"
+    },
+    {
+      "action_code": null,
       "committees": [
         "Armed Services Committee"
       ],
@@ -35,8 +79,8 @@
   ],
   "id": "sres983-119",
   "jurisdiction": "us",
-  "latest_action": "Referred to the Committee on Armed Services. (text: CR S5979)",
-  "latest_action_date": "2026-12-03",
+  "latest_action": "Resolution agreed to in Senate without amendment and with a preamble by Unanimous Consent.",
+  "latest_action_date": "2026-12-18",
   "number": 983,
   "policy_area": null,
   "source_url": "https://www.congress.gov/bill/119th-congress/senate-resolution/983",

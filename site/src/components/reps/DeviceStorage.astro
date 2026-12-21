@@ -1,0 +1,50 @@
+---
+// /privacy: what this browser holds for the site right now, read on the spot, with one
+// button that deletes all of it (WP-6). Lists exactly the keys in
+// lib/storageDisclosure.ts STORED_ON_DEVICE, by their real names and raw values. Without
+// JavaScript it stays hidden: nothing can be stored without JavaScript either.
+import { STORED_ON_DEVICE } from "../../lib/storageDisclosure";
+---
+<div class="rp-device" data-device-storage hidden>
+  <p class="ui-label rp-device-h">In this browser right now</p>
+  <dl class="rp-device-list">
+    {STORED_ON_DEVICE.map((d) => (
+      <div class="rp-device-row" data-device-key={d.key}>
+        <dt>{d.name} <code>{d.key}</code></dt>
+        <dd data-device-value>Not stored</dd>
+      </div>
+    ))}
+  </dl>
+  <button type="button" class="ui-btn ui-btn-secondary" data-device-clear>Delete both</button>
+  <p class="rp-device-done" aria-live="polite" data-device-status></p>
+</div>
+
+<script>
+  import { applyTheme } from "../../lib/v4/theme";
+  import { REPS_EVENT } from "../../lib/v4/myreps";
+
+  const root = document.querySelector<HTMLElement>("[data-device-storage]");
+  if (root) {
+    const rows = [...root.querySelectorAll<HTMLElement>("[data-device-key]")];
+    const status = root.querySelector<HTMLElement>("[data-device-status]");
+    const read = () => {
+      for (const r of rows) {
+        const dd = r.querySelector<HTMLElement>("[data-device-value]");
+        let v: string | null = null;
+        try { v = window.localStorage.getItem(r.dataset.deviceKey ?? ""); } catch { v = null; }
+        if (dd) dd.textContent = v === null ? "Not stored" : v;
+      }
+    };
+    read();
+    root.querySelector("[data-device-clear]")?.addEventListener("click", () => {
+      for (const r of rows) {
+        try { window.localStorage.removeItem(r.dataset.deviceKey ?? ""); } catch { /* blocked: nothing stored */ }
+      }
+      applyTheme("system");
+      window.dispatchEvent(new CustomEvent(REPS_EVENT, { detail: { choice: null, saved: false, from: "privacy" } }));
+      read();
+      if (status) status.textContent = "Deleted. Neither item is stored in this browser now.";
+    });
+    root.hidden = false;
+  }
+</script>

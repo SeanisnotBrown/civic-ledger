@@ -59,6 +59,11 @@ The file is a wrapper:
 | `totals` | object(string→int) | **Chamber-wide** tally: `yea`/`nay`/`present`/`not_voting`. See the recompute note. |
 | `party_totals` | object(string→object) \| null | **Aggregate** per-party split of `totals`, keyed by party letter (`D`/`R`/`I`), each `{yea,nay,present,not_voting}`. Derived from the raw response's per-member party (D36 retired at V2-1 — individual positions are now stored too, see `member_votes` below; `party_totals` is kept as the chamber's own official per-party tally, not a stand-in for missing data). `null` on `non_position` rolls. Sums to `totals` per category (verify-recompute invariant 4). Feeds party-unity. |
 | `source_url` | string | Official record URL. |
+| `amendment_number` / `amendment_sponsor` | string \| null | House amendment rolls only; see "Which amendment a House amendment vote was on". |
+| `requirement` | string \| null | The fraction the roll's own XML **states** (`"1/2"`, `"2/3"`, `"3/5"`), verbatim. `null` = not collected, or a House vote type that states none. See "What a roll call needed". |
+| `requirement_source_text` | string \| null | The element `requirement` was read from, verbatim (House `<vote-type>`, Senate `<majority_requirement>`). Non-null means the document was read. |
+| `vote_title` | string \| null | Senate `<vote_title>`, verbatim (names a nominee and the office). Always `null` for the House: its XML has no such element. |
+| `document_text` | string \| null | Senate `<vote_document_text>`, verbatim. Always `null` for the House. |
 
 `member_votes` (array of `MemberVote`), **every covered member of the roll's
 chamber** (V2-1/D61 — every House and Senate seat, including the 6 non-voting
@@ -574,6 +579,38 @@ member header falls back to the member's initials, and the build checks which fi
 actually exist (`memberPhotoUrl` in `site/src/lib/data.ts`) so no page ever links an
 image that is not there.
 
+### Larger portraits for the homepage hero — `site/public/photos/450/` (V4 WP-3)
+
+| Item | Value |
+|------|-------|
+| Served from | `https://unitedstates.github.io/images/congress/450x550/{bioguide}.jpg` (same project, source and licence as above) |
+| Fetched by | `uv run python -m ingest.photos --size 450x550`, 1 request/second |
+| Raw cache | `data/raw/photos/450x550/{bioguide}.jpg` (gitignored), `.absent` sidecar on a 404 |
+| Published copy | `site/public/photos/450/{bioguide}.jpg`, committed, served at `/photos/450/{bioguide}.jpg`. The bytes are the project's, unchanged (JPEG; no AVIF or WebP copy, see below) |
+| Manifest | `data/media/portraits.json`: the set's `source_project`, `source_url_pattern`, `original_source`, `licence` and `credit` once, then per bioguide `{file, width, height, sha256}`. Width and height are read from each JPEG's own header: "450x550" is the project's name for the set, and like the 225 set (93 of 618 files are not 225x275) not every file is that size |
+| Used by | the hero (homepage section B), rule (a) of `IMPLEMENTATIONv4.md` §5.2: a slide that names a measure's sponsor shows that member's portrait in a side panel at most 288 CSS px wide, so a file is used only when it is at least 360 px wide (1.25x). Caption: name, role, "Official portrait", the credit and "Public domain", with a link to the project |
+| Checked by | `npm run test:media` (`site/scripts/check-media.mjs`): every file listed, every listed file present with its measured size and hash, every hero image a manifest entry |
+
+Not recomputable from the record, so `verify-recompute` does not cover it; the
+manifest's hashes and `test:media` do.
+
+No AVIF or WebP copies are made (§4.6 asks for AVIF with a WebP fallback): there is no
+image encoder in the Python environment and adding one is a new dependency, and two
+extra files per portrait would take the deployed file count past the 18,000 warning.
+The first hero image is about 40 KB as JPEG.
+
+### Landscape photographs — `data/media/images.json`, `site/public/media/` (V4 WP-3)
+
+Rule (b) of §5.2: a photograph of the chamber or office where an action happened, used
+only when this manifest lists it with a verified source, licence and credit and it is
+at least 1920 px wide. Only public-domain U.S. government photographs qualify (copilot
+call CC-1): no stock, no press photograph, no AI-generated image. **The list is empty**:
+no landscape source with a verified licence has been found (§3.5; owner question
+OQ-1). Schema `data/media/images.schema.json`; each entry `{id, file, width, height,
+alt, depicts: ["house" | "senate" | "president"], source_url, source_publisher,
+licence, credit, verified_on, verified_by, sha256}`. `npm run test:media` fails on any
+file under `site/public/media/` without an entry, and on any entry missing a field.
+
 ## Committee assignments — `data/committees/membership.json` (P2 task 7)
 
 | Item | Value |
@@ -628,6 +665,46 @@ question text itself (`On the Amendment S.Amdt. 316 to S.Con.Res. 7`) and names
 no sponsor anywhere in its vote XML, so a Senate amendment's sponsor would have
 to come from a different endpoint and is not published.
 
+## What a roll call needed (V4 WP-2)
+
+**Source.** The official roll-call XML each vote row already cites as
+`rollcall.source_url`: `clerk.house.gov/evs/<year>/roll<NNN>.xml` for the House,
+`senate.gov/legislative/LIS/roll_call_votes/.../vote_<c>_<s>_<NNNNN>.xml` for the
+Senate. Read by `uv run python -m ingest.vote_requirements`, one request per roll call
+not yet read, through `ingest.cache.fetch` (cached first, one request a second per
+host). A document whose own roll number (`<rollcall-num>`, `<vote_number>`) is not the
+row's is refused and counted as a failure; it never fills the row.
+
+| XML element | Field on `RollCall` | Example |
+| --- | --- | --- |
+| House `<vote-type>` | `requirement_source_text` | `2/3 YEA-AND-NAY` |
+| a fraction at the front of House `<vote-type>` | `requirement` | `2/3` |
+| Senate `<majority_requirement>` | `requirement_source_text`, and `requirement` when it is a fraction | `1/2`, `3/5`, `2/3` |
+| Senate `<vote_title>` | `vote_title` | `Motion to Invoke Cloture: Philip Axt to be U.S. District Judge for the District of North Dakota` |
+| Senate `<vote_document_text>` | `document_text` | `Philip Axt, of North Dakota, to be United States District Judge for the District of North Dakota` |
+
+**What is NOT claimed.** Most House vote types state no fraction (`YEA-AND-NAY`,
+`RECORDED VOTE`, `QUORUM`); those rolls keep `requirement: null`, which is not read as
+"a simple majority", because the document does not say so. The House `<vote-desc>`
+(a short title of the measure, often empty) is not collected. Until the command has
+run over a roll, all four fields are `null` (D27 "not collected") and the site prints
+no threshold for it.
+
+**How the site uses it.** `site/src/lib/v4/outcome.ts` maps each exact `result`
+string to a direction (carried, not carried, neither) and a mark; nothing reads the
+counts. `site/src/lib/v4/requirements.ts` builds the T-2 tally line and, only when
+`requirement` is set, the T-3 sentence ("More voted Yes than No, but this vote needed
+two-thirds and fell short."). No "needed" count is computed: each chamber's denominator
+rule differs (two-thirds of those voting for a House suspension, three-fifths of the
+Senators duly chosen and sworn for most Senate cloture) and none has a verified
+citation that settles who is counted yet. `npm run test:outcomes` checks every
+`result` is mapped, that every stored `requirement` matches its source text, and a
+regression set of named real roll calls.
+
+**Not recomputable from `data/votes` alone** (it is read from the source documents),
+so `verify-recompute` does not cover it; `test:outcomes` checks it against itself and
+against the roll calls named in its regression set.
+
 ## What a vote decided (the motion table)
 
 Not a data source: `site/src/lib/motions.ts` is a fixed, hand-written table that
@@ -657,3 +734,131 @@ list attached a same-day amendment's 96-1 tally to a bill's passage line.
 
 The whole table is rendered for readers at `/methods#motions`, from the module
 itself, so the published explanation cannot drift from the published lines.
+
+## Where a measure stands (the stage mapping, V4 WP-9)
+
+Not a data source: `site/src/lib/v4/stages.ts` is a hand-written table, read at build
+time against a bill's own action timeline (`actions` in `data/bills/{id}.json`). It is
+the Phase 5 "stage model" (task 1) that IMPLEMENTATIONv4.md §2.4 hands to WP-9. Nothing
+is stored; the bill page's tracker and status line are computed from it on every build.
+
+Measure types (by the bill id's prefix):
+
+| Family | Types | Stages, in order |
+|---|---|---|
+| Bill | `hr`, `s` | introduced, committee, origin chamber, other chamber, President, law |
+| Joint resolution | `hjres`, `sjres` | the same as a bill |
+| Proposed constitutional amendment | `hjres`, `sjres` whose official title begins "Proposing an amendment to the Constitution" | introduced, committee, origin chamber, other chamber (no President: U.S. Constitution, Art. V) |
+| Concurrent resolution | `hconres`, `sconres` | introduced, committee, origin chamber, other chamber |
+| Simple resolution | `hres`, `sres` | introduced, committee, origin chamber |
+
+The origin chamber is the id's first letter (`h` House, `s` Senate). Each action line is
+classed by WP-4's `actionClass()` and `actionChamber()` (`site/src/lib/v4/feed.ts`), then:
+
+| Stage | Reached by |
+|---|---|
+| introduced | a line beginning "Introduced in" or "Submitted in" (a measure a committee reported as an original measure has none: shown "Not on record") |
+| committee | in the origin chamber, a Committee line containing "reported" (any case), or a Discharge line containing "discharged" |
+| origin / other | a line beginning "Passed/agreed to in" that chamber; a line beginning "Failed of passage/not agreed to in" it marks the stage failed unless a later line passes it |
+| President | "Presented to President"; "Vetoed by President" marks it vetoed |
+| law | a BecameLaw line or "Became Public Law"; "Failed of passage in House/Senate over veto" is recorded here as a failed override |
+
+The furthest stage with a line is the current one. A stage before it with no line is
+"Not on record" (the record skipped it, e.g. a bill passed under suspension with no
+committee report); stages after it are "Not reached". There is no "died" stage: the
+record never says so, and an unmapped line leaves the tracker where it was. A bill
+whose timeline is not collected (`actions` absent) gets no tracker.
+
+"What happens next" (§5.1 T-4) is a second hand-written table, `site/src/lib/v4/next-steps.ts`,
+keyed by family and stage. It states the process the Constitution or the measure's type
+sets out, never a prediction, and is silent after a failed vote, after the law stage,
+and when the second chamber's passage line does not say whether it amended the text. A
+measure from an earlier Congress that did not finish gets one fixed line: measures do not
+carry over between Congresses. Both tables are rendered on `/methods` from the modules
+(WP-13).
+
+Coverage on the committed data (2026-12-17, 1,083 bill pages): every page with a collected
+timeline (1,082) maps at least one stage; 153 became law, 205 get no T-4 sentence (failed votes, finished
+measures, unsettled second-chamber passages), 321 get the earlier-Congress line.
+
+## `data/schedule/` — what the House and Senate have published as coming next (V4 WP-5)
+
+Written by `uv run python -m ingest.schedule` (to be registered in `ingest/cli.py` and the
+nightly by WP-14, after `ingest bills`). Schema: `data/schema/schedule.schema.json`,
+generated by `uv run python -m ingest.schedule --schema`. **Not recomputable**: the sources
+change by the hour, so `verify-recompute` does not cover this tree; the schema, the
+pytest suite (`tests/test_schedule*.py`) and `npm run test:schedule` do.
+
+Files: `latest.json` (the last run) and `<YYYY-Www>.json` for each ISO week in the run's
+window (this week and next), holding the items that touch that week. A week file is
+rewritten by every run during its week and then left as the last read.
+
+Sources, all institutional (§3.3, OQ-3 default), each cached raw under `data/raw/` before
+it is parsed, one request per second per host:
+
+| Source | Publisher | Gives |
+|---|---|---|
+| `docs.house.gov/floor/Download.aspx?file=/billsthisweek/{Mon}/{Mon}.xml` | Clerk of the House | the week's list of measures that may be considered; no day, no time |
+| `clerk.house.gov/floor/{YYYYMMDD}.xml` | Clerk of the House | the last legislative day: convening time, the next meeting time, the "adjourn to meet" order |
+| `senate.gov/legislative/{year}_schedule.xml` | U.S. Senate | tentative periods the Senate expects not to be in session |
+| `senate.gov/general/committee_schedules/hearings.xml` | U.S. Senate | Senate committee hearings; no status field |
+| `api.congress.gov/v3/committee-meeting/{congress}/{chamber}` | Library of Congress | House and Senate committee meetings with `meetingStatus` |
+
+A week for which the House has published no list is answered with an HTML "File Not
+Found" page and HTTP 200; it is recorded as `not_published`, not as an error. A source that
+cannot be read stops the run and nothing is written. The congress.gov list filters on
+**update** date, so the run reads 30 days of updates and keeps meetings whose own date
+falls in the window; a meeting is re-read only when it changed after the cached copy.
+
+### File
+
+| Field | Type | Notes |
+|---|---|---|
+| `window` | object | `as_of` (the run's Eastern date), `this_week`, `next_week` (Mondays), `end` (the Sunday ending next week) |
+| `fetched_at` | string | the oldest read among the sources used: the schedule is at least this fresh |
+| `items` | array | below, sorted by start (or week), chamber, kind, id |
+| `house_floor_log` | object \| null | `legislative_day`, `convened_at`, `convened_text`, `next_convenes_at`, `adjourn_to_meet_text` (verbatim), `source_url`, `source_publisher`, `fetched_at`; null when the House has not met in the last 7 days |
+| `sources` | array | per source: `key`, `publisher`, `url`, `fetched_at`, `outcome` (`read` / `not_published`), `items` kept |
+| `quarantined` | array\<string\> | ids left out because their text holds a banned word (§8.3) |
+| `unmapped_statuses` | array\<string\> | congress.gov meetings left out because their status is outside the table below |
+| `week` | string \| null | `2026-W51` on a week file; null on `latest.json` |
+
+### Item
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | string | `house-floor-{Mon}-{Clerk item id}`, `cm-{chamber}-{eventId}`, `senate-ns-{begin}` |
+| `chamber` | `house` \| `senate` | |
+| `kind` | `floor` \| `committee` \| `non_session` | no Senate `floor` item exists: no official machine-readable Senate floor list was found |
+| `title_official` | string | the source's words: floor text, meeting title or matter, period description |
+| `bill_ids` | array\<string\> | measures the source names (`hr3307-119`); a placeholder number ("S. ____") names none |
+| `committee` | string \| null | as the source names it |
+| `starts_at` | string \| null | ISO date-time with the Eastern offset; a date alone when the source gives no time; **null for the House list, which gives no day** |
+| `status` | string | one of five, by the table below |
+| `status_source_text` | string | the source's word (`Scheduled`), or the fixed text for a source without one |
+| `source_url` | string | the official page or file a reader can check |
+| `source_publisher` | string | `Clerk of the House`, `U.S. Senate`, `Library of Congress (congress.gov)` |
+| `fetched_at` | string | when Civic Ledger read the source (the cache record), shown beside every item |
+| `week_of` | string | Monday of the week the item is listed under |
+| `ends_on` | string \| null | last day of a non-session period |
+| `status_note` | string \| null | `Rescheduled` beside a confirmed meeting |
+| `measure` | string \| null | the House list's number as printed (`H.R. 3307`, `Senate Amendment to H.R. 9237`) |
+| `category` | string \| null | the House list's category, verbatim |
+| `meeting_type`, `location` | string \| null | the source's words |
+
+### Status (fixed, §3.3; nothing is promoted)
+
+| The source says | `status` |
+|---|---|
+| House weekly list, any category | `expected` ("May be considered this week") |
+| congress.gov `Scheduled` | `confirmed` |
+| congress.gov `Rescheduled` | `confirmed`, `status_note: "Rescheduled"` |
+| congress.gov `Postponed` / `Canceled` | `postponed` / `canceled` (kept, struck through on the page) |
+| Senate hearings.xml, for a meeting congress.gov does not list | `tentative` (a meeting congress.gov lists takes its status from there) |
+| Senate tentative schedule period | `tentative` |
+| any other congress.gov status | left out, listed in `unmapped_statuses` |
+
+Times: the Clerk and the Senate write Eastern wall-clock times with no offset; congress.gov
+writes UTC. The ingest applies the US Eastern rule (daylight time from the second Sunday of
+March to the first Sunday of November, 2:00 a.m.) because the runtime has no time-zone
+database and no dependency is added.

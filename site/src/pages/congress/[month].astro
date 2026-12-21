@@ -1,0 +1,80 @@
+---
+// /congress/<YYYY-MM>, V4 (IMPLEMENTATIONv4.md §7.3 WP-4): one page per month of the
+// record (48 from January 2023), built from /events/<month>.json's source file and the
+// month's roll calls. A calendar of the month, then every day newest first with its
+// stories and, in a closed list, the measures introduced that day. Each day has the
+// anchor #d-YYYY-MM-DD; the homepage history and scoreboard link to them. Since
+// 2026-12-17 /congress holds only the latest 7 days, so a homepage figure for earlier
+// dates opens the month page with ?chamber=&show=&from=&to=, as on /congress.
+import Layout from "../../components/Layout.astro";
+import Feed from "../../components/feed/Feed.astro";
+import HistoryCalendar from "../../components/feed/HistoryCalendar.astro";
+import { monthDays, feedMonths, addDays, weekStart, recordDate } from "../../lib/v4/feed";
+import { countsOf } from "../../lib/v4/scoreboard";
+
+export function getStaticPaths() {
+  return feedMonths().map((month) => ({ params: { month } }));
+}
+
+const { month } = Astro.params as { month: string };
+const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const name = (m: string) => `${MONTH_NAMES[Number(m.slice(5)) - 1]} ${m.slice(0, 4)}`;
+const days = monthDays(month);
+const byDate = new Map(days.map((d) => [d.date, d]));
+const months = feedMonths(); // newest first
+const i = months.indexOf(month);
+const newer = i > 0 ? months[i - 1] : null;
+const older = i < months.length - 1 ? months[i + 1] : null;
+const d0 = recordDate();
+
+// Calendar: Monday-to-Sunday weeks covering the month.
+const first = `${month}-01`;
+const [y, m] = month.split("-").map(Number);
+const last = addDays(m === 12 ? `${y + 1}-01-01` : `${y}-${String(m + 1).padStart(2, "0")}-01`, -1);
+const weeks = [];
+for (let ws = weekStart(first); ws <= last; ws = addDays(ws, 7)) {
+  const ds = [];
+  for (let k = 0; k < 7; k++) {
+    const date = addDays(ws, k);
+    const outside = date.slice(0, 7) !== month;
+    ds.push({
+      date, outside, in_record: !outside && date <= d0,
+      counts: countsOf(outside ? undefined : byDate.get(date)),
+      href: outside ? null : `#d-${date}`,
+    });
+  }
+  weeks.push({ from: ws, days: ds });
+}
+const stories = days.reduce((a, d) => a + d.stories.length, 0);
+const n = (x: number) => x.toLocaleString("en-US");
+---
+<Layout
+  title={`Congress, ${name(month)} — Civic Ledger`}
+  description={`Every floor action and recorded vote in the House and Senate in ${name(month)}, from the official record.`}
+>
+  <nav class="cg-crumb" aria-label="Breadcrumb">
+    <a href="/" class="ui-link">Today</a>
+    <span aria-hidden="true"> / </span><a href="/congress" class="ui-link">Congress</a>
+    <span aria-hidden="true"> / </span>{name(month)}
+  </nav>
+
+  <header class="cg-head">
+    <h1 class="ui-title cg-title">{name(month)}</h1>
+    <p class="cg-window">
+      <span class="tabular-nums">{n(stories)}</span> {stories === 1 ? "story" : "stories"} from the official record,
+      one per measure per day, newest day first.
+    </p>
+    <nav class="cg-pager" aria-label="Months">
+      {older ? <a href={`/congress/${older}`} class="ui-link" rel="prev">← {name(older)}</a> : <span></span>}
+      {newer ? <a href={`/congress/${newer}`} class="ui-link" rel="next">{name(newer)} →</a> : <a href="/congress" class="ui-link">Last 7 days →</a>}
+    </nav>
+  </header>
+
+  <div class="cg-month-cal">
+    <HistoryCalendar weeks={weeks} caption={`${name(month)} by day`} />
+  </div>
+
+  <div id="feed" class="cg-feed">
+    <Feed days={days} mode="month" urlParams bounds={{ min: first, max: last < d0 ? last : d0 }} />
+  </div>
+</Layout>

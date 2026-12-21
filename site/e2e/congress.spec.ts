@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -162,17 +163,105 @@ test.describe("D4: one step recorded by two official sources", () => {
   });
 });
 
-test.describe("AES-28: /congress keeps the window and count in view", () => {
-  test("the order explanation is closed by default, its six rules inside", async ({ page }) => {
+// AES-28, revised by WP-4 (S-12): the ranked order and its six-rule disclosure are
+// superseded; the feed is chronological. What AES-28 protected stays: the window and
+// the count are in view at the top of the page.
+test.describe("AES-28 / S-12: /congress keeps the window and count in view, newest first", () => {
+  test("the window and count lead; days run newest first; each story cites its source", async ({ page }) => {
     await page.goto("/congress");
     await expect(page.locator(".cg-window")).toBeVisible();
-    const det = page.locator("details.cg-order");
-    await expect(det).not.toHaveAttribute("open", "");
-    await expect(det.locator("summary")).toHaveText("How this list is ordered");
-    await expect(det.locator("li")).toHaveCount(6);
-    await det.locator("summary").click();
-    await expect(det.locator("li").first()).toBeVisible();
+    await expect(page.locator(".cg-window")).toContainText(/\d+ stor(y|ies), one per measure per day, newest first/);
+    await expect(page.locator("details.cg-order")).toHaveCount(0);
+    const days = await page.locator("[data-fd-day]").evaluateAll((els) => els.map((e) => e.getAttribute("data-fd-day")!));
+    expect(days.length).toBeGreaterThan(1);
+    expect(days).toEqual([...days].sort().reverse());
+    const stories = page.locator("[data-story]");
+    const n = await stories.count();
+    for (let i = 0; i < n; i += Math.max(1, Math.floor(n / 40))) {
+      await expect(stories.nth(i).getByRole("link", { name: "Official record" })).toHaveCount(1);
+    }
   });
+
+  test("URL parameters apply a figure's view: chamber, show, dates", async ({ page }) => {
+    await page.goto("/congress");
+    const day = await page.locator("[data-fd-day]").first().getAttribute("data-fd-day");
+    await page.goto(`/congress?chamber=house&show=votes&from=${day}&to=${day}#feed`);
+    await expect(page.locator("[data-fd][data-fd-ready]")).toHaveCount(1);
+    const rolls = await page.locator("[data-story]:not([hidden]) [data-roll-item]").evaluateAll((els) =>
+      els.map((e) => [e.getAttribute("data-chamber"), e.getAttribute("data-date")]));
+    const house = rolls.filter(([c, d]) => c === "house" && d === day).length;
+    await expect(page.locator("[data-fd-status]")).toHaveAttribute("data-count", String(house));
+    for (const d of await page.locator("[data-story]:not([hidden])").evaluateAll((els) => els.map((e) => e.getAttribute("data-date")))) {
+      expect(d).toBe(day);
+    }
+  });
+
+  // 2026-12-17: /congress holds the record's latest 7 days (§8.4 performance gate).
+  test("the page holds 7 days, says so, and a range reaching earlier is cut and linked", async ({ page }) => {
+    await page.goto("/congress");
+    const days = await page.locator("[data-fd-day]").evaluateAll((els) => els.map((e) => e.getAttribute("data-fd-day")!));
+    const span = (Date.parse(days[0]) - Date.parse(days[days.length - 1])) / 86_400_000;
+    expect(span).toBeLessThanOrEqual(6);
+    await expect(page.locator(".cg-earlier")).toContainText("This page holds the latest 7 days of the record.");
+    const min = await page.locator("[data-fd]").getAttribute("data-fd-min");
+    const before = new Date(Date.parse(`${min}T00:00:00Z`) - 3 * 86_400_000).toISOString().slice(0, 10);
+    await page.goto(`/congress?show=all&from=${before}&to=${days[0]}#feed`);
+    await expect(page.locator("[data-fd][data-fd-ready]")).toHaveCount(1);
+    const note = page.locator("[data-fd-elsewhere]");
+    await expect(note).toBeVisible();
+    const prev = new Date(Date.parse(`${min}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
+    await expect(note.locator("a")).toHaveAttribute("href", new RegExp(`^/congress/${prev.slice(0, 7)}\\?.*from=${before}&to=${prev}`));
+    // A range wholly before the window opens its month page.
+    await page.goto(`/congress?show=all&from=${before}&to=${before}#feed`);
+    await expect(page).toHaveURL(new RegExp(`/congress/${before.slice(0, 7)}\\?`));
+  });
+
+  test("with JavaScript off every story is visible and the controls are hidden", async ({ browser }) => {
+    const ctx = await browser.newContext({ javaScriptEnabled: false });
+    const page = await ctx.newPage();
+    await page.goto("/congress");
+    await expect(page.locator("[data-fd-controls]")).toBeHidden();
+    const all = await page.locator("[data-story]").count();
+    await expect(page.locator("[data-story]:visible")).toHaveCount(all);
+    await ctx.close();
+  });
+
+  test("every month page is linked, and Upcoming is reachable", async ({ page }) => {
+    await page.goto("/congress");
+    const months = fs.readdirSync(path.join(DATA, "events")).filter((f) => /^\d{4}-\d{2}\.json$/.test(f)).map((f) => f.slice(0, 7));
+    for (const m of months) await expect(page.locator(`#months a[href="/congress/${m}"]`)).toHaveCount(1);
+    await expect(page.getByRole("link", { name: "What the chambers have scheduled" })).toHaveAttribute("href", "/congress/upcoming");
+  });
+});
+
+test.describe("/congress/<month>", () => {
+  const months = fs.readdirSync(path.join(DATA, "events")).filter((f) => /^\d{4}-\d{2}\.json$/.test(f)).map((f) => f.slice(0, 7)).sort();
+  const latest = months[months.length - 1];
+
+  test(`the latest month (${latest}): calendar days link to anchors on the page`, async ({ page }) => {
+    await page.goto(`/congress/${latest}`);
+    const links = await page.locator(".cg-month-cal a.hc-link").evaluateAll((els) => els.map((e) => e.getAttribute("href")!));
+    expect(links.length).toBeGreaterThan(0);
+    for (const l of links) await expect(page.locator(l)).toHaveCount(1);
+    await expect(page.locator(".fd-intro").first()).toBeVisible();
+  });
+
+  test(`the first month (${months[0]}) renders and links forward only`, async ({ page }) => {
+    await page.goto(`/congress/${months[0]}`);
+    await expect(page.locator("h1")).toContainText(months[0].slice(0, 4));
+    await expect(page.locator(".cg-pager a[rel=prev]")).toHaveCount(0);
+    await expect(page.locator(".cg-pager a[rel=next]")).toHaveCount(1);
+  });
+
+  for (const theme of ["light", "dark"] as const) {
+    test(`axe (${theme}) on /congress/${latest}`, async ({ page }) => {
+      test.setTimeout(150_000);
+      await page.emulateMedia({ colorScheme: theme });
+      await page.goto(`/congress/${latest}`);
+      const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+      expect(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).slice(0, 3).join(", ")}`)).toEqual([]);
+    });
+  }
 });
 
 test.describe("AES-26: topic search and the alphabet jump", () => {

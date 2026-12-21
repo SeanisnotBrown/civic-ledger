@@ -31,6 +31,9 @@
 //     not exist yet, and rule 0 says copy flips in the same commit as the
 //     feature.
 
+import { THEME_STORAGE_KEY } from "./v4/theme";
+import { REPS_STORAGE_KEY } from "./v4/myreps";
+
 export type StoredThing = {
   /** The D1 table from `IMPLEMENTATIONv3.md` §3.2 this sentence discloses. */
   readonly table: string;
@@ -69,6 +72,35 @@ export const STORED_WHEN_ACCOUNTS_SHIP: readonly StoredThing[] = [
   {
     table: "profiles",
     text: "A public profile, only if you choose to make one. Used to show what you chose to publish to anyone who visits it. Published means public.",
+  },
+];
+
+// What the site keeps in the reader's own browser TODAY (V4 WP-6). Each entry is one
+// localStorage key, written only when the reader acts, deleted by one control on the
+// page, read only by the page's own script. `key` is the constant the code uses, so the
+// name printed on /privacy is the name in the browser; tests/test_privacy_accuracy.py
+// fails if site/src touches a storage key that is not listed here, or uses cookies or
+// any other browser storage at all. Rendered by /privacy and /threat-model, like the list above.
+
+export type DeviceItem = {
+  /** The localStorage key, exactly as the browser holds it. */
+  readonly key: string;
+  /** Short name for the item. */
+  readonly name: string;
+  /** What is kept, when it is written, what it is used for, and how to remove it. */
+  readonly says: string;
+};
+
+export const STORED_ON_DEVICE: readonly DeviceItem[] = [
+  {
+    key: REPS_STORAGE_KEY,
+    name: "Your state and district",
+    says: "Written only when you press “Remember on this device” in “Your representatives” on the front page: the two-letter code of the state you picked and, if you picked one, the number of your House district. Used to show your senators and your member of the House, and how they voted, when you come back. “Forget” on the front page or in the header deletes it.",
+  },
+  {
+    key: THEME_STORAGE_KEY,
+    name: "Light or dark appearance",
+    says: "Written only when you pick Light or Dark with the appearance switch in the header: that one word. Used to open every page in that appearance. Picking “Match my device” deletes it.",
   },
 ];
 

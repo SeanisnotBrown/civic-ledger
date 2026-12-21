@@ -1,0 +1,362 @@
+/* Section E and /congress/upcoming: the schedule (WP-5; IMPLEMENTATIONv4.md §3.3, §4).
+   An agenda, not a dashboard: a date strip of four views, House and Senate side by side
+   under a rule, rows separated by hairlines, times in tabular figures, the status mark
+   leading each row. Tokens only, so both themes follow. */
+@layer components {
+  /* ---- Homepage section E ---- */
+  .home-e {
+    padding-block: var(--space-7) var(--space-6);
+    border-top: 2px solid var(--ink);
+  }
+  .home-e-head h2 {
+    margin: var(--space-1) 0 0;
+    font: 600 var(--text-section) / var(--lh-section) var(--font-serif);
+    color: var(--ink);
+  }
+  .home-e-all {
+    margin: var(--space-5) 0 0;
+  }
+  .home-e-all a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 600;
+  }
+
+  /* ---- The schedule block (both pages) ---- */
+  /* Every link in the schedule reads as a link: accent and underlined (§4.1). */
+  .sch a,
+  .sch-none a,
+  .cgu-ref a {
+    color: var(--color-interact);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  .sch a:hover,
+  .sch-none a:hover,
+  .cgu-ref a:hover {
+    text-decoration-thickness: 2px;
+  }
+  .sch-read {
+    margin: var(--space-2) 0 0;
+    max-width: var(--measure);
+    font-size: var(--text-small);
+    color: var(--ink-3);
+  }
+  .sch-stale {
+    margin: var(--space-3) 0 0;
+    max-width: var(--measure);
+    padding: var(--space-2) var(--space-3);
+    border-left: 3px solid var(--scheduled);
+    background: var(--scheduled-tint);
+    color: var(--ink);
+    font-size: var(--text-small);
+  }
+  .sch-stale[hidden] {
+    display: none;
+  }
+
+  /* The floor log: a dated fact in the Clerk's words, quoted and attributed. */
+  .sch-log {
+    margin: var(--space-4) 0 0;
+    max-width: var(--measure);
+    padding: var(--space-3) var(--space-4);
+    border-left: 3px solid var(--navy);
+    background: var(--sunk);
+  }
+  .sch-log-line {
+    margin: 0;
+    font-weight: 600;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .sch-log-quote {
+    margin: var(--space-2) 0;
+    padding: 0;
+    font-family: var(--font-serif);
+    font-size: var(--text-body);
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+  .sch-log-quote p {
+    margin: 0;
+  }
+  .sch-log figcaption a {
+    display: inline-block;
+    min-height: 24px;
+    line-height: 24px;
+  }
+
+  /* The date strip (tabs, added by script; with JavaScript off the views stack). */
+  .sch-tabs {
+    display: flex;
+    margin-top: var(--space-5);
+    overflow-x: auto;
+    border-bottom: 1px solid var(--rule-strong);
+    scrollbar-width: thin;
+  }
+  .sch-tabs[hidden] {
+    display: none;
+  }
+  .sch-tabs [role="tab"] {
+    flex: none;
+    min-height: 44px;
+    margin-bottom: -1px;
+    padding: 0 var(--space-4);
+    border: 0;
+    border-bottom: 3px solid transparent;
+    background: none;
+    color: var(--ink-2);
+    font: 600 var(--text-small) / 1 var(--font-sans);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .sch-tabs [role="tab"]:hover {
+    color: var(--ink);
+  }
+  .sch-tabs [role="tab"][aria-selected="true"] {
+    color: var(--ink);
+    border-bottom-color: var(--accent);
+  }
+
+  .sch-view {
+    margin-top: var(--space-5);
+  }
+  .sch-view[hidden] {
+    display: none;
+  }
+  .sch-view-title {
+    margin: 0 0 var(--space-3);
+    font: 600 var(--text-h3) / var(--lh-h3) var(--font-sans);
+    color: var(--ink);
+  }
+  .sch-tabbed .sch-view-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .sch-columns {
+    display: grid;
+    gap: var(--space-6);
+  }
+  @media (min-width: 768px) {
+    .sch-columns {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 0;
+    }
+    .sch-chamber:first-child {
+      padding-right: var(--space-5);
+    }
+    .sch-chamber + .sch-chamber {
+      padding-left: var(--space-5);
+      border-left: 1px solid var(--rule);
+    }
+  }
+
+  .sch-chamber-name {
+    margin: 0;
+    padding-bottom: var(--space-2);
+    border-bottom: 2px solid var(--ink);
+    font: 600 var(--text-section) / var(--lh-section) var(--font-serif);
+    color: var(--ink);
+  }
+  .sch-block {
+    margin-top: var(--space-4);
+  }
+  .sch-block-label {
+    margin: 0 0 var(--space-1);
+    color: var(--ink-3);
+  }
+  .sch-day {
+    margin-top: var(--space-3);
+  }
+  .sch-day-label {
+    margin: 0;
+    padding: var(--space-1) 0;
+    border-bottom: 1px solid var(--rule-strong);
+    font: 600 var(--text-small) / 1.4 var(--font-sans);
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-2);
+  }
+
+  .sch-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .sch-item {
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .sch-item-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+    margin: 0;
+    font-size: var(--text-small);
+    line-height: 1.4;
+    color: var(--ink-2);
+  }
+  .sch-item-time {
+    font-weight: 600;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .sch-item-note {
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .sch-item-measure {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  a.sch-item-measure {
+    display: inline-block;
+    min-height: 24px;
+    line-height: 24px;
+  }
+  .sch-item-title {
+    margin: var(--space-1) 0 0;
+    font-weight: 600;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+  .sch-item-off .sch-item-title {
+    color: var(--ink-3);
+  }
+  .sch-item-detail,
+  .sch-item-source {
+    margin: var(--space-1) 0 0;
+    font-size: var(--text-small);
+    color: var(--ink-3);
+    overflow-wrap: anywhere;
+  }
+  .sch-item-detail a,
+  .sch-item-source a {
+    display: inline-block;
+    min-height: 24px;
+    line-height: 24px;
+  }
+  .sch-item-source {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--space-2);
+  }
+  .sch-item-source span::before {
+    content: "·";
+    margin-right: var(--space-2);
+  }
+
+  .sch-empty,
+  .sch-floor-pointer {
+    margin: var(--space-2) 0 0;
+    padding: var(--space-3);
+    background: var(--sunk);
+    font-size: var(--text-small);
+    color: var(--ink-2);
+  }
+  .sch-empty a,
+  .sch-floor-pointer a {
+    display: inline-block;
+    min-height: 24px;
+    line-height: 24px;
+    font-weight: 600;
+  }
+  .sch-more {
+    margin: var(--space-2) 0 0;
+    font-size: var(--text-small);
+  }
+  .sch-more a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 600;
+  }
+
+  /* Nothing ingested yet: the §3.2 E sentence and the official links. */
+  .sch-none {
+    margin-top: var(--space-3);
+    max-width: var(--measure);
+  }
+  .sch-official {
+    margin: var(--space-3) 0 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--rule);
+  }
+  .sch-official li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-3);
+    padding: var(--space-2) 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .sch-official a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 600;
+  }
+
+  /* ---- /congress/upcoming ---- */
+  .cgu-ref {
+    margin-top: var(--space-8);
+    padding-top: var(--space-4);
+    border-top: 2px solid var(--ink);
+  }
+  .cgu-ref h2 {
+    margin: 0 0 var(--space-3);
+    font: 600 var(--text-section) / var(--lh-section) var(--font-serif);
+  }
+  .cgu-ref > p {
+    max-width: var(--measure);
+  }
+  .cgu-sources {
+    margin: 0 0 var(--space-3);
+    padding: 0;
+    list-style: none;
+    max-width: var(--measure);
+  }
+  .cgu-sources li {
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-2) 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .cgu-sources a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .cgu-table-wrap {
+    overflow-x: auto;
+  }
+  .cgu-table {
+    width: 100%;
+    max-width: 960px;
+    border-collapse: collapse;
+    font-size: var(--text-small);
+  }
+  .cgu-table th,
+  .cgu-table td {
+    padding: var(--space-2) var(--space-3) var(--space-2) 0;
+    border-bottom: 1px solid var(--rule);
+    text-align: left;
+    vertical-align: top;
+  }
+  .cgu-table th {
+    border-bottom: 1px solid var(--rule-strong);
+    color: var(--ink-2);
+  }
+}

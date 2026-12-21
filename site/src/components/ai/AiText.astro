@@ -1,0 +1,15 @@
+---
+// AI-written text wrapper (IMPLEMENTATIONv4.md §6.3). Stub created by WP-1; WP-12 owns
+// it. When built it stamps data-ai-text and prints, adjacent and visible, the owner's
+// label "AI-written. Not yet reviewed by a person." with links to /methods#ai-text and
+// "Report a problem".
+//
+// WP-1 stub: no AI text exists (data/ai-text/ is empty), so it renders nothing, not
+// even its slot. A caller must not put text in it expecting it to show unlabeled.
+import type { AiTextRecord } from "../../lib/v4/contracts";
+
+interface Props { record: AiTextRecord | null; field: "plain_title" | "summary" | "why_it_matters" }
+const { record, field } = Astro.props;
+void record;
+void field;
+---

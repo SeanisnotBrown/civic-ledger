@@ -1,0 +1,7 @@
+---
+// Meta label (IMPLEMENTATIONv4.md §4.5): 12/16, uppercase, 0.06em, weight 600. For the
+// small line above a headline or a figure: chamber, kind, date. Never a judgment word.
+interface Props { as?: "span" | "p" | "div"; class?: string; [k: string]: unknown }
+const { as: Tag = "span", class: cls, ...rest } = Astro.props;
+---
+<Tag class:list={["ui-label", cls]} {...rest}><slot /></Tag>

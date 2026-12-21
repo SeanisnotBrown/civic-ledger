@@ -1,0 +1,14 @@
+/* Bridge (WP-1): fixes for collisions the V4 shell causes inside page files WP-1 does
+   not own. Unlayered and last, so it wins over the moved page rules; an id or an extra
+   class beats a page's scoped selector. Every rule names the package that moves it
+   into its own file and deletes it here. */
+
+/* The masthead is sticky (§4.6), so the /methods section index, sticky from 1024 px,
+   starts below it instead of under it. Owner: WP-13 (styles/pages/reference.css,
+   .mx-index-wide). */
+@media (min-width: 1024px) {
+  .mx-index-wide {
+    top: calc(var(--header-h) + var(--space-4));
+    max-height: calc(100vh - var(--header-h) - 2 * var(--space-4));
+  }
+}

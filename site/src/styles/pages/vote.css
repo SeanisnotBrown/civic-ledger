@@ -1,0 +1,113 @@
+/* Roll-call vote pages (WP-9). IMPLEMENTATIONv4.md §4, §7.3; prompt §12.
+   The P10 (d) rules (prefixed rp-) moved here from the page's <style is:global>, now on
+   the §4 tokens so they follow the dark theme (WP-1's request: no warm-gray literals).
+   New: the result head with its outcome shape, the count figures and bar, the
+   requirement line, and the chamber diagram with its table (vc-). */
+@layer components {
+  .rp-crumb { font-size: var(--text-meta); color: var(--ink-2); }
+  .rp-head { margin-top: var(--space-4); max-width: 60rem; }
+
+  /* The result leads, in the chamber's words, with its §4.4 shape and colour. */
+  .rp-title { max-width: none; display: block; }
+  .rp-shape { display: inline-block; vertical-align: -0.08em; margin-right: 10px; width: 0.72em; height: 0.72em; }
+  .rp-title-passed .rp-shape { color: var(--passed); }
+  .rp-title-failed .rp-shape { color: var(--failed); }
+  .rp-title-decided .rp-shape { color: var(--decided); }
+  .rp-title-tally { color: var(--ink-2); font-weight: 400; }
+
+  .rp-k-label { display: block; margin: var(--space-5) 0 0; }
+  .rp-question { margin: var(--space-1) 0 0; max-width: var(--measure); font: 400 var(--text-lead) / var(--lh-lead) var(--font-sans); color: var(--ink); overflow-wrap: anywhere; }
+  .rp-vtitle, .rp-amdt { margin: var(--space-2) 0 0; max-width: var(--measure); font-size: var(--text-small); line-height: 1.55; color: var(--ink-2); }
+  .rp-bill { margin: var(--space-3) 0 0; max-width: var(--measure); font-size: 15px; line-height: 1.55; }
+  .rp-bill-type { font-size: var(--text-meta); color: var(--ink-3); }
+  .rp-bill-title { color: var(--ink); }
+  .rp-meaning { margin: var(--space-3) 0 0; max-width: var(--measure); font-size: var(--text-small); line-height: 1.55; color: var(--ink-2); }
+  .rp-k { font-weight: 600; color: var(--ink); }
+  .rp-facts { margin-top: var(--space-4); display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); font-size: var(--text-meta); color: var(--ink-2); }
+  .rp-rule { color: var(--ink-2); }
+  .rp-quiet { font-size: var(--text-meta); color: var(--ink-3); }
+
+  /* ---- The count: four figures, the bar, the requirement ---- */
+  .rp-figs-sec { margin-top: var(--space-6); border-top: 1px solid var(--rule); padding-top: var(--space-4); max-width: 60rem; }
+  .rp-figs { margin: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, max-content); gap: var(--space-4); }
+  @media (min-width: 768px) { .rp-figs { gap: var(--space-7); } }
+  .rp-fig { display: flex; flex-direction: column-reverse; }
+  .rp-fig-n { margin: 0; font: 600 var(--text-figure) / var(--lh-figure) var(--font-sans); font-variant-numeric: tabular-nums lining-nums; color: var(--ink); }
+  .rp-fig-k { font: 600 var(--text-label) / 16px var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }
+  .rp-fig-present .rp-fig-n, .rp-fig-not-voting .rp-fig-n { color: var(--ink-2); font-weight: 400; }
+  .rp-bar { margin-top: var(--space-3); height: 12px; }
+  .rp-req { margin: var(--space-3) 0 0; font-size: var(--text-small); color: var(--ink); }
+  .rp-t3 { margin: var(--space-1) 0 0; max-width: var(--measure); font-size: var(--text-body); color: var(--ink); }
+
+  .rp-sec { margin-top: var(--space-7); }
+  .rp-h2 { margin: 0; border-top: 2px solid var(--ink); padding-top: var(--space-3); font: 600 var(--text-section) / var(--lh-section) var(--font-serif); letter-spacing: -0.01em; color: var(--ink); }
+  .rp-h2-n { font: 400 var(--text-small) / 1 var(--font-sans); color: var(--ink-2); }
+  .rp-h3 { margin: 0; font: 600 var(--text-label) / 16px var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); }
+  .rp-p { max-width: var(--measure); font-size: 15px; line-height: 1.6; color: var(--ink-2); }
+
+  /* ---- Chamber diagram (vc-): the drawing beside its table from 1024 px ---- */
+  .vc { margin: var(--space-4) 0 0; display: grid; gap: var(--space-5); }
+  @media (min-width: 1024px) {
+    .vc { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; column-gap: var(--space-7); }
+    .vc-svg, .vc-cap { grid-column: 1; }
+    .vc-table-wrap { grid-column: 2; grid-row: 1 / span 2; }
+  }
+  .vc-svg { display: block; width: 100%; max-width: 640px; height: auto; }
+  .vc-pos-yea circle { fill: var(--ink); }
+  .vc-pos-nay circle { fill: url(#vc-hatch); stroke: var(--ink-3); stroke-width: 0.45; }
+  .vc-hatch-bg { fill: var(--canvas); }
+  .vc-hatch-line { stroke: var(--ink-3); stroke-width: 0.9; }
+  .vc-pos-present circle { fill: none; stroke: var(--ink-2); stroke-width: 0.6; }
+  .vc-pos-not_voting circle { fill: none; stroke: var(--ink-3); stroke-width: 0.5; stroke-dasharray: 0.9 0.7; }
+  .vc-band { fill: none; stroke-width: 1.6; stroke-linecap: butt; }
+  path.vc-band-D { stroke: var(--party-d); }
+  path.vc-band-R { stroke: var(--party-r); }
+  path.vc-band-I { stroke: var(--party-i); }
+  .vc-cap { display: grid; gap: var(--space-2); }
+  .vc-legend { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font-size: var(--text-small); color: var(--ink-2); }
+  .vc-legend li { display: inline-flex; align-items: center; gap: 6px; }
+  .vc-key-yea { fill: var(--ink); }
+  .vc-key-nay { fill: url(#vc-hatch); stroke: var(--ink-3); stroke-width: 1.2; }
+  .vc-key-present { fill: none; stroke: var(--ink-2); stroke-width: 1.4; }
+  .vc-key-not_voting { fill: none; stroke: var(--ink-3); stroke-width: 1.2; stroke-dasharray: 2 1.6; }
+  .vc-swatch { display: inline-block; width: 14px; height: 3px; margin-right: 6px; vertical-align: middle; }
+  span.vc-band-D { background: var(--party-d); }
+  span.vc-band-R { background: var(--party-r); }
+  span.vc-band-I { background: var(--party-i); }
+  .vc-note { margin: 0; max-width: var(--measure); font-size: var(--text-meta); line-height: 1.5; color: var(--ink-3); }
+  .vc-table-wrap { min-width: 0; overflow-x: auto; order: 2; }
+  .vc-cap { order: 1; }
+  .vc-table { width: 100%; border-collapse: collapse; font-size: var(--text-small); font-variant-numeric: tabular-nums lining-nums; }
+  .vc-table th, .vc-table td { padding: var(--space-2) var(--space-2); border-bottom: 1px solid var(--rule); text-align: right; white-space: nowrap; }
+  .vc-table th:first-child { text-align: left; padding-left: 0; }
+  .vc-table thead th { font: 600 var(--text-label) / 16px var(--font-sans); letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-3); border-bottom: 1px solid var(--rule-strong); }
+  .vc-table tbody th { font-weight: 600; color: var(--ink); }
+  .vc-table td { color: var(--ink); }
+  .vc-table tfoot th, .vc-table tfoot td { font-weight: 700; border-bottom: 0; border-top: 2px solid var(--ink); }
+
+  /* AES-23: a list with full names; search and position filter above it. */
+  .rp-find { margin-top: var(--space-4); display: grid; gap: var(--space-3); max-width: 720px; }
+  .rp-find[hidden] { display: none; }
+  @media (min-width: 640px) { .rp-find { grid-template-columns: minmax(0, 1fr) 14rem; } .rp-count { grid-column: 1 / -1; } }
+  .rp-find-pos .ui-select-wrap { max-width: none; }
+  .rp-count { margin: 0; min-height: 1.2em; font-size: var(--text-meta); color: var(--ink-2); }
+  .rp-list { margin: var(--space-3) 0 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); }
+  @media (min-width: 1024px) { .rp-list { columns: 2; column-gap: var(--space-6); } }
+  @media (min-width: 1600px) { .rp-list { columns: 3; } }
+  .rp-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 var(--space-3); min-height: 44px; padding: var(--space-1) 0; border-bottom: 1px solid var(--rule); break-inside: avoid; }
+  .rp-row[hidden] { display: none; }
+  .rp-name { grid-column: 1; font-size: 15px; color: var(--ink); text-decoration: underline; text-decoration-color: var(--rule-strong); text-underline-offset: 3px; overflow-wrap: anywhere; }
+  .rp-name:hover { text-decoration-color: currentColor; }
+  .rp-seat { grid-column: 1; font-size: var(--text-meta); color: var(--ink-2); }
+  .rp-pos { grid-column: 2; grid-row: 1 / span 2; justify-self: end; font: 600 var(--text-meta) / 1.3 var(--font-sans); padding: 2px 8px; border-radius: 2px; color: var(--ink); border: 1.5px solid var(--ink); white-space: nowrap; }
+  .rp-pos-yea { background: var(--ink); color: var(--canvas); }
+  .rp-pos-nay { background: repeating-linear-gradient(135deg, var(--sunk) 0 3px, var(--canvas) 3px 6px); }
+  .rp-pos-present { border-style: dashed; border-color: var(--ink-2); }
+  .rp-pos-not_voting { border-style: dotted; color: var(--ink-2); border-color: var(--ink-2); }
+  .rp-note { margin: var(--space-3) 0 0; max-width: var(--measure); font-size: var(--text-meta); line-height: 1.55; color: var(--ink-2); }
+  .rp-absences { margin-top: var(--space-5); max-width: var(--measure); display: grid; gap: var(--space-2); }
+  .rp-absence { margin: 0; border-left: 2px solid var(--ink); padding-left: var(--space-3); font-size: var(--text-small); line-height: 1.55; color: var(--ink-2); }
+  .rp-absence-name { color: var(--ink); }
+
+  .rp-src-list { margin: var(--space-3) 0 0; padding: 0; list-style: none; display: grid; gap: var(--space-2); max-width: var(--measure); font-size: var(--text-small); }
+}

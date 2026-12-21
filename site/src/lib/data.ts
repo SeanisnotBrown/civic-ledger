@@ -4,7 +4,9 @@
 // canonical machine contract is data/schema/*.schema.json (see docs/data-contract.md).
 
 import fs from "node:fs";
-import { resolvesMeasure, prevailingShare } from "./motions";
+import { resolvesMeasure } from "./motions";
+import { resultDirection } from "./v4/outcome";
+import { thresholdSentence } from "./v4/requirements";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -46,6 +48,14 @@ export interface RollCall {
   // absent until `ingest vote-amendments` has run over the roll.
   amendment_number?: string | null;
   amendment_sponsor?: string | null;
+  // What the roll call needed and what it was on, verbatim from the same official
+  // XML (V4 WP-2, `python -m ingest.vote_requirements`; docs/data-contract.md).
+  // Absent or null = not collected: the page then prints no threshold.
+  // `requirement` is only a fraction the source states ("1/2", "2/3", "3/5").
+  requirement?: string | null;
+  requirement_source_text?: string | null;
+  vote_title?: string | null;
+  document_text?: string | null;
 }
 export interface MemberVote { member_id: string; rollcall_id: string; position: Position; }
 export interface VoteFile { rollcall: RollCall; member_votes: MemberVote[]; }
@@ -1066,15 +1076,19 @@ export const ACTIVITY_BUCKETS: ActivityBucketMeta[] = [
     note: "Eligible to be called up. The action record gives no vote date." },
 ];
 
-/** The margin of the roll call that resolved a measure, when one exists. */
+/** The roll call that resolved a measure, when one exists: its counts (T-2) and,
+ *  when the record carries the requirement, the T-3 sentence. No share and no
+ *  "winning side": the side with more votes is not the side that won (a two-thirds
+ *  vote can fail with more Yeas than Nays), and the recorded result already says
+ *  how the question was decided (V4 WP-2). */
 export interface ActivityMargin {
-  rollcallId: string; yea: number; nay: number;
-  /** The prevailing side's share of yea+nay, to 0.1 — the side the chamber's
-   *  recorded result says won, never the larger count (a two-thirds vote can fail
-   *  with more Yeas than Nays). Null when the record does not say which side
-   *  prevailed, or names a side other than the action line's; no share is
-   *  published then. */
-  sharePct: number | null;
+  rollcallId: string; yea: number; nay: number; present: number; notVoting: number;
+  result: string;
+  /** The fraction the official XML states, or null (not collected / not stated). */
+  requirement: string | null;
+  /** T-3 (lib/v4/requirements.ts). Null when the roll carries no requirement, or
+   *  when its recorded result does not agree with the action line it sits under. */
+  thresholdSentence: string | null;
 }
 
 export interface ActivityRow {
@@ -1138,15 +1152,20 @@ function marginOf(
   if (!rc) return null;
   const yea = Number(rc.totals?.yea ?? 0);
   const nay = Number(rc.totals?.nay ?? 0);
-  const cast = yea + nay;
-  if (cast === 0) return null;
-  // The prevailing side comes from the roll's recorded result (lib/motions.ts),
-  // and it must agree with the action line it is printed under: Yea for
-  // "Passed/agreed to", Nay for "Failed of passage/not agreed to". Anything else
-  // and the record does not carry what the sentence claims, so no share.
-  const won = prevailingShare(yea, nay, rc.result);
-  const sharePct = won && won.side === (bucket === "passed" ? "yea" : "nay") ? won.sharePct : null;
-  return { rollcallId: rc.id, yea, nay, sharePct };
+  if (yea + nay === 0) return null;
+  // The T-3 sentence must agree with the action line it is printed under: a
+  // carried result under "Passed/agreed to", a not-carried one under "Failed of
+  // passage/not agreed to". Anything else and the record does not carry what the
+  // sentence would claim, so no sentence (lib/v4/outcome.ts, never the counts).
+  const agrees = resultDirection(rc.result) === (bucket === "passed" ? "carried" : "not_carried");
+  return {
+    rollcallId: rc.id, yea, nay,
+    present: Number(rc.totals?.present ?? 0),
+    notVoting: Number(rc.totals?.not_voting ?? 0),
+    result: rc.result,
+    requirement: rc.requirement ?? null,
+    thresholdSentence: agrees ? thresholdSentence(rc) : null,
+  };
 }
 
 /** The most recent `ACTIVITY_DAYS` days of floor-resolving bill actions in the

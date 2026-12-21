@@ -1,0 +1,403 @@
+/* /federal and /compare: the politician directory (WP-7; IMPLEMENTATIONv4.md §4, §7.3;
+   prompt §8). Unlayered, and every rule is scoped by a `pd-` or `cmp-` class or by
+   #member-list, because this file loads on every page (WP-4's feed uses `fd-` names).
+
+   /federal has two views over ONE set of rows (pages/federal/index.astro):
+     cards  the default and the JavaScript-off view: `:root:not([data-pd-view="table"])`
+     table  `?view=table`, set on <html> before first paint: `:root[data-pd-view="table"]`
+   Rows stay `content-visibility: auto` in both (D78): the browser skips the rows off
+   screen, which is what keeps 640 rows inside the mobile performance budget.
+
+   Grade colours never touch party red and blue (§4.3); party colour marks only the
+   party dot. Hairlines and type set the hierarchy; no boxes around cards (§4.6). */
+
+/* ---------------------------------------------------------------- head and controls */
+.pd-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-4); }
+.pd-meta { margin: 0; font-size: var(--text-small); line-height: 20px; color: var(--ink-2); }
+.pd-h2 { font: 600 var(--text-label) / 16px var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); margin: 0; }
+
+.pd-controls { margin-top: var(--space-5); display: grid; gap: var(--space-3); }
+.pd-ctl-k { display: block; margin: 0 0 var(--space-2); font: 600 var(--text-label) / 16px var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); }
+.pd-find { display: grid; gap: var(--space-3) var(--space-5); align-items: end; }
+.pd-find .ui-search { max-width: none; }
+.pd-find .ui-select-wrap { max-width: none; }
+/* Phone: search across; the state and the view share the next row. */
+.pd-find { grid-template-columns: minmax(0, 1fr) auto; }
+.pd-search { grid-column: 1 / -1; }
+.pd-view { justify-self: end; }
+@media (max-width: 767px) {
+  .pd-view .pd-ctl-k { visibility: hidden; }
+  .pd-seg-btn { min-width: 44px; padding: 0 var(--space-3); }
+}
+@media (min-width: 768px) {
+  .pd-find { grid-template-columns: minmax(0, 30rem) minmax(0, 18rem) 1fr; }
+  .pd-search { grid-column: auto; }
+}
+
+/* View: a two-way segmented control (a control boundary is needed, §4.6). */
+.pd-seg { display: inline-flex; border: 1px solid var(--rule-strong); border-radius: 2px; }
+.pd-seg-btn {
+  appearance: none; background: none; border: 0; min-height: 46px; min-width: 64px; padding: 0 var(--space-4);
+  font: 600 var(--text-small) / 1.2 var(--font-sans); color: var(--ink-2); cursor: pointer;
+}
+.pd-seg-btn + .pd-seg-btn { border-left: 1px solid var(--rule-strong); }
+.pd-seg-btn:hover { color: var(--ink); }
+.pd-seg-btn[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+
+/* Filters: squared tabs, underlined when pressed (the feed's control, WP-4). */
+.pd-filters {
+  display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-2) var(--space-6);
+  border-top: 1px solid var(--rule); padding-top: var(--space-3);
+}
+.pd-more { display: contents; }
+.pd-more-btn { display: none; }
+.pd-chips { display: flex; flex-wrap: wrap; gap: 0 var(--space-1); }
+.pd-chip {
+  appearance: none; background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0;
+  display: inline-flex; align-items: baseline; gap: 6px; min-height: 44px; min-width: 44px; justify-content: center;
+  padding: 12px 8px 8px; font: 600 var(--text-small) / 1.2 var(--font-sans); color: var(--ink-2);
+  cursor: pointer; white-space: nowrap;
+  transition: color var(--dur-ui) var(--ease), border-color var(--dur-ui) var(--ease);
+}
+.pd-chip:hover { color: var(--ink); border-bottom-color: var(--rule-strong); }
+.pd-chip[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+.pd-chip-sub { font-weight: 400; font-size: var(--text-label); color: var(--ink-3); font-variant-numeric: tabular-nums lining-nums; }
+.pd-chip-aside { border: 1px dashed var(--rule-strong); border-radius: 2px; padding: 0 var(--space-3); align-items: center; font-weight: 400; }
+.pd-chip-link { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; align-items: center; }
+.pd-cols .pd-chip { font-weight: 400; }
+.pd-cols .pd-chip[aria-pressed="true"] { font-weight: 600; }
+:root:not([data-pd-view="table"]) .pd-cols { display: none; }
+
+@media (max-width: 767px) {
+  .pd-filters { column-gap: var(--space-5); }
+  .pd-more-btn {
+    display: inline-flex; align-items: center; min-height: 44px; padding: 0 2px;
+    appearance: none; background: none; border: 0; font: 600 var(--text-small) / 1.2 var(--font-sans);
+    color: var(--accent); text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+  }
+  .pd-more { display: none; }
+  .pd-more-open .pd-more { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); width: 100%; }
+  .pd-cols { display: none; }
+}
+
+.pd-countrow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--space-3); }
+.pd-count { margin: 0; font: 600 var(--text-small) / 20px var(--font-sans); color: var(--ink); }
+.pd-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-4); }
+.pd-act {
+  appearance: none; background: none; border: 0; padding: 0 2px; min-height: 44px;
+  font: 400 var(--text-small) / 1.2 var(--font-sans); color: var(--accent);
+  text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+.pd-act:hover { color: var(--ink); }
+.pd-copied { font-size: var(--text-small); color: var(--ink-2); }
+.pd-copied:empty { display: none; }
+@media (min-width: 768px) {
+  :root[data-pd-view="table"] .pd-measures-btn { display: none; }
+}
+
+/* The compare link: in the flow on a wide screen; on a phone pinned above the bottom
+   navigation (§4.6), so it can be reached from any row. Moved here from bridge.css. */
+.pd-compare[hidden] { display: none; }
+.pd-compare { margin-top: var(--space-4); }
+@media (max-width: 767px) {
+  #mb-compare.pd-compare:not([hidden]) {
+    position: fixed; left: 50%; transform: translateX(-50%); z-index: 30; margin: 0;
+    bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px) + 16px);
+    box-shadow: 0 0 0 4px var(--canvas);
+  }
+}
+
+/* D3: the grade bars, one compact line. */
+.pd-bars { margin: var(--space-3) 0 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--space-3); font-size: var(--text-meta); line-height: 1.5; color: var(--ink-2); }
+.pd-bars-k { font-weight: 600; color: var(--ink); }
+.pd-bars a { display: inline-flex; align-items: center; min-height: 32px; }
+.pd-bar b { color: var(--ink); font-weight: 600; }
+.pd-bars-note { flex-basis: 100%; }
+@media (max-width: 767px) { .pd-bars-note { display: none; } }
+@media (min-width: 1024px) { .pd-bars-note { flex-basis: auto; } }
+
+/* ------------------------------------------------------------------ shared row parts */
+.pd-table { margin-top: var(--space-3); border-top: 2px solid var(--ink); }
+#member-list .cell { min-width: 0; }
+#member-list .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; flex: none; }
+#member-list .c-name a { color: var(--ink); text-decoration: none; }
+#member-list .c-name a:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+#member-list .pd-former { display: block; font-size: var(--text-meta); line-height: 18px; font-weight: 400; color: var(--ink-2); }
+#member-list .c-last { font-size: var(--text-meta); color: var(--ink-2); white-space: nowrap; }
+
+/* The grade: a square in the grade's own colour with the letter on it (a square, so it
+   never reads as an outcome mark; §4.3). Ungraded: an em dash. */
+#member-list .gr-l { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 2px; font: 700 15px/1 var(--font-sans); color: var(--ink-3); }
+#member-list .gr .gr-l { color: var(--on-grade); }
+#member-list .gr-A .gr-l { background: var(--grade-a); }
+#member-list .gr-B .gr-l { background: var(--grade-b); }
+#member-list .gr-C .gr-l { background: var(--grade-c); }
+#member-list .gr-D .gr-l { background: var(--grade-d); }
+#member-list .gr-F .gr-l { background: var(--grade-f); }
+
+/* Measures: value, the always-visible denominator, and a thin magnitude bar (::before,
+   no DOM node). Attendance carries the weight; the rest is quieter. */
+#member-list .mc { position: relative; font-size: var(--text-meta); color: var(--ink-2); }
+#member-list .mc[data-col="att"] { font-size: 15px; font-weight: 600; color: var(--ink); }
+#member-list .mc i { font-style: normal; margin-left: 4px; font-size: 11px; font-weight: 400; color: var(--ink-2); }
+#member-list .mc::before {
+  content: ""; position: absolute; left: 0; bottom: 0; height: 2px; width: var(--f, 0%);
+  background: var(--bar, var(--ink-2)); opacity: 0.55;
+}
+#member-list .mc[data-col="att"]::before { height: 3px; opacity: 0.9; }
+#member-list .bar-acc, #member-list .bar-cross, #member-list .bar-yea { --bar: var(--ink-2); }
+
+/* Sort buttons. */
+#member-list .hdr-btn {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 32px; color: var(--ink-2);
+  text-transform: inherit; letter-spacing: inherit; font: inherit; background: none; border: 0; padding: 0; cursor: pointer;
+}
+#member-list .hdr-btn:hover { color: var(--ink); }
+#member-list .hdr-btn[data-active] { color: var(--accent); }
+#member-list .hdr-btn[data-active][data-dir="desc"] .arrow::after { content: " \2193"; }
+#member-list .hdr-btn[data-active][data-dir="asc"] .arrow::after { content: " \2191"; }
+#member-list .th-lbl { font-size: var(--text-label); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-2); }
+#member-list .sub { display: block; margin-top: 2px; font-size: 11px; font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--ink-2); }
+
+/* The injected compare (+) and set-aside (✕) controls. */
+#member-list .c-cmp, #member-list .c-excl { position: absolute; display: flex; align-items: center; justify-content: center; padding: 0; }
+#member-list .c-cmp button, #member-list .c-excl button {
+  display: inline-flex; align-items: center; justify-content: center; border-radius: 2px;
+  font-size: 15px; line-height: 1; color: var(--ink-2); border: 1px solid transparent; background: none; cursor: pointer;
+}
+#member-list .c-cmp button { border-color: var(--rule-strong); color: var(--accent); }
+#member-list .c-cmp button:hover, #member-list .c-excl button:hover { color: var(--ink); background: var(--accent-tint); }
+#member-list .c-cmp button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+#member-list .c-cmp button:disabled { opacity: 0.4; cursor: not-allowed; }
+#member-list .c-p4 .ui-slot-outline { min-height: 28px; width: 100%; padding: 2px 4px; }
+
+/* ------------------------------------------------------------------------ cards view */
+:root:not([data-pd-view="table"]) #member-list {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); column-gap: var(--space-6);
+}
+/* The header row becomes the sort bar across the top. */
+:root:not([data-pd-view="table"]) #member-list .hrow {
+  grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-1);
+  padding: var(--space-1) 0; border-bottom: 1px solid var(--rule);
+}
+:root:not([data-pd-view="table"]) #member-list .hrow::before {
+  content: "Sort by"; margin-right: var(--space-2);
+  font: 600 var(--text-label) / 16px var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3);
+}
+:root:not([data-pd-view="table"]) #member-list .hrow .cell { padding: 0; display: flex; }
+:root:not([data-pd-view="table"]) #member-list .hrow .c-seat,
+:root:not([data-pd-view="table"]) #member-list .hrow .c-cmp,
+:root:not([data-pd-view="table"]) #member-list .hrow .c-excl,
+:root:not([data-pd-view="table"]) #member-list .hrow .sub { display: none; }
+:root:not([data-pd-view="table"]) #member-list .hrow .hdr-btn {
+  min-height: 44px; padding: 10px 8px 8px; border-bottom: 2px solid transparent;
+  font: 600 var(--text-small) / 1.2 var(--font-sans); text-transform: none; letter-spacing: 0;
+}
+:root:not([data-pd-view="table"]) #member-list .hrow .hdr-btn[data-active] { color: var(--ink); border-bottom-color: var(--accent); }
+
+/* One card: portrait left; name, seat and service beside it; the attendance line and
+   the last recorded vote across; compare at the foot, set aside at the corner. */
+:root:not([data-pd-view="table"]) #member-list .row {
+  position: relative; display: grid; grid-template-columns: 56px minmax(0, 1fr); column-gap: var(--space-3);
+  align-content: start; padding: var(--space-4) 0 var(--space-4);
+  border-bottom: 1px solid var(--rule);
+  content-visibility: auto; contain-intrinsic-size: auto 188px;
+}
+:root:not([data-pd-view="table"]) #member-list .row .cell { padding: 0; }
+:root:not([data-pd-view="table"]) #member-list .row .c-photo { grid-column: 1; grid-row: 1 / span 3; }
+:root:not([data-pd-view="table"]) #member-list .c-photo img,
+:root:not([data-pd-view="table"]) #member-list .pd-initials {
+  display: flex; width: 56px; height: 68px; object-fit: cover; border-radius: 2px; background: var(--sunk);
+}
+#member-list .pd-initials { display: flex; align-items: center; justify-content: center; font: 600 20px/1 var(--font-serif); color: var(--ink-3); }
+:root:not([data-pd-view="table"]) #member-list .row .c-name { grid-column: 2; grid-row: 1; padding-right: 44px; }
+:root:not([data-pd-view="table"]) #member-list .row .c-name a { font: 600 18px/23px var(--font-serif); overflow-wrap: anywhere; }
+:root:not([data-pd-view="table"]) #member-list .pd-former { margin-top: 2px; }
+:root:not([data-pd-view="table"]) #member-list .row .c-seat { grid-column: 2; grid-row: 2; margin-top: 2px; display: flex; align-items: center; font-size: var(--text-small); color: var(--ink-2); }
+:root:not([data-pd-view="table"]) #member-list .row[data-chamber="house"] .c-seat::after { content: "\00a0· House"; }
+:root:not([data-pd-view="table"]) #member-list .row[data-chamber="senate"] .c-seat::after { content: "\00a0· Senate"; }
+/* The attendance line: grade square under the portrait, the rate and its count beside. */
+:root:not([data-pd-view="table"]) #member-list .row .c-grade { grid-column: 1; grid-row: 4; margin-top: var(--space-3); display: flex; align-items: center; }
+:root:not([data-pd-view="table"]) #member-list .row .gr-l { width: 36px; height: 36px; font-size: 18px; }
+:root:not([data-pd-view="table"]) #member-list .gr-none .gr-l { border: 1px dashed var(--rule-strong); }
+:root:not([data-pd-view="table"]) #member-list .mc[data-col="att"] {
+  grid-column: 2; grid-row: 4; margin-top: var(--space-3); align-self: center;
+  display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 6px; padding-bottom: 6px;
+  font-size: 22px; line-height: 26px;
+}
+:root:not([data-pd-view="table"]) #member-list .mc[data-col="att"]::after {
+  content: "attendance"; order: 2; font: 400 var(--text-meta) / 18px var(--font-sans); color: var(--ink-2);
+}
+:root:not([data-pd-view="table"]) #member-list .mc[data-col="att"] i { order: 3; margin-left: 0; font-size: var(--text-label); }
+:root:not([data-pd-view="table"]) #member-list .mc[data-col="att"]::before { display: none; }
+:root:not([data-pd-view="table"]) #member-list .row .c-last { grid-column: 1 / -1; grid-row: 5; margin-top: var(--space-2); padding-right: 128px; line-height: 44px; }
+:root:not([data-pd-view="table"]) #member-list .row:not([data-last=""]) .c-last::before { content: "Last recorded vote\00a0"; }
+/* The other measures, one "label value" line each, when opened for the whole list. */
+:root:not([data-pd-view="table"]) #member-list .row .c-metric:not([data-col="att"]) { display: none; }
+:root:not([data-pd-view="table"]) #member-list.pd-all .row .c-metric:not([data-col="att"]) {
+  display: flex; grid-column: 1 / -1; align-items: baseline; gap: var(--space-2); padding: 3px 0;
+  border-top: 1px solid var(--rule-soft); font-size: var(--text-small);
+}
+:root:not([data-pd-view="table"]) #member-list .row .c-metric:not([data-col="att"])::after { order: -1; flex: 0 0 7rem; font-size: var(--text-meta); color: var(--ink-2); }
+:root:not([data-pd-view="table"]) #member-list .row .c-metric:not([data-col="att"])::before { display: none; }
+:root:not([data-pd-view="table"]) #member-list.pd-all .row .c-metric[data-col="cross"] { margin-top: var(--space-2); }
+:root:not([data-pd-view="table"]) #member-list .row .c-p4 { grid-column: 1 / -1; }
+:root:not([data-pd-view="table"]) #member-list .c-cmp { right: 0; bottom: var(--space-4); }
+:root:not([data-pd-view="table"]) #member-list .c-cmp button { min-height: 44px; padding: 0 var(--space-3); gap: 6px; font: 600 var(--text-small) / 1 var(--font-sans); }
+:root:not([data-pd-view="table"]) #member-list .c-cmp button::after { content: "Compare"; }
+:root:not([data-pd-view="table"]) #member-list .c-excl { top: var(--space-3); right: 0; }
+:root:not([data-pd-view="table"]) #member-list .c-excl button { width: 44px; height: 44px; font-size: 14px; }
+/* Opened measures push the compare button down the card, not over a line. */
+:root:not([data-pd-view="table"]) #member-list.pd-all .row { padding-bottom: 68px; }
+:root:not([data-pd-view="table"]) #member-list.pd-all .c-last { padding-right: 0; }
+
+/* ------------------------------------------------------------------------ table view
+   P10's table (AES-12), unchanged in behaviour: compare (left) and set-aside (right)
+   gutters reserved statically so the injected controls shift nothing (CLS). */
+:root[data-pd-view="table"] .pd-table { overflow-x: auto; }
+:root[data-pd-view="table"] #member-list { min-width: 1060px; }
+:root[data-pd-view="table"] #member-list .hrow,
+:root[data-pd-view="table"] #member-list .row { display: flex; align-items: stretch; position: relative; padding-left: 40px; padding-right: 36px; }
+:root[data-pd-view="table"] #member-list .cell { padding: 8px; }
+:root[data-pd-view="table"] #member-list .hrow { border-bottom: 1px solid var(--ink); }
+:root[data-pd-view="table"] #member-list .hrow .cell { padding-top: 10px; padding-bottom: 10px; }
+:root[data-pd-view="table"] #member-list .row { border-bottom: 1px solid var(--rule-soft); content-visibility: auto; contain-intrinsic-size: auto 44px; }
+:root[data-pd-view="table"] #member-list .row:hover { background: var(--sunk); }
+:root[data-pd-view="table"] #member-list .c-photo { display: none; }
+:root[data-pd-view="table"] #member-list .c-cmp,
+:root[data-pd-view="table"] #member-list .c-excl { top: 0; bottom: 0; }
+:root[data-pd-view="table"] #member-list .c-cmp { left: 0; width: 40px; border-right: 1px solid var(--rule-soft); }
+:root[data-pd-view="table"] #member-list .c-excl { right: 0; width: 36px; border-left: 1px solid var(--rule-soft); }
+:root[data-pd-view="table"] #member-list .hrow .c-cmp,
+:root[data-pd-view="table"] #member-list .hrow .c-excl { border-color: transparent; }
+:root[data-pd-view="table"] #member-list .c-cmp button,
+:root[data-pd-view="table"] #member-list .c-excl button { width: 32px; height: 32px; }
+:root[data-pd-view="table"] #member-list .c-name { flex: 1 1 170px; min-width: 170px; display: flex; flex-direction: column; justify-content: center; }
+:root[data-pd-view="table"] #member-list .c-name a { font-size: 15px; font-weight: 600; }
+:root[data-pd-view="table"] #member-list .c-seat { flex: 0 0 120px; display: flex; align-items: center; white-space: nowrap; font-size: var(--text-meta); color: var(--ink-2); }
+:root[data-pd-view="table"] #member-list .c-grade { flex: 0 0 56px; display: flex; align-items: center; }
+:root[data-pd-view="table"] #member-list .c-metric { flex: 0 0 92px; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; text-align: right; }
+:root[data-pd-view="table"] #member-list .hrow .c-metric { justify-content: flex-end; }
+:root[data-pd-view="table"] #member-list .c-last { flex: 0 0 112px; display: flex; align-items: center; justify-content: flex-end; text-align: right; }
+:root[data-pd-view="table"] #member-list .c-p4 { flex: 0 0 96px; display: flex; align-items: center; }
+
+/* D6 / AES-11: the phone. The SAME rows, re-laid: name and seat on the left, grade and
+   attendance on the right. The other measures open for the whole list (.pd-all). */
+@media (max-width: 767px) {
+  :root[data-pd-view="table"] .pd-table { overflow-x: visible; }
+  :root[data-pd-view="table"] #member-list { min-width: 0; }
+  :root[data-pd-view="table"] #member-list .row {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto auto; column-gap: var(--space-2);
+    align-items: center; padding-left: 44px; padding-right: 40px; contain-intrinsic-size: auto 72px;
+  }
+  :root[data-pd-view="table"] #member-list .c-cmp { width: 44px; }
+  :root[data-pd-view="table"] #member-list .c-excl { width: 40px; }
+  :root[data-pd-view="table"] #member-list .row .cell { padding: 6px 0; }
+  :root[data-pd-view="table"] #member-list .row .c-name { grid-column: 1; grid-row: 1; min-width: 0; padding-bottom: 0; }
+  :root[data-pd-view="table"] #member-list .row .c-name a { overflow-wrap: anywhere; }
+  :root[data-pd-view="table"] #member-list .row .c-seat { grid-column: 1; grid-row: 2; padding: 0; }
+  :root[data-pd-view="table"] #member-list .row .c-last { grid-column: 1; grid-row: 3; padding-top: 0; justify-content: flex-start; }
+  :root[data-pd-view="table"] #member-list .row:not([data-last=""]) .c-last::before { content: "Last vote\00a0"; }
+  :root[data-pd-view="table"] #member-list .row .c-grade { grid-column: 2; grid-row: 1 / span 3; }
+  :root[data-pd-view="table"] #member-list .row .c-metric[data-col="att"] { grid-column: 3; grid-row: 1 / span 3; min-width: 64px; }
+  :root[data-pd-view="table"] #member-list .row .c-metric:not([data-col="att"]) { display: none; }
+  :root[data-pd-view="table"] #member-list.pd-all .row .c-metric:not([data-col="att"]) {
+    display: flex; grid-column: 1 / -1; flex-direction: row; justify-content: flex-start;
+    align-items: baseline; gap: var(--space-2); padding: 2px 0; text-align: left;
+  }
+  :root[data-pd-view="table"] #member-list .row .c-metric:not([data-col="att"])::after { order: -1; min-width: 96px; font-size: var(--text-label); color: var(--ink-2); }
+  :root[data-pd-view="table"] #member-list .row .c-metric:not([data-col="att"])::before { display: none; }
+  :root[data-pd-view="table"] #member-list .row .c-p4 { grid-column: 1 / -1; }
+  /* Header: the sort controls wrap instead of sitting in table columns. */
+  :root[data-pd-view="table"] #member-list .hrow { flex-wrap: wrap; padding-left: 44px; padding-right: 40px; }
+  :root[data-pd-view="table"] #member-list .hrow .c-seat { display: none; }
+  :root[data-pd-view="table"] #member-list .hrow .c-name { flex: 1 1 auto; min-width: 0; }
+  :root[data-pd-view="table"] #member-list .hrow .c-grade,
+  :root[data-pd-view="table"] #member-list .hrow .c-metric,
+  :root[data-pd-view="table"] #member-list .hrow .c-last { flex: 0 0 auto; }
+  :root[data-pd-view="table"] #member-list .hrow .c-metric:not([data-col="att"]) { display: none; }
+  :root[data-pd-view="table"] #member-list.pd-all .hrow .c-metric:not([data-col="att"]) { display: flex; }
+  :root[data-pd-view="table"] #member-list .hrow .sub { display: none; }
+  /* Cards on a phone: the metrics hidden behind "Show every measure" also leave the
+     sort bar until opened. */
+  :root:not([data-pd-view="table"]) #member-list .hrow .c-metric:not([data-col="att"]) { display: none; }
+  :root:not([data-pd-view="table"]) #member-list.pd-all .hrow .c-metric:not([data-col="att"]) { display: flex; }
+}
+
+/* ------------------------------------------------- portraits credit, definitions, chart */
+.pd-credit { margin: var(--space-4) 0 0; max-width: var(--measure); font-size: var(--text-meta); line-height: 1.5; color: var(--ink-2); }
+.pd-defs { margin-top: var(--space-6); border-top: 1px solid var(--rule); padding-top: var(--space-4); }
+.pd-defs-grid { margin-top: var(--space-3); display: grid; gap: var(--space-3) var(--space-5); }
+@media (min-width: 768px) { .pd-defs-grid { grid-template-columns: 1fr 1fr; } }
+.pd-def { border-left: 2px solid var(--rule-strong); padding-left: var(--space-3); }
+.pd-def-k { font-size: var(--text-small); font-weight: 600; color: var(--ink); }
+.pd-def-k span { font-weight: 400; color: var(--ink-2); }
+.pd-def p { margin: 2px 0 0; font-size: var(--text-meta); line-height: 1.5; color: var(--ink-2); }
+.pd-dist { margin-top: var(--space-6); border-top: 2px solid var(--ink); padding-top: var(--space-4); }
+.pd-dist-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
+.pd-dist-n { font-size: var(--text-meta); color: var(--ink-2); }
+.pd-hist { margin-top: var(--space-4); }
+.pd-legend { margin-top: var(--space-4); }
+.pd-explain { margin-top: var(--space-4); }
+.pd-topics { margin: var(--space-6) 0 0; max-width: var(--measure); font-size: var(--text-small); line-height: 1.55; color: var(--ink-2); }
+
+/* ------------------------------------------------------------------------- /compare
+   P10 (c) rules, moved from pages/compare.astro (global: the island renders after load),
+   on the §4 tokens, plus the V4 portrait and the copy-link control. */
+.cmp-crumb { margin: 0 0 var(--space-2); font-size: var(--text-small); color: var(--ink-2); }
+.cmp-intro { margin: var(--space-2) 0 0; max-width: 60ch; font-size: var(--text-body); line-height: 1.5; color: var(--ink-2); }
+.cmp-picker { margin-top: var(--space-5); max-width: 420px; }
+.cmp-picker .ui-select-wrap { max-width: none; }
+.cmp-empty { margin-top: var(--space-5); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: var(--space-4) 0; max-width: var(--measure); font-size: 15px; line-height: 1.6; color: var(--ink-2); }
+.cmp-note { margin: var(--space-3) 0 0; max-width: var(--measure); font-size: var(--text-meta); line-height: 1.5; color: var(--ink-2); }
+.cmp-slot { margin-top: var(--space-5); }
+.cmp { margin-top: var(--space-4); }
+
+.cmp-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
+.cmp-chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.cmp-chip { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; padding: 0 0 0 var(--space-3); border: 1px solid var(--rule-strong); border-radius: 2px; background: var(--surface); font-size: var(--text-small); color: var(--ink); }
+.cmp-x { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 42px; color: var(--ink-2); background: none; border: 0; cursor: pointer; }
+.cmp-x:hover { color: var(--ink); }
+.cmp-more { font-size: var(--text-small); color: var(--ink-2); }
+.cmp-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; flex: none; }
+.cmp-share { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-3); }
+
+/* AES-30: summaries stack on a phone; wider screens put them in a row. */
+.cmp-cards { margin-top: var(--space-4); display: grid; gap: 0 var(--space-6); border-top: 2px solid var(--ink); }
+@media (min-width: 768px) { .cmp-cards { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); } }
+.cmp-card { border-bottom: 1px solid var(--rule); padding: var(--space-4) 0; min-width: 0; }
+.cmp-who { display: grid; grid-template-columns: 64px minmax(0, 1fr); column-gap: var(--space-3); align-items: start; }
+.cmp-photo { display: block; width: 64px; height: 78px; object-fit: cover; border-radius: 2px; background: var(--sunk); }
+.cmp-initials { display: flex; align-items: center; justify-content: center; font: 600 22px/1 var(--font-serif); color: var(--ink-3); }
+.cmp-name { font: 600 20px/1.2 var(--font-serif); color: var(--ink); overflow-wrap: anywhere; }
+.cmp-seat { margin-top: var(--space-1); display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-small); color: var(--ink-2); }
+.cmp-grade { margin-top: var(--space-3); }
+.cmp-grade-row { display: flex; align-items: center; gap: var(--space-3); }
+.cmp-letter { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 2px; font: 700 26px/1 var(--font-sans); color: var(--on-grade); }
+.cmp-rate { font: 600 28px/1 var(--font-sans); font-variant-numeric: tabular-nums lining-nums; color: var(--ink); }
+.cmp-label { margin-top: var(--space-2); font-size: 15px; font-weight: 500; color: var(--ink); }
+.cmp-fact { margin-top: var(--space-1); font-size: var(--text-small); line-height: 1.5; color: var(--ink-2); }
+.cmp-open { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--text-small); }
+.cmp-credit { margin: var(--space-3) 0 0; font-size: var(--text-meta); line-height: 1.5; color: var(--ink-2); }
+
+.cmp-sec { margin-top: var(--space-6); border-top: 2px solid var(--ink); padding-top: var(--space-3); }
+.cmp-h2 { margin: 0; font: 600 var(--text-section) / var(--lh-section) var(--font-serif); color: var(--ink); }
+.cmp-axis { margin-top: var(--space-4); display: grid; gap: var(--space-3); }
+.cmp-axis-row { display: grid; grid-template-columns: minmax(0, 9rem) minmax(0, 1fr) 3.5rem; align-items: center; gap: var(--space-3); }
+.cmp-axis-name { font-size: var(--text-small); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cmp-track { position: relative; display: block; height: 16px; background: var(--track); }
+.cmp-tick { position: absolute; top: 0; width: 1px; height: 16px; background: var(--ink-2); }
+.cmp-mark { position: absolute; top: 50%; width: 12px; height: 12px; border-radius: 50%; transform: translate(-50%, -50%); box-shadow: 0 0 0 2px var(--canvas); }
+.cmp-axis-v { text-align: right; font-size: var(--text-small); font-weight: 600; font-variant-numeric: tabular-nums lining-nums; color: var(--ink); }
+
+.cmp-measures { margin-top: var(--space-4); display: grid; gap: var(--space-4) var(--space-6); }
+@media (min-width: 900px) { .cmp-measures { grid-template-columns: 1fr 1fr; } }
+.cmp-measure { border-top: 1px solid var(--rule); padding-top: var(--space-2); min-width: 0; }
+.cmp-measure-k { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2); font-size: 15px; font-weight: 600; color: var(--ink); }
+.cmp-scale { font-size: var(--text-meta); font-weight: 400; color: var(--ink-2); }
+.cmp-mrow { margin-top: var(--space-2); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px var(--space-3); align-items: baseline; }
+.cmp-mname { font-size: var(--text-small); color: var(--ink-2); overflow-wrap: anywhere; }
+.cmp-mval { font-size: var(--text-small); font-weight: 600; font-variant-numeric: tabular-nums lining-nums; color: var(--ink); text-align: right; white-space: nowrap; }
+.cmp-frac { margin-left: 6px; font-size: 12px; font-weight: 400; color: var(--ink-2); }
+.cmp-mbar { grid-column: 1 / -1; display: block; height: 6px; background: var(--track); }
+.cmp-mbar > span { display: block; height: 6px; }

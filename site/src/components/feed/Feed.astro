@@ -1,0 +1,168 @@
+---
+// The chronological feed (IMPLEMENTATIONv4.md §3.2 D, S-12; prompt §6 D; WP-4): days
+// newest first, each day's stories in the fixed order of lib/v4/feed.ts, with filters
+// (All, House, Senate, Passed, Failed, Major votes, Nominations, Procedural) and the
+// period views (the record's latest day, the day before, 7 days, dates).
+//
+// Modes:
+//   home   the homepage's section D. Featured and standard stories, and every recorded
+//          procedural vote, in full. A day with more than HOME_STANDARD measures
+//          decided without a recorded vote lists the first of them (fixed order) and
+//          links to the rest on /congress; floor steps on other measures are counted
+//          and linked. Nothing is dropped: every count links to its rows.
+//   full   /congress: every story of the record's latest 7 days.
+//   month  /congress/<month>: every story in the month, and the measures introduced
+//          each day.
+// With JavaScript off, everything rendered is visible and the controls stay hidden. With
+// it on, a one-line inline script shows the controls as the page is parsed, before the
+// stories below them are painted, so nothing moves when the feed script arrives
+// (layout shift, §8.4).
+import type { FeedDay, FeedWindow } from "../../lib/v4/feed";
+import { formatDate, formatMonthDay, billLabel } from "../../lib/display";
+import FeedStory from "./FeedStory.astro";
+
+interface Props {
+  days: FeedDay[];
+  mode: "home" | "full" | "month";
+  windows?: FeedWindow[];
+  /** The window key pressed at load. Its rows are the ones rendered. */
+  defaultWindow?: FeedWindow["key"];
+  /** Read ?chamber=&show=&from=&to= (the scoreboard's and history's links). */
+  urlParams?: boolean;
+  /** Offer a date-range form bounded by these dates. */
+  range?: { min: string; max: string };
+  /** The first and last dates this page carries (defaults to `range`). A URL range
+   *  reaching outside them is cut to them, and the page links to where the rest is. */
+  bounds?: { min: string; max: string };
+  headingLevel?: 3 | 4;
+}
+const { days, mode, windows = [], defaultWindow, urlParams = false, range, bounds = range, headingLevel = 3 } = Astro.props;
+const HOME_STANDARD = 4;
+const WEEKDAY = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const weekday = (iso: string) => WEEKDAY[new Date(`${iso}T00:00:00Z`).getUTCDay()];
+const H = headingLevel === 3 ? "h3" : "h4";
+const storyLevel = headingLevel === 3 ? 4 : 4;
+const monthOf = (iso: string) => iso.slice(0, 7);
+const n = (x: number) => x.toLocaleString("en-US");
+
+const SHOWS: [string, string][] = [
+  ["all", "All"], ["house", "House"], ["senate", "Senate"], ["passed", "Passed"],
+  ["failed", "Failed"], ["major", "Major votes"], ["nominations", "Nominations"], ["procedural", "Procedural"],
+];
+const winLabel = (w: FeedWindow) =>
+  w.key === "7" ? "Last 7 days" : formatMonthDay(w.from);
+---
+<div class="fd" data-fd data-fd-mode={mode} data-fd-url={urlParams ? "" : undefined}
+  data-fd-min={urlParams ? bounds?.min : undefined} data-fd-max={urlParams ? bounds?.max : undefined}>
+  <div class="fd-controls" data-fd-controls hidden>
+    <div class="fd-chips" role="group" aria-label="Show">
+      {SHOWS.map(([k, label]) => (
+        <button type="button" class="fd-chip" data-fd-show={k} aria-pressed={k === "all" ? "true" : "false"}>{label}</button>
+      ))}
+    </div>
+    {windows.length > 0 && (
+      <div class="fd-chips fd-wins" role="group" aria-label="Period">
+        {windows.map((w) => (
+          <button type="button" class="fd-chip" data-fd-win={w.key} data-from={w.from} data-to={w.to}
+            data-default={w.key === defaultWindow ? "" : undefined}
+            aria-pressed={w.key === defaultWindow ? "true" : "false"}>
+            {(w.key === "d0" || w.key === "d1") ? <span data-rel-day={w.from}>{winLabel(w)}</span> : winLabel(w)}
+          </button>
+        ))}
+        {mode === "home" && <a class="fd-chip fd-chip-link" href="/congress#months">Pick a month</a>}
+      </div>
+    )}
+    {range && (
+      <form class="fd-range" data-fd-range>
+        <label>From <input type="date" name="from" min={range.min} max={range.max} value={range.min} data-fd-from /></label>
+        <label>To <input type="date" name="to" min={range.min} max={range.max} value={range.max} data-fd-to /></label>
+        <button type="submit" class="fd-chip">Show these dates</button>
+      </form>
+    )}
+    <p class="fd-status" aria-live="polite"><span data-fd-status></span> <button type="button" class="fd-reset" data-fd-reset>Show everything</button></p>
+    <p class="fd-elsewhere" data-fd-elsewhere hidden></p>
+  </div>
+  <script is:inline>document.currentScript.previousElementSibling.hidden = false;</script>
+
+  <p class="fd-empty" data-fd-empty hidden>Nothing in the record matches this view.</p>
+
+  {days.length === 0 && <p class="fd-empty">No floor action or recorded vote is in the record for these dates.</p>}
+
+  {days.map((day) => {
+    const featured = day.stories.filter((s) => s.weight === "featured");
+    const standard = day.stories.filter((s) => s.weight === "standard");
+    const votes = day.stories.filter((s) => s.weight === "compact" && s.items.some((i) => i.roll));
+    const steps = day.stories.filter((s) => s.weight === "compact" && !s.items.some((i) => i.roll));
+    const shownStandard = mode === "home" ? standard.slice(0, HOME_STANDARD) : standard;
+    const moreStandard = standard.length - shownStandard.length;
+    const dayHref = `/congress/${monthOf(day.date)}#d-${day.date}`;
+    const fullHref = mode === "home" ? `/congress#d-${day.date}` : dayHref;
+    return (
+      <section class="fd-day" data-fd-day={day.date} id={mode === "home" ? undefined : `d-${day.date}`} aria-labelledby={`fdh-${mode}-${day.date}`}>
+        <header class="fd-day-head">
+          <H class="fd-day-h" id={`fdh-${mode}-${day.date}`}>
+            <span class="fd-day-wd" data-rel-day={day.date}>{weekday(day.date)}</span>
+            <span class="fd-day-date tabular-nums">{formatDate(day.date)}</span>
+          </H>
+        </header>
+
+        {featured.length > 0 && (
+          <ol class="fd-list fd-featured" data-fd-group="featured">
+            {featured.map((s) => <FeedStory story={s} level={storyLevel} />)}
+          </ol>
+        )}
+
+        {shownStandard.length > 0 && (
+          <div class="fd-group" data-fd-group="standard">
+            <p class="fd-group-h ui-label">Decided without a recorded vote</p>
+            <ol class="fd-list fd-standard">
+              {shownStandard.map((s) => <FeedStory story={s} level={storyLevel} />)}
+            </ol>
+          </div>
+        )}
+        {moreStandard > 0 && (
+          <p class="fd-more" data-fd-extra>
+            <a href={fullHref} class="ui-link">{n(moreStandard)} more {moreStandard === 1 ? "measure" : "measures"} passed or failed without a recorded vote this day</a>
+          </p>
+        )}
+
+        {(votes.length > 0 || (mode !== "home" && steps.length > 0)) && (
+          <div class="fd-group fd-proc" data-fd-group="procedural">
+            <p class="fd-group-h ui-label">Procedural votes and other floor steps</p>
+            <ol class="fd-list fd-compact">
+              {votes.map((s) => <FeedStory story={s} />)}
+              {mode !== "home" && steps.map((s) => <FeedStory story={s} />)}
+            </ol>
+          </div>
+        )}
+        {mode === "home" && steps.length > 0 && (
+          <p class="fd-more" data-fd-extra>
+            <a href={fullHref} class="ui-link">Floor steps on {n(steps.length)} other {steps.length === 1 ? "measure" : "measures"}</a>
+          </p>
+        )}
+
+        {day.introduced.length > 0 && (
+          mode === "month" ? (
+            <details class="fd-intro" data-fd-extra>
+              <summary>{n(day.introduced.length)} {day.introduced.length === 1 ? "bill or resolution" : "bills and resolutions"} introduced</summary>
+              <ul class="fd-intro-list">
+                {day.introduced.map((b) => (
+                  <li><a href={b.has_page ? `/b/${b.bill_id}` : b.source_url} rel={b.has_page ? undefined : "nofollow"} class="ui-link tabular-nums">{billLabel(b.bill_id)}</a></li>
+                ))}
+              </ul>
+            </details>
+          ) : (
+            <p class="fd-more" data-fd-extra>
+              <a href={dayHref} class="ui-link">{n(day.introduced.length)} {day.introduced.length === 1 ? "bill or resolution" : "bills and resolutions"} introduced</a>
+            </p>
+          )
+        )}
+      </section>
+    );
+  })}
+</div>
+
+<script>
+  import { initFeed } from "./feed-client";
+  document.querySelectorAll<HTMLElement>("[data-fd]").forEach(initFeed);
+</script>

@@ -1,0 +1,37 @@
+---
+// The appearance switch (IMPLEMENTATIONv4.md §4.2, §7.3 WP-6). Three choices: Match my
+// device (the default; nothing stored), Light, Dark. Light or Dark is stored in
+// localStorage under THEME_STORAGE_KEY (lib/v4/theme.ts) when the reader picks it, and
+// "Match my device" deletes it: clearing is one click. Listed on /privacy.
+//
+// A stored choice is applied before the page paints by THEME_BOOT, which Layout.astro
+// runs first thing in <head>: a classic script lower down waits for the stylesheet and
+// lets the browser paint a half-built page (the §8.4 CLS failure on /congress/upcoming).
+//
+// The switch is in the layout from the first paint, so the header never moves when the
+// script arrives. Without JavaScript it could not work, so the <noscript> rule hides it
+// and the page follows the system.
+import { THEME_CHOICES } from "../../lib/v4/theme";
+---
+<noscript><style>[data-theme-switch]{display:none}</style></noscript>
+<div class="rp-theme" data-theme-switch>
+  <button type="button" class="rp-hdr-btn rp-theme-btn" aria-expanded="false" aria-controls="rp-theme-panel" data-theme-toggle>
+    <svg class="rp-theme-icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.9" />
+      <path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor" />
+    </svg>
+    <span class="rp-hdr-btn-text">Appearance</span>
+  </button>
+  <div class="rp-pop rp-theme-pop" id="rp-theme-panel" data-theme-panel hidden>
+    <p class="ui-label rp-pop-h" id="rp-theme-h">Appearance</p>
+    <div class="rp-theme-opts" role="group" aria-labelledby="rp-theme-h">
+      {THEME_CHOICES.map((c) => (
+        <button type="button" class="rp-theme-opt" aria-pressed="false" data-theme-choice={c.value}>{c.label}</button>
+      ))}
+    </div>
+    <p class="rp-pop-note">
+      Light or Dark is kept in this browser so the next page opens the same way. Match my
+      device removes it. <a href="/privacy#on-this-device">What is stored</a>
+    </p>
+  </div>
+</div>

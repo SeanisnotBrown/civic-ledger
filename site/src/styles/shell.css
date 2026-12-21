@@ -1,0 +1,565 @@
+/* ===================================================================================
+   SHELL, V4 (WP-1; components/Layout.astro and components/shell/). IMPLEMENTATIONv4.md
+   §4.1 (navy for masthead and footer), §4.6 (header heights, bottom navigation, tap
+   targets, focus). Mobile first. Class names the flag-on suite and the P10 checks read
+   are kept: .shell-bar, .shell-wordmark, .shell-wide, .shell-menu, .shell-drop,
+   .shell-account.
+   =================================================================================== */
+@layer components {
+  /* ---- skip link ---- */
+  .shell-skip {
+    position: absolute;
+    left: var(--space-2);
+    top: -100px;
+    z-index: 60;
+    padding: var(--space-3) var(--space-4);
+    background: var(--surface);
+    color: var(--ink);
+    font-weight: 600;
+    border: 2px solid var(--accent);
+    border-radius: 2px;
+  }
+  .shell-skip:focus {
+    top: var(--space-2);
+  }
+
+  /* ---- masthead ---- */
+  .shell-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    height: var(--header-h);
+    background: var(--navy);
+    color: var(--on-navy);
+    border-bottom: 1px solid var(--navy-2);
+    transition: transform var(--dur-ui-slow) var(--ease);
+  }
+  /* The accent ledger rule along the masthead's top edge. */
+  .shell-header::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: var(--on-navy-accent);
+  }
+  .shell-bar {
+    position: relative;
+    max-width: var(--width-page);
+    height: 100%;
+    margin: 0 auto;
+    padding: 0 var(--gutter);
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    transition: transform var(--dur-ui-slow) var(--ease);
+  }
+  /* Compact (§4.6: 48 px after 80 px of scroll, from 768 px). A transform, so the
+     header's box and everything below it stay put. */
+  @media (min-width: 768px) {
+    .shell-header[data-compact] {
+      transform: translateY(-16px);
+    }
+    .shell-header[data-compact] .shell-bar {
+      transform: translateY(8px);
+    }
+  }
+  .shell-sentinel {
+    position: absolute;
+    top: 80px;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+  }
+
+  .shell-wordmark {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 44px;
+    margin-right: auto;
+    font-family: var(--font-serif);
+    font-weight: 600;
+    font-size: 20px;
+    letter-spacing: -0.012em;
+    line-height: 1;
+    color: var(--on-navy);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .shell-mark {
+    flex: none;
+    color: var(--on-navy-2);
+  }
+  .shell-mark-accent {
+    stroke: var(--on-navy-accent);
+  }
+
+  .shell-nav {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    order: 3;
+  }
+  .shell-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* wide navigation, from 1024 px */
+  .shell-wide {
+    display: none;
+  }
+  .shell-wide a,
+  .shell-wide .shell-reserved {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    height: 44px;
+    padding: 0 2px;
+    font: 600 15px/1 var(--font-sans);
+    letter-spacing: 0.005em;
+    color: var(--on-navy-2);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .shell-wide a::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 4px;
+    height: 3px;
+    background: transparent;
+    transition: background-color var(--dur-ui) var(--ease);
+  }
+  .shell-wide a:hover {
+    color: var(--on-navy);
+  }
+  .shell-wide a[aria-current="page"] {
+    color: var(--on-navy);
+  }
+  .shell-wide a[aria-current="page"]::after {
+    background: var(--on-navy-accent);
+  }
+  .shell-header :focus-visible {
+    outline-color: var(--on-navy-accent);
+  }
+
+  /* phone and tablet menu: a disclosure, so the links exist with JavaScript off */
+  .shell-menu > summary {
+    list-style: none;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    padding: 0 var(--space-3);
+    font: 600 15px/1 var(--font-sans);
+    color: var(--on-navy);
+    border: 1px solid var(--on-navy-2);
+    border-radius: 2px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .shell-menu > summary::-webkit-details-marker {
+    display: none;
+  }
+  .shell-menu[open] > summary {
+    background: var(--on-navy);
+    color: var(--navy);
+  }
+  .shell-burger {
+    width: 16px;
+    height: 12px;
+    flex: none;
+    background:
+      linear-gradient(currentColor, currentColor) 0 0 / 100% 2px no-repeat,
+      linear-gradient(currentColor, currentColor) 0 5px / 100% 2px no-repeat,
+      linear-gradient(currentColor, currentColor) 0 10px / 100% 2px no-repeat;
+  }
+  .shell-drop {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    max-height: calc(100vh - var(--header-h) - var(--bottom-nav-h));
+    overflow-y: auto;
+    background: var(--surface);
+    color: var(--ink);
+    border-bottom: 2px solid var(--ink);
+    padding: var(--space-2) 0 var(--space-3);
+    box-shadow: var(--shadow-pop);
+  }
+  .shell-drop a,
+  .shell-drop .shell-reserved {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 var(--gutter);
+    font: 600 17px/1.2 var(--font-sans);
+    color: var(--ink);
+    text-decoration: none;
+    border-left: 3px solid transparent;
+  }
+  .shell-drop a[aria-current="page"] {
+    border-left-color: var(--accent);
+    background: var(--accent-tint);
+  }
+  .shell-drop .shell-drop-reps a {
+    gap: var(--space-2);
+    color: var(--accent);
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: var(--space-2);
+  }
+  .shell-drop-secondary {
+    margin: var(--space-2) var(--gutter) 0;
+    padding-top: var(--space-2);
+    border-top: 1px solid var(--rule);
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--space-5);
+  }
+  .shell-drop .shell-drop-secondary a {
+    padding: 0;
+    min-height: 44px;
+    border-left: 0;
+    font: 400 15px/1.2 var(--font-sans);
+    color: var(--ink-2);
+    text-decoration: underline;
+    text-decoration-color: var(--rule-strong);
+    text-underline-offset: 3px;
+  }
+  .shell-drop .shell-sep {
+    border-top: 1px solid var(--rule);
+    margin: var(--space-2) var(--gutter);
+  }
+
+  /* header search field (mount: components/search/HeaderSearch.astro), from 1280 px */
+  .shell-search {
+    display: none;
+    position: relative;
+    align-items: center;
+  }
+  .shell-search-icon {
+    position: absolute;
+    left: 10px;
+    color: var(--on-navy-2);
+    pointer-events: none;
+  }
+  .shell-search-input {
+    width: 200px;
+    height: 36px;
+    padding: 0 10px 0 34px;
+    font: 400 15px/1 var(--font-sans);
+    color: var(--on-navy);
+    background: var(--navy-2);
+    border: 1px solid var(--on-navy-2);
+    border-radius: 2px;
+    transition: width var(--dur-ui) var(--ease), background-color var(--dur-ui) var(--ease);
+  }
+  .shell-search-input::placeholder {
+    color: var(--on-navy-2);
+    opacity: 1;
+  }
+  .shell-search-input:focus {
+    width: 260px;
+    background: var(--surface);
+    color: var(--ink);
+    outline: 2px solid var(--on-navy-accent);
+    outline-offset: 2px;
+  }
+  .shell-search-input:focus + .shell-search-icon,
+  .shell-search:focus-within .shell-search-icon {
+    color: var(--ink-3);
+  }
+
+  /* Find my representatives (mount: components/reps/HeaderReps.astro) */
+  .shell-reps {
+    order: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 10px;
+    font: 600 14px/1 var(--font-sans);
+    color: var(--on-navy);
+    text-decoration: none;
+    white-space: nowrap;
+    border-radius: 2px;
+  }
+  .shell-reps-icon {
+    flex: none;
+    color: var(--on-navy-accent);
+  }
+  .shell-reps:hover {
+    background: var(--navy-2);
+  }
+  /* On a phone the words are visually hidden; they stay the link's accessible name. */
+  .shell-reps-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  /* Reserved, flag-only places (Phases 7, 8, 11). */
+  .shell-reserved {
+    color: var(--on-navy-2) !important;
+  }
+  .shell-account {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 10px;
+    font: 600 14px/1 var(--font-sans);
+    color: var(--on-navy-2);
+    border: 1.5px dashed var(--on-navy-2);
+    border-radius: 2px;
+  }
+  .shell-account-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .shell-person {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    background:
+      radial-gradient(circle 3.5px at 8px 4px, var(--on-navy-2) 3px, transparent 3.5px),
+      radial-gradient(7px 7px at 8px 17px, var(--on-navy-2) 92%, transparent 100%);
+  }
+
+  @media (min-width: 768px) {
+    .shell-bar {
+      gap: var(--space-4);
+    }
+    .shell-wordmark {
+      font-size: 23px;
+      gap: 10px;
+    }
+    /* The one action the header carries (S-10): filled, so it reads as the way in. */
+    .shell-reps {
+      background: var(--on-navy-accent);
+      color: var(--navy);
+    }
+    .shell-reps:hover {
+      background: var(--on-navy);
+    }
+    .shell-reps .shell-reps-icon {
+      color: var(--navy);
+    }
+    .shell-reps-text {
+      position: static;
+      width: auto;
+      height: auto;
+      overflow: visible;
+      clip: auto;
+    }
+  }
+  @media (min-width: 1024px) {
+    .shell-bar {
+      gap: var(--space-5);
+    }
+    .shell-wide {
+      display: flex;
+      gap: 18px;
+    }
+    .shell-menu {
+      display: none;
+    }
+    .shell-wordmark {
+      margin-right: var(--space-2);
+    }
+    .shell-nav {
+      margin-right: auto;
+      order: 0;
+    }
+    .shell-reps {
+      order: 0;
+    }
+    .shell-account-text {
+      position: static;
+      width: auto;
+      height: auto;
+      overflow: visible;
+      clip: auto;
+    }
+  }
+  @media (min-width: 1280px) {
+    .shell-wide {
+      gap: var(--space-5);
+    }
+    .shell-wide li[data-nav="search"] {
+      display: none;
+    }
+    .shell-search {
+      display: flex;
+    }
+  }
+
+  /* ---- page: the footer sits at the bottom of a short page ---- */
+  body {
+    display: flex;
+    flex-direction: column;
+  }
+  .shell-main {
+    flex: 1 0 auto;
+    width: 100%;
+    max-width: var(--width-page);
+    margin: 0 auto;
+    padding: var(--space-6) var(--gutter) var(--space-7);
+  }
+  @media (min-width: 768px) {
+    .shell-main {
+      padding-top: var(--space-7);
+      padding-bottom: var(--space-8);
+    }
+  }
+
+  /* ---- phone bottom navigation (under 768 px) ---- */
+  .shell-bottom {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 45;
+    background: var(--surface);
+    border-top: 1px solid var(--rule-strong);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .shell-bottom ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    height: var(--bottom-nav-h);
+  }
+  .shell-bottom a {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    height: 100%;
+    min-height: 44px;
+    font: 600 12px/1 var(--font-sans);
+    letter-spacing: 0.01em;
+    color: var(--ink-3);
+    text-decoration: none;
+  }
+  .shell-bottom a[aria-current="page"] {
+    color: var(--ink);
+  }
+  .shell-bottom a[aria-current="page"]::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 22%;
+    right: 22%;
+    height: 3px;
+    background: var(--accent);
+  }
+  .shell-bottom a[aria-current="page"] svg {
+    color: var(--accent);
+  }
+  /* The page reserves the bar's height, so nothing sits under it. */
+  body {
+    padding-bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px));
+  }
+  @media (min-width: 768px) {
+    .shell-bottom {
+      display: none;
+    }
+    body {
+      padding-bottom: 0;
+    }
+  }
+
+  /* ---- footer ---- */
+  .shell-footer {
+    background: var(--navy);
+    color: var(--on-navy-2);
+    border-top: 3px solid var(--on-navy-accent);
+  }
+  .shell-footer-in {
+    max-width: var(--width-page);
+    margin: 0 auto;
+    padding: var(--space-6) var(--gutter) var(--space-7);
+    display: grid;
+    gap: var(--space-6);
+    font-size: var(--text-small);
+    line-height: 1.5;
+  }
+  .shell-footer-wordmark {
+    margin: 0;
+    font-size: 22px;
+  }
+  .shell-footer-data {
+    margin-top: var(--space-3);
+  }
+  .shell-footer-data p {
+    margin: 0 0 var(--space-1);
+    max-width: 60ch;
+    color: var(--on-navy-2);
+  }
+  .shell-footer-nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5);
+  }
+  .shell-footer-h {
+    margin: 0 0 var(--space-2);
+    font: 600 var(--text-label) / 16px var(--font-sans);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--on-navy-2);
+  }
+  .shell-footer-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 15px;
+    color: var(--on-navy);
+    text-decoration: underline;
+    text-decoration-color: var(--on-navy-2);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  .shell-footer-nav a:hover {
+    color: var(--on-navy-accent);
+    text-decoration-color: currentColor;
+  }
+  .shell-footer :focus-visible {
+    outline-color: var(--on-navy-accent);
+  }
+  @media (min-width: 768px) {
+    .shell-footer-nav {
+      grid-template-columns: 1fr;
+      gap: var(--space-4);
+    }
+    .shell-footer-nav ul {
+      display: flex;
+      flex-wrap: wrap;
+      column-gap: var(--space-5);
+    }
+    .shell-footer-in {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      padding-top: var(--space-7);
+      padding-bottom: var(--space-8);
+    }
+  }
+}

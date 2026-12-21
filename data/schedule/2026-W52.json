@@ -1,0 +1,124 @@
+{
+  "fetched_at": "2026-12-17T21:34:24.432397+00:00",
+  "house_floor_log": {
+    "adjourn_to_meet_text": "Mr. Arrington asked unanimous consent That, when the House adjourns on Thursday, December 17, 2026, it adjourn to meet at 9:00 a.m. on Monday, December, 21, 2026. Agreed to without objection.",
+    "convened_at": "2026-12-17T09:00:00-05:00",
+    "convened_text": "The House convened, starting a new legislative day.",
+    "fetched_at": "2026-12-17T21:34:24.731306+00:00",
+    "legislative_day": "2026-12-17",
+    "next_convenes_at": "2026-12-21T09:00:00-05:00",
+    "source_publisher": "Clerk of the House",
+    "source_url": "https://clerk.house.gov/floor/20261217.xml"
+  },
+  "items": [
+    {
+      "bill_ids": [],
+      "category": null,
+      "chamber": "senate",
+      "committee": null,
+      "ends_on": "2026-12-31",
+      "fetched_at": "2026-12-17T21:34:25.085319+00:00",
+      "id": "senate-ns-2026-12-21",
+      "kind": "non_session",
+      "location": null,
+      "measure": null,
+      "meeting_type": null,
+      "source_publisher": "U.S. Senate",
+      "source_url": "https://www.senate.gov/legislative/2026_schedule.xml",
+      "starts_at": "2026-12-21",
+      "status": "tentative",
+      "status_note": null,
+      "status_source_text": "Tentative 2026 Legislative Schedule",
+      "title_official": "State Work Period (Christmas Day - Dec 25)",
+      "week_of": "2026-12-21"
+    },
+    {
+      "bill_ids": [],
+      "category": null,
+      "chamber": "house",
+      "committee": null,
+      "ends_on": null,
+      "fetched_at": "2026-12-17T21:44:21.807778+00:00",
+      "id": "cm-house-119644",
+      "kind": "committee",
+      "location": "2318 Rayburn House Office Building",
+      "measure": null,
+      "meeting_type": "Hearing",
+      "source_publisher": "Library of Congress (congress.gov)",
+      "source_url": "https://www.congress.gov/event/119th-Congress/house-event/119644",
+      "starts_at": "2026-12-23T10:00:00-05:00",
+      "status": "confirmed",
+      "status_note": null,
+      "status_source_text": "Scheduled",
+      "title_official": "The Next Generation of Weather Satellites: Optimizing America's Orbital Architecture",
+      "week_of": "2026-12-21"
+    }
+  ],
+  "quarantined": [],
+  "sources": [
+    {
+      "fetched_at": "2026-12-17T21:34:24.432397+00:00",
+      "items": 55,
+      "key": "house-weekly-2026-12-14",
+      "outcome": "read",
+      "publisher": "Clerk of the House",
+      "url": "https://docs.house.gov/floor/Download.aspx?file=/billsthisweek/20261214/20261214.xml"
+    },
+    {
+      "fetched_at": "2026-12-17T21:44:17.589479+00:00",
+      "items": 0,
+      "key": "house-weekly-2026-12-21",
+      "outcome": "not_published",
+      "publisher": "Clerk of the House",
+      "url": "https://docs.house.gov/floor/Download.aspx?file=/billsthisweek/20261221/20261221.xml"
+    },
+    {
+      "fetched_at": "2026-12-17T21:34:24.731306+00:00",
+      "items": 0,
+      "key": "house-floor-log",
+      "outcome": "read",
+      "publisher": "Clerk of the House",
+      "url": "https://clerk.house.gov/floor/20261217.xml"
+    },
+    {
+      "fetched_at": "2026-12-17T21:34:25.085319+00:00",
+      "items": 1,
+      "key": "senate-schedule-2026",
+      "outcome": "read",
+      "publisher": "U.S. Senate",
+      "url": "https://www.senate.gov/legislative/2026_schedule.xml"
+    },
+    {
+      "fetched_at": "2026-12-17T21:35:20.919447+00:00",
+      "items": 8,
+      "key": "committee-meetings-house",
+      "outcome": "read",
+      "publisher": "Library of Congress (congress.gov)",
+      "url": "https://api.congress.gov/v3/committee-meeting/119/house"
+    },
+    {
+      "fetched_at": "2026-12-17T21:35:20.919447+00:00",
+      "items": 12,
+      "key": "committee-meetings-senate",
+      "outcome": "read",
+      "publisher": "Library of Congress (congress.gov)",
+      "url": "https://api.congress.gov/v3/committee-meeting/119/senate"
+    },
+    {
+      "fetched_at": "2026-12-17T21:34:26.105975+00:00",
+      "items": 1,
+      "key": "senate-hearings",
+      "outcome": "read",
+      "publisher": "U.S. Senate",
+      "url": "https://www.senate.gov/general/committee_schedules/hearings.xml"
+    }
+  ],
+  "unmapped_statuses": [],
+  "week": "2026-W52",
+  "window": {
+    "as_of": "2026-12-17",
+    "end": "2026-12-27",
+    "next_week": "2026-12-21",
+    "this_week": "2026-12-14"
+  }
+}

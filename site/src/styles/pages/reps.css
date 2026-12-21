@@ -1,0 +1,585 @@
+/* Your representatives (homepage section F), the header's personal controls (appearance
+   switch, saved-representatives panel) and the "how your representatives voted" lines
+   (WP-6). IMPLEMENTATIONv4.md §3.2 F, §4, §7.3. Tokens only, both themes. Hairlines and
+   type, no boxes around content; a border only where a control needs one (§4.6). */
+@layer components {
+  /* A class in the cascade must never outrank [hidden] (D73). */
+  .rp [hidden],
+  .rp-hdr [hidden],
+  .rp-vl[hidden],
+  [data-reps-vote][hidden] {
+    display: none !important;
+  }
+
+  /* ---- Section F ---- */
+  .rp {
+    margin-top: var(--space-7);
+  }
+  .rp-head {
+    border-top: 2px solid var(--ink);
+    padding-top: var(--space-3);
+  }
+  .rp-h {
+    margin: var(--space-1) 0 0;
+    font: 600 var(--text-section) / var(--lh-section) var(--font-serif);
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  .rp-sub {
+    margin: var(--space-2) 0 0;
+    max-width: 62ch;
+    font-size: var(--text-body);
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+  .rp-grid {
+    display: grid;
+    gap: var(--space-5);
+    margin-top: var(--space-5);
+  }
+  @media (min-width: 1024px) {
+    .rp-grid {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      gap: var(--space-6);
+      align-items: start;
+    }
+    .rp-pick {
+      position: sticky;
+      top: calc(64px + var(--space-4));
+    }
+  }
+
+  /* Picker rail: the controls, then the two quiet lines under them. */
+  .rp-pick {
+    display: grid;
+    gap: var(--space-4);
+    align-content: start;
+  }
+  .rp-pick .ui-field {
+    margin: 0;
+  }
+  .rp-hint,
+  .rp-save-note {
+    margin: 0;
+    font-size: var(--text-small);
+    line-height: 1.45;
+    color: var(--ink-3);
+  }
+  .rp-hint a,
+  .rp-save-note a {
+    color: var(--color-interact);
+  }
+  .rp-save {
+    display: grid;
+    gap: var(--space-2);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--rule);
+  }
+  .rp-save > .ui-btn {
+    justify-self: start;
+  }
+  .rp-saved {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    margin: 0;
+  }
+  .rp-saved-text {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .rp-saved-text::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    background: var(--accent);
+  }
+
+  /* Before a pick: one line, set large enough to read as the way in. */
+  .rp-empty {
+    margin: 0;
+    max-width: 52ch;
+    font: 400 var(--text-lead) / 1.5 var(--font-sans);
+    color: var(--ink-2);
+  }
+  .rp-group + .rp-group {
+    margin-top: var(--space-6);
+  }
+  .rp-group-h {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    margin: 0 0 var(--space-3);
+    font: 600 var(--text-label) / 16px var(--font-sans);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .rp-group-h::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--rule);
+  }
+  .rp-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-5);
+  }
+  @media (min-width: 768px) {
+    .rp-list:has(> .rp-card + .rp-card) {
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-5) var(--space-6);
+    }
+  }
+
+  /* ---- A member ---- */
+  .rp-card {
+    display: grid;
+    grid-template-columns: 88px minmax(0, 1fr);
+    gap: var(--space-4);
+    align-items: start;
+  }
+  @media (min-width: 1024px) {
+    .rp-card {
+      grid-template-columns: 112px minmax(0, 1fr);
+    }
+  }
+  .rp-photo {
+    display: block;
+    aspect-ratio: 225 / 275;
+    background: var(--sunk);
+    outline: 1px solid var(--rule);
+    outline-offset: -1px;
+    overflow: hidden;
+  }
+  .rp-photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .rp-initials {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    font: 600 28px/1 var(--font-serif);
+    color: var(--ink-3);
+  }
+  .rp-body {
+    min-width: 0;
+  }
+  .rp-role {
+    margin: 0;
+    color: var(--ink-3);
+  }
+  .rp-name {
+    margin: var(--space-1) 0 0;
+    font: 600 var(--text-h3) / 1.25 var(--font-serif);
+    letter-spacing: -0.005em;
+  }
+  .rp-name a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .rp-name a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  .rp-party {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 2px 0 0;
+    font-size: var(--text-small);
+    color: var(--ink-2);
+  }
+  /* Party identification only (§4.3): a small square in the party's colour. */
+  .rp-party-dot {
+    width: 9px;
+    height: 9px;
+    flex: none;
+    background: var(--party-i);
+  }
+  .rp-party-D { background: var(--party-d); }
+  .rp-party-R { background: var(--party-r); }
+  .rp-party-I { background: var(--party-i); }
+
+  .rp-facts {
+    margin: var(--space-3) 0 0;
+    display: grid;
+    gap: var(--space-3);
+  }
+  .rp-fact {
+    padding-top: var(--space-2);
+    border-top: 1px solid var(--rule);
+  }
+  .rp-fact dt {
+    margin: 0;
+    color: var(--ink-3);
+  }
+  .rp-fact dt a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--rule-strong);
+    text-underline-offset: 3px;
+  }
+  .rp-fact dd {
+    margin: var(--space-1) 0 0;
+  }
+  .rp-grade {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+  /* The grade: a letter in a square, with its ratified label beside it (§4.3). */
+  .rp-letter {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 2px;
+    font: 700 18px/1 var(--font-sans);
+    color: var(--on-grade);
+    background: var(--ink-2);
+  }
+  .rp-g-A { background: var(--grade-a); }
+  .rp-g-B { background: var(--grade-b); }
+  .rp-g-C { background: var(--grade-c); }
+  .rp-g-D { background: var(--grade-d); }
+  .rp-g-F { background: var(--grade-f); }
+  .rp-grade-text {
+    display: grid;
+    font-size: var(--text-small);
+    line-height: 1.4;
+    color: var(--ink);
+  }
+  .rp-grade-text [data-grade-label] {
+    font-weight: 600;
+  }
+  .rp-rate {
+    color: var(--ink-3);
+  }
+  .rp-grade-none {
+    color: var(--ink-3);
+    font-size: var(--text-small);
+    line-height: 1.4;
+  }
+  .rp-vote-meta {
+    margin: 0;
+    font-size: var(--text-meta);
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+  .rp-vote-q {
+    margin: 2px 0 0;
+    font-size: var(--text-small);
+    line-height: 1.4;
+    color: var(--ink-2);
+  }
+  .rp-vote-out {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+    margin: var(--space-1) 0 0;
+    font-size: var(--text-small);
+  }
+  .rp-result {
+    color: var(--ink-2);
+  }
+  /* The member's own position: ink and weight, never a hue (S-17). */
+  .rp-pos {
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .rp-vote-link,
+  .rp-profile {
+    margin: 0;
+    font-size: var(--text-small);
+  }
+  .rp-vote-link a,
+  .rp-profile a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 600;
+  }
+
+  .rp-credit {
+    margin: var(--space-6) 0 0;
+    padding-top: var(--space-2);
+    border-top: 1px solid var(--rule);
+    font-size: var(--text-meta);
+    color: var(--ink-3);
+  }
+  .rp-credit a {
+    color: var(--color-interact);
+  }
+
+  /* No-script list: every delegation, compact, in columns. */
+  .rp-panels-all {
+    columns: 1;
+    column-gap: var(--space-6);
+  }
+  @media (min-width: 768px) {
+    .rp-panels-all { columns: 2; }
+  }
+  .rp-state-static {
+    break-inside: avoid;
+    margin-bottom: var(--space-4);
+  }
+  .rp-state-h {
+    margin: 0 0 var(--space-1);
+    font: 600 var(--text-h3) / 1.3 var(--font-serif);
+  }
+  .rp-static-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: var(--text-small);
+    line-height: 1.6;
+  }
+  .rp-static-meta {
+    color: var(--ink-3);
+  }
+  .rp-static-meta::before {
+    content: " · ";
+  }
+
+  /* ---- How your representatives voted (in a feed story; WP-4's mount) ---- */
+  .rp-vl {
+    margin: var(--space-2) 0 0;
+    padding: var(--space-1) 0 var(--space-1) var(--space-3);
+    border-left: 2px solid var(--accent);
+    font-size: var(--text-small);
+    line-height: 1.45;
+    color: var(--ink-2);
+  }
+  .rp-vl-h {
+    margin: 0;
+    color: var(--ink-3);
+  }
+  .rp-vl-list {
+    list-style: none;
+    margin: 2px 0 0;
+    padding: 0;
+  }
+  .rp-vl-list a,
+  .rp-vl-none a {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .rp-vl-party {
+    color: var(--ink-3);
+  }
+  .rp-vl-none {
+    margin: 2px 0 0;
+  }
+
+  /* ---- Header controls (mount: shell/Header.astro -> reps/HeaderReps.astro) ---- */
+  .rp-hdr {
+    order: 2;
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+  @media (min-width: 1024px) {
+    .rp-hdr {
+      order: 0;
+      gap: var(--space-2);
+    }
+  }
+  .rp-theme {
+    display: flex;
+  }
+  /* Under 360 px the bar has no room for a third 44 px control beside the wordmark, the
+     representatives action and Menu (the 320 px gate). The page then follows the
+     device setting; a stored choice still applies (the inline snippet runs regardless).
+     WP-1 request: an Appearance entry in the phone menu. */
+  @media (max-width: 359.98px) {
+    .rp-theme {
+      display: none;
+    }
+  }
+  .rp-hdr-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 2px;
+    color: var(--on-navy);
+    cursor: pointer;
+  }
+  .rp-hdr-btn:hover,
+  .rp-hdr-btn[aria-expanded="true"] {
+    background: var(--navy-2);
+  }
+  .rp-theme-icon {
+    color: var(--on-navy-2);
+  }
+  .rp-hdr-btn-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .rp-hdr-saved {
+    border: 0;
+    cursor: pointer;
+  }
+
+  /* Pop-over panels: on the page's own ground, under the header. */
+  .rp-pop {
+    position: fixed;
+    z-index: 60;
+    top: 56px;
+    left: var(--gutter);
+    right: var(--gutter);
+    padding: var(--space-4);
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--rule-strong);
+    border-radius: 2px;
+    box-shadow: var(--shadow-pop);
+    font-size: var(--text-small);
+    line-height: 1.45;
+    text-align: left;
+    white-space: normal;
+  }
+  @media (min-width: 768px) {
+    .rp-pop {
+      position: absolute;
+      top: calc(100% + 10px);
+      left: auto;
+      right: 0;
+      width: 320px;
+    }
+  }
+  .rp-pop-h {
+    margin: 0;
+    color: var(--ink-3);
+  }
+  .rp-pop-choice {
+    margin: var(--space-1) 0 0;
+    font: 600 var(--text-h3) / 1.3 var(--font-serif);
+    color: var(--ink);
+  }
+  .rp-pop-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: var(--space-3) 0 0;
+  }
+  .rp-pop-note {
+    margin: var(--space-3) 0 0;
+    color: var(--ink-3);
+  }
+  .rp-pop a:not(.ui-btn) {
+    color: var(--color-interact);
+    text-decoration: underline;
+  }
+  .rp-theme-opts {
+    display: grid;
+    gap: 2px;
+    margin-top: var(--space-2);
+  }
+  .rp-theme-opt {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    padding: 0 var(--space-3);
+    background: none;
+    border: 1px solid transparent;
+    border-radius: 2px;
+    font: 400 var(--text-body) / 1 var(--font-sans);
+    color: var(--ink);
+    text-align: left;
+    cursor: pointer;
+  }
+  .rp-theme-opt::before {
+    content: "";
+    width: 14px;
+    height: 14px;
+    flex: none;
+    border: 1.5px solid var(--rule-strong);
+    border-radius: 50%;
+  }
+  .rp-theme-opt:hover {
+    background: var(--sunk);
+  }
+  .rp-theme-opt[aria-pressed="true"] {
+    font-weight: 600;
+    border-color: var(--accent);
+  }
+  .rp-theme-opt[aria-pressed="true"]::before {
+    border-color: var(--accent);
+    background: radial-gradient(circle, var(--accent) 0 3.5px, transparent 4px);
+  }
+
+  /* ---- /privacy: what this browser holds now ---- */
+  .rp-device {
+    margin-top: var(--space-4);
+    padding: var(--space-4) 0 0;
+    border-top: 1px solid var(--rule);
+  }
+  .rp-device[hidden] {
+    display: none;
+  }
+  .rp-device-h {
+    margin: 0;
+    color: var(--ink-3);
+  }
+  .rp-device-list {
+    margin: var(--space-2) 0 var(--space-3);
+    display: grid;
+    gap: var(--space-2);
+  }
+  .rp-device-row dt {
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .rp-device-row dt code,
+  .rp-device-row dd {
+    font-size: var(--text-small);
+  }
+  .rp-device-row dd {
+    margin: 2px 0 0;
+    color: var(--ink-2);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    overflow-wrap: anywhere;
+  }
+  .rp-device-done {
+    margin: var(--space-2) 0 0;
+    font-size: var(--text-small);
+    color: var(--ink-2);
+  }
+}
+
+/* Outside the layer on purpose. styles/pages/home-legacy.css (P10, WP-14's to remove)
+   hides `[data-reps-panels] > [data-state]` unlayered, for the P10 picker that shipped
+   every delegation in the DOM. Section F ships none in the DOM: the live panel is drawn
+   on a pick, and the full list exists only inside <noscript>, where it is meant to show.
+   So both are shown; this outranks the legacy rule (unlayered, higher specificity). */
+.rp-panels[data-reps-panels] > [data-state] {
+  display: block;
+}

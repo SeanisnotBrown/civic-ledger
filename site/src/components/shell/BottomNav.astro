@@ -1,0 +1,29 @@
+---
+// Phone bottom navigation (V4 WP-1; IMPLEMENTATIONv4.md §4.6; prompt §16): Today,
+// Congress, Politicians, Search, under 768 px only. 56 px plus the safe-area inset;
+// the body reserves the same space (shell.css), so it never covers content.
+import { BOTTOM } from "../../lib/v4/nav";
+
+interface Props { path: string }
+const { path } = Astro.props;
+
+// Line icons, drawn in currentColor; no emoji (prompt §3).
+const ICON: Record<string, string> = {
+  "/": '<rect x="3.5" y="4.5" width="17" height="16" fill="none" stroke="currentColor" stroke-width="1.8"/><line x1="3.5" y1="9" x2="20.5" y2="9" stroke="currentColor" stroke-width="1.8"/><line x1="8" y1="2.5" x2="8" y2="6.5" stroke="currentColor" stroke-width="1.8"/><line x1="16" y1="2.5" x2="16" y2="6.5" stroke="currentColor" stroke-width="1.8"/><rect x="7" y="12" width="4" height="4" fill="currentColor"/>',
+  "/congress": '<path d="M3 9.5 12 4l9 5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><line x1="3" y1="20" x2="21" y2="20" stroke="currentColor" stroke-width="1.8"/><line x1="6" y1="11" x2="6" y2="18" stroke="currentColor" stroke-width="1.8"/><line x1="10" y1="11" x2="10" y2="18" stroke="currentColor" stroke-width="1.8"/><line x1="14" y1="11" x2="14" y2="18" stroke="currentColor" stroke-width="1.8"/><line x1="18" y1="11" x2="18" y2="18" stroke="currentColor" stroke-width="1.8"/>',
+  "/federal": '<circle cx="12" cy="8" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4.5 20.5c.6-4 3.6-6.2 7.5-6.2s6.9 2.2 7.5 6.2" fill="none" stroke="currentColor" stroke-width="1.8"/>',
+  "/search": '<circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><line x1="15.5" y1="15.5" x2="21" y2="21" stroke="currentColor" stroke-width="1.8"/>',
+};
+---
+<nav class="shell-bottom" aria-label="Sections">
+  <ul>
+    {BOTTOM.map((t) => (
+      <li>
+        <a href={t.href} aria-current={t.match(path) ? "page" : undefined}>
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false" set:html={ICON[t.href]} />
+          <span>{t.label}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>

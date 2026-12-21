@@ -1,0 +1,25 @@
+---
+// The "how your representatives voted" island for pages other than the homepage
+// (WP-6). The page's owner mounts it once, with the roll calls the page shows:
+//
+//   <RepsVoteData rollIds={["h-119-2-0345", ...]} />
+//
+// and puts <div data-reps-vote="<roll id>" hidden></div> where each line should appear
+// (FeedStory.astro already does). It ships the members and their positions on those roll
+// calls as one inline JSON block and fills each mount from the reader's saved choice.
+// Nothing is fetched; with no saved choice every mount stays hidden.
+//
+// Not mounted by WP-6 anywhere: /congress and /congress/<month> are WP-4's, /v/<roll> is
+// WP-9's (requests in docs/design/v4/status/WP-6.md). Never mount it on the homepage:
+// section F already ships the block there.
+import { repsData, inlineJson } from "./build";
+
+interface Props { rollIds: string[] }
+const { rollIds } = Astro.props;
+const data = repsData(rollIds, { cards: false });
+---
+<script type="application/json" data-reps-data set:html={inlineJson(data)}></script>
+<script>
+  import { initIsland } from "./island";
+  initIsland();
+</script>

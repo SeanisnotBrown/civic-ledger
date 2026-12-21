@@ -91,7 +91,9 @@ Not fixed, same kind, outside the gate: once a reader has saved a choice, the he
 script, after paint, so the bar can still move for that reader. Lighthouse has no saved
 choice. The change would be the same pattern as the switch (decide before paint).
 
-New visible wording: none.
+New visible wording: none. Screenshots: not re-shot with `v4:shoot` (no visible change
+intended); the hero was checked at 375 and 1440 against WP-3's
+`wp-3/hero-kind-portrait-{375,1440}.jpg` and matches.
 
 **Full gate, 2026-12-21**, in this worktree, after the last code change, one job at a time:
 

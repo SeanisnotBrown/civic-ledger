@@ -12,6 +12,10 @@
 //
 // The panel reads only the stored choice and the state names. It names no member: the
 // members' data lives on the homepage, and this header is on every page.
+//
+// The script that wires these controls is HeaderRepsScript.astro, which Layout.astro
+// renders at the end of <body>: an external module up here would hold back every inline
+// module script after it until it had downloaded.
 import ThemeSwitch from "./ThemeSwitch.astro";
 import { FIND_REPS_HREF, FIND_REPS_LABEL } from "../../lib/v4/nav";
 ---
@@ -41,8 +45,3 @@ import { FIND_REPS_HREF, FIND_REPS_LABEL } from "../../lib/v4/nav";
     <p class="rp-pop-note">Kept only in this browser. <a href="/privacy#on-this-device">What is stored</a></p>
   </div>
 </div>
-
-<script>
-  import { initHeader } from "./header";
-  initHeader();
-</script>

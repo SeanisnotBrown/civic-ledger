@@ -44,6 +44,8 @@ export interface HeroImage {
   source_label: string;
   /** True only for the development fixture (never in a production build). */
   fixture?: boolean;
+  /** A WebP copy of the same pixels, offered beside `src` (scripts/portraits-webp.mjs). */
+  webp?: string;
 }
 
 export interface PortraitEntry { file: string; width: number; height: number; sha256: string }
@@ -118,9 +120,12 @@ export function portraitFor(memberId: string, name: string): HeroImage | null {
   if (!m || !e) return null;
   if (e.width < PORTRAIT_PANEL_MAX_CSS * PORTRAIT_MIN_DENSITY) return null;
   if (!fileMatches(e.file, e.sha256)) return null;
+  // Named by the JPEG's hash, so a copy made from an older JPEG is never offered.
+  const webp = `/photos/450-webp/${memberId}-${e.sha256.slice(0, 8)}.webp`;
   return {
     kind: "portrait",
     src: e.file,
+    webp: fs.existsSync(path.join(PUBLIC_DIR, webp.slice(1))) ? webp : undefined,
     width: e.width,
     height: e.height,
     alt: `Official portrait of ${name}`,

@@ -4,6 +4,110 @@ Branch `v4-wp6-reps`, cut from `redesign-v4` at `63f64c305` (WP-1, 2, 3, 4, 5 me
 Worktree `../Civic-Ledger-v4-wp6`. Session 2026-12-17. PR into `redesign-v4` (never
 master).
 
+## §8.4 Lighthouse fix (session 2026-12-21)
+
+PR #20 failed the Lighthouse gate (CI run 50231721941) on two URLs. `redesign-v4` at
+`df34b8be9` (WP-7 PR #21, WP-9 PR #23) merged in first; the one conflict was
+`owner-questions-2026-12-17.md`: WP-6 stays Part 6, Parts 7 and 8 as on `redesign-v4`,
+checked line by line against both sides (nothing dropped).
+
+**Measured before changing anything**, locally, 3 runs per URL, same machine, against a
+production build of the merged tree and of `redesign-v4` itself. Lighthouse 12.1's
+element-attribution audits crash on this Chrome (`RootCauses ... frame_sequence`), so
+attribution came from a Playwright PerformanceObserver (layout-shift sources, LCP
+element, paint vs. script timing) at 4x CPU throttle. CI's report upload also found
+nothing (`site/.lighthouseci/` is a hidden directory, which `upload-artifact@v7` skips;
+`ci.yml` is frozen, so it is noted here for WP-14, not changed).
+
+| URL, metric (3 runs) | `redesign-v4` | WP-6 merged, before | WP-6, after |
+|---|---|---|---|
+| `/` LCP ms | 5715 / 5561 / 2408 | 2633 / 5859 / 4287 | 2106 / 2107 / 2106 |
+| `/` FCP ms | ~1290-1360 | ~1730 | ~1660-1730 |
+| `/` perf | 0.79 / 0.79 / 0.98 | 0.96 / 0.78 / 0.85 | 0.98 x3 |
+| `/congress/upcoming` perf | 1.00 x3 | 0.89 x3 | 1.00 x3 |
+| `/congress/upcoming` CLS | 0.000 | 0.221 x3 | 0.000 x3 |
+
+(CI's failing run had `/` 2634 / 5265 / 5261 and `/congress/upcoming` perf 0.84, CLS
+0.322.) "After" is the full `npm run test:lighthouse` run, all 14 URLs, assertions passed.
+
+**`/congress/upcoming`: WP-6's fault, and not the cause first guessed.** One shift of
+0.2207, almost all of it `.sch-columns` (WP-5's schedule) moving when WP-5's inline tab
+script runs; the switch appearing (`.rp-hdr` 44 -> 90 px) was 0.0007 of it. On the base,
+the tab script runs before first paint (tabs at ~415 ms, paint ~610 ms); on WP-6 it ran
+after (paint ~550, tabs ~593). Variants served from `dist/` (3 runs each) isolated two
+WP-6 causes, both needed: (1) the header's script is an external module, and module
+scripts run in document order, so in the header it held back every inline module after
+it (WP-5's tabs among them) until it and its imports had downloaded; with the snippet
+fixed but the module in place, CLS stayed 0.2207 in 3 of 3; (2) the inline `THEME_BOOT`
+classic script in the body waits for the stylesheet and gives the browser a chance to
+paint a half-built page (with the module moved but the snippet in the body, 1 of 3 runs
+still shifted; before `</head>`, after the stylesheet link, it shifted 3 of 3). Fix:
+`THEME_BOOT` is the first thing in `<head>`, before the stylesheet link; the header
+script moved to `components/reps/HeaderRepsScript.astro`, rendered last in `<body>`; the
+switch is in the layout from the first paint (no `hidden`; a `<noscript>` style hides it
+without JavaScript), so its space is reserved and the bar cannot move.
+Perf 0.89 was the CLS penalty alone.
+
+**`/`: mostly the base, tipped over by WP-6.** The LCP element is `.home-a-row` (text),
+not an image. Lighthouse's simulated LCP counts every request started before it, and
+the hero stacks its slides for the crossfade, so all five 450 portraits (WP-3; 146-184 KB
+each, 740 KB together) are in the viewport and load at once; how many Chrome raises to
+High priority varies run to run, which is the 2.4-5.9 s swing, on the base as well.
+lhci asserts the best of the three runs (`aggregationMethod` optimistic), so the base
+passed on one lucky run by 92 ms. WP-6's share: the homepage document grew 26.7 ->
+51.2 KB gzipped (the section F data block and the no-script list), +~370 ms FCP, which
+put even the best run at 2633. Fix: WebP copies of the portraits (quality 75: 740 KB ->
+64 KB for the five on `/`), offered as a `<source>` beside the unchanged JPEG `<img>`.
+Measured first on scratch copies of `/`: WebP 2105 / 2105 / 2106; JPEG re-encoded at
+75 still swung 2106 / 2707 / 2106, so re-encoding alone was not enough. WP-6's
+document weight is unchanged.
+
+- `site/scripts/portraits-webp.mjs` (new): `node scripts/portraits-webp.mjs` from `site/`
+  writes `public/photos/450-webp/<id>-<first 8 hex of the JPEG's sha256>.webp` for every
+  portrait in `data/media/portraits.json` whose JPEG matches its hash, and deletes copies
+  whose name no longer matches. 618 files, 93.8 MB of JPEG -> 9.5 MB of WebP.
+- `lib/v4/media.ts`: `HeroImage.webp`, set only when that exact file exists, so a JPEG
+  re-fetched with a new hash is never shown through a stale copy (the JPEG is used until
+  the script runs again).
+- `Hero.astro`: the portrait `<img>` sits in a `<picture>` with that `<source>`. `src`,
+  `loading`, `fetchpriority` unchanged, so `test:media`'s hero check reads the same thing.
+- `home-hero.css`: `.hero-portrait picture { display: block; }`, so the wrapper takes the
+  img's grid cell. (`display: contents` was tried first and broke the 375 px row: the
+  `<source>` became a grid item.) Compared with WP-3's `hero-kind-portrait-375/1440`
+  shots: same layout.
+
+**Rule 6 (library):** no dependency added; `package.json` is unchanged. The encoder is
+`sharp` 0.34.5, already installed as Astro 5's own image dependency; only the one-off
+script imports it, not the site build. Why not the platform alone: Astro's image service
+does not process files under `public/`, and the portraits live there (written by
+`ingest/photos.py`); a browser cannot be asked to re-encode.
+**Upkeep:** a new `ingest photos --size 450x550` run needs `node scripts/portraits-webp.mjs`
+after it (WP-14: add it to the nightly or the photos runbook). Until then a new or
+re-fetched portrait falls back to its JPEG; nothing breaks.
+**File budget:** +618 files; `test:file-count` now 18079, 1921 under the limit.
+
+Not fixed, same kind, outside the gate: once a reader has saved a choice, the header's
+"Find my representatives" link is swapped for the "My representatives" button by the
+script, after paint, so the bar can still move for that reader. Lighthouse has no saved
+choice. The change would be the same pattern as the switch (decide before paint).
+
+New visible wording: none.
+
+**Full gate, 2026-12-21**, in this worktree, after the last code change, one job at a time:
+
+| Check | Result |
+|---|---|
+| `uv run ruff check .` | `All checks passed!` |
+| CI pytest line, `CI=true GITHUB_ACTIONS=true` | `1636 passed, 16 skipped in 1046.77s`; `Required test coverage of 100% reached. Total coverage: 100.00%` (17 min locally: `test_banned_words_passes_on_clean_repo` scans the local `site/dist/`, which CI's python job does not have) |
+| `cd site && npm run build` | `13417 page(s) built in 95.56s` · `Complete!` |
+| `uv run checks` | `ALL CHECKS PASSED` |
+| `test:links`, `metrics-sections`, `grade-labels`, `feed-ids`, `action-rows`, `motions`, `priorities`, `senate-notice`, `ms-date`, `flag-off`, `contract`, `p10-contract`, `outcomes`, `schedule`, `vote-share` | all OK (same counts as 2026-12-17) |
+| `test:file-count` | `18079 files, 1921 under the limit.` |
+| `test:media` | `618 portrait(s) in data/media/portraits.json match 618 file(s) in public/photos/450 by size and hash; homepage hero: 6 slide(s), 6 image(s) ...` OK |
+| `test:search`, `test:ai-labels` | `PENDING ... Nothing was checked` (WP-10, WP-12) |
+| `npm run test:lighthouse` | `Checking assertions against 14 URL(s), 42 total run(s)` · `All results processed!`, exit 0, no warnings |
+| `CI=true npx playwright test` | `469 passed, 1 failed, 1 skipped (1.2m)`. The 1: `mobile.spec.ts` 380px `/federal`, "Test timeout of 30000ms exceeded". Rerun alone: `mobile.spec.ts --workers=2` `25 passed`; `/federal` `--repeat-each=3` `3 passed`. A load timeout under the full run, as on 2026-12-17. |
+
 ## What shipped
 
 **Section F** (`components/home/YourReps.astro`; root `id="your-representatives"`,
@@ -209,16 +313,22 @@ list).
   pytest's own one-list-two-pages rule. It now says the code sets no cookies and renders
   `STORED_ON_DEVICE`. Restyling is WP-13's.
 - `owner-questions-2026-12-17.md`: Part 6 added (rule 1; the brief directs questions there).
+- **2026-12-21, §8.4 fix (copilot call: minimal change, declared here):**
+  - `components/Layout.astro` (WP-1's): imports `THEME_BOOT` (beside `THEME_COLOR`, same
+    module) and runs it as the first element of `<head>`; renders
+    `<HeaderRepsScript />` as the last element of `<body>`. Three lines; WP-1's request
+    (1) below is thereby done. Why: the two script positions were the measured CLS cause.
+  - `components/home/Hero.astro`, `lib/v4/media.ts`, `styles/pages/home-hero.css` (WP-3's):
+    the WebP `<source>`, the `webp` field, one CSS rule (above). No restyle.
+  - `site/scripts/portraits-webp.mjs` and `site/public/photos/450-webp/` (new, unlisted
+    paths, so WP-14's): the generator and its 618 files.
 - `components/reps/build.ts` is a build-time selector placed in WP-6's component folder
   rather than a new `lib/v4/` file: `lib/v4/myreps.ts` is imported by browser scripts and
   must not import `data.ts` (file system).
 
 ## Requests to other owners
 
-- **WP-1 (Layout, shell):** (1) move `THEME_BOOT` (exported by `lib/v4/theme.ts`) into
-  `<head>` in `Layout.astro` as `<script is:inline set:html={THEME_BOOT} />` so a stored
-  theme applies before the masthead paints; then WP-6 drops its copy from
-  `ThemeSwitch.astro`. (2) Add an "Appearance" entry to the phone menu (`shell-drop`) for
+- **WP-1 (Layout, shell):** (1) done on 2026-12-21 as a declared exception (above). (2) Add an "Appearance" entry to the phone menu (`shell-drop`) for
   widths under 360 px, where the bar has no room for the switch (the bar overflowed by
   35 px at 320 with it). WP-6 can supply a component. (3) The `meta theme-color` tags
   follow the system setting only; with a forced theme the phone's browser bar keeps the
@@ -253,6 +363,10 @@ list).
   position on it). Owner question WP6-3 offers the alternatives.
 - Sherrod Brown's newest measure-resolving vote is from the 118th Congress (his current
   term starts 2026-12-15 in the record); his card prints that date as recorded.
-- Lighthouse not run (instruction); the homepage grew by about 130 KB raw / 25 KB gzipped.
+- The homepage grew by about 130 KB raw / 25 KB gzipped (section F). Lighthouse now run
+  and passing (2026-12-21, above).
+- **WP-14:** run `node scripts/portraits-webp.mjs` after any 450 portrait fetch; make
+  CI's "Keep the Lighthouse reports" step keep `site/.lighthouseci/`
+  (`include-hidden-files: true`), which it currently skips.
 - Owner questions WP6-1 to WP6-6 in `owner-questions-2026-12-17.md` Part 6, each with the
   default taken.

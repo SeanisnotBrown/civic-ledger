@@ -1,0 +1,11 @@
+---
+// Wires the header controls in HeaderReps.astro (WP-6). Rendered by Layout.astro as the
+// last thing in <body>, not beside the header: Astro emits this as an external module,
+// and module scripts run in document order, so in the header it made every inline module
+// on the page (WP-5's schedule tabs among them) wait for it to download. They then ran
+// after the first paint and moved the page (§8.4: CLS 0.32 on /congress/upcoming).
+---
+<script>
+  import { initHeader } from "./header";
+  initHeader();
+</script>

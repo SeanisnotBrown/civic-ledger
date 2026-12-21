@@ -4,12 +4,17 @@
 // localStorage under THEME_STORAGE_KEY (lib/v4/theme.ts) when the reader picks it, and
 // "Match my device" deletes it: clearing is one click. Listed on /privacy.
 //
-// The inline snippet applies a stored choice before the rest of the page paints. Without
-// JavaScript the switch stays hidden (it could not work) and the page follows the system.
-import { THEME_BOOT, THEME_CHOICES } from "../../lib/v4/theme";
+// A stored choice is applied before the page paints by THEME_BOOT, which Layout.astro
+// runs first thing in <head>: a classic script lower down waits for the stylesheet and
+// lets the browser paint a half-built page (the §8.4 CLS failure on /congress/upcoming).
+//
+// The switch is in the layout from the first paint, so the header never moves when the
+// script arrives. Without JavaScript it could not work, so the <noscript> rule hides it
+// and the page follows the system.
+import { THEME_CHOICES } from "../../lib/v4/theme";
 ---
-<script is:inline set:html={THEME_BOOT}></script>
-<div class="rp-theme" data-theme-switch hidden>
+<noscript><style>[data-theme-switch]{display:none}</style></noscript>
+<div class="rp-theme" data-theme-switch>
   <button type="button" class="rp-hdr-btn rp-theme-btn" aria-expanded="false" aria-controls="rp-theme-panel" data-theme-toggle>
     <svg class="rp-theme-icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
       <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.9" />

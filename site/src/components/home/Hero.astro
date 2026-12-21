@@ -132,16 +132,19 @@ const windowLine = `${formatDate(lead.from).replace(/, \d{4}$/, "")} to ${format
             </div>
             {kind === "portrait" && image && s.sponsor && (
               <figure class="hero-portrait">
-                <img
-                  src={image.src}
-                  width={image.width}
-                  height={image.height}
-                  alt={image.alt}
-                  loading={i === firstImage ? "eager" : "lazy"}
-                  fetchpriority={i === firstImage ? "high" : undefined}
-                  decoding="async"
-                  data-hero-img
-                />
+                <picture>
+                  {image.webp && <source srcset={image.webp} type="image/webp" />}
+                  <img
+                    src={image.src}
+                    width={image.width}
+                    height={image.height}
+                    alt={image.alt}
+                    loading={i === firstImage ? "eager" : "lazy"}
+                    fetchpriority={i === firstImage ? "high" : undefined}
+                    decoding="async"
+                    data-hero-img
+                  />
+                </picture>
                 <figcaption>
                   <span class="hero-portrait-role">Sponsor</span>
                   <a class="hero-portrait-name" href={`/m/${s.sponsor.id}/1`}>{s.sponsor.name}</a><span class="hero-portrait-meta">{s.sponsor.role}</span>

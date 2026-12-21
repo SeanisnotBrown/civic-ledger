@@ -320,6 +320,11 @@
     padding-top: var(--space-3);
     border-top: 1px solid var(--navy-2);
   }
+  /* The WebP <source> wrapper is the grid item in the img's place (40 px column on a
+     phone, the full panel from 768); the img inside keeps its own rules. */
+  .hero-portrait picture {
+    display: block;
+  }
   .hero-portrait img {
     display: block;
     width: 40px;

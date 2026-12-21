@@ -2,6 +2,7 @@
 import Layout from "../components/Layout.astro";
 import {
   STORED_WHEN_ACCOUNTS_SHIP,
+  STORED_ON_DEVICE,
   K_ANON_PUBLISH_FLOOR,
 } from "../lib/storageDisclosure";
 ---
@@ -26,9 +27,14 @@ import {
       having one means.
     </li>
     <li>
-      This site's own code stores nothing in your browser — no cookies, no
-      saved data. That is a statement about today's code, not a promise about
-      future code, and it does not cover anything Cloudflare may set.
+      This site's own code sets no cookies. It keeps two things in your
+      browser's local storage, each only after you ask it to, and neither is
+      sent with any request:
+      <ul class="mt-1 list-disc space-y-1 pl-5">
+        {STORED_ON_DEVICE.map((d) => <li>{d.name} (<code>{d.key}</code>). {d.says}</li>)}
+      </ul>
+      That is a statement about today's code, not a promise about future code,
+      and it does not cover anything Cloudflare may set.
     </li>
     <li>
       On the members explorer, what you type into the search box is copied

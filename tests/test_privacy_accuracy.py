@@ -41,6 +41,15 @@ so the list lives in `site/src/lib/storageDisclosure.ts` and both pages render
 it. These tests therefore pin three joins rather than one: module → spec §3.2,
 module → `config.K_ANON`, and each page → the module.
 
+**Device storage (V4 WP-6).** The site keeps two things in the reader's own
+browser, each only when the reader asks: the saved state and district, and the
+light or dark choice. `STORED_ON_DEVICE` in the same module lists them by their
+real localStorage key, and both pages render it. These tests pin that every
+key the site's code touches is in that list, that the code sets no cookie and
+uses no other browser storage, that each item says when it is written, what it
+is used for and how to delete it, and that neither page still says nothing is
+stored.
+
 Scope caveat — **half of the acceptance still cannot be written.** It compares
 the stated list against the Worker's D1 schema, which Phase 7 creates; there is
 no `worker/`, no `.sql`, and no `d1_databases` binding in `site/wrangler.jsonc`
@@ -103,6 +112,19 @@ PRIVACY_PAGES: tuple[str, ...] = ("privacy.astro", "threat-model.astro")
 
 DISCLOSURE_MODULE = Path("site") / "src" / "lib" / "storageDisclosure.ts"
 
+# The constants that hold each device-storage key (V4 WP-6), and the files that
+# define them. A key is the string the browser holds; the pages print the same
+# constant, so the name a reader sees is the name in their browser.
+DEVICE_KEY_CONSTANTS: dict[str, Path] = {
+    "THEME_STORAGE_KEY": Path("site") / "src" / "lib" / "v4" / "theme.ts",
+    "REPS_STORAGE_KEY": Path("site") / "src" / "lib" / "v4" / "myreps.ts",
+}
+
+# The one file allowed to read and delete keys by walking the disclosed list
+# (the /privacy readout and its "Delete both" button). It takes its keys from
+# STORED_ON_DEVICE itself, so it cannot touch an undisclosed one.
+STORAGE_BY_LIST = Path("site") / "src" / "components" / "reps" / "DeviceStorage.astro"
+
 
 def _page(name: str) -> str:
     return (repo_root() / "site" / "src" / "pages" / name).read_text(encoding="utf-8")
@@ -127,12 +149,44 @@ def _disclosure_source(*, strip_comments: bool) -> str:
     return "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("//"))
 
 
+def _block(name: str) -> str:
+    """The array literal of one exported list in the module, comments stripped."""
+    src = _disclosure_source(strip_comments=True)
+    m = re.search(rf"export const {name}\b[^=]*=\s*\[(.*?)\n\];", src, re.DOTALL)
+    assert m, f"{DISCLOSURE_MODULE.as_posix()} no longer exports {name}"
+    return m.group(1)
+
+
 def _disclosed_tables() -> list[str]:
-    return re.findall(r'table:\s*"(\w+)"', _disclosure_source(strip_comments=True))
+    return re.findall(r'table:\s*"(\w+)"', _block("STORED_WHEN_ACCOUNTS_SHIP"))
 
 
 def _disclosed_texts() -> list[str]:
-    return re.findall(r'text:\s*"((?:[^"\\]|\\.)*)"', _disclosure_source(strip_comments=True))
+    return re.findall(r'text:\s*"((?:[^"\\]|\\.)*)"', _block("STORED_WHEN_ACCOUNTS_SHIP"))
+
+
+def _device_key_names() -> list[str]:
+    """The constant each STORED_ON_DEVICE entry names as its key."""
+    return re.findall(r"key:\s*(\w+)", _block("STORED_ON_DEVICE"))
+
+
+def _device_says() -> list[str]:
+    return re.findall(r'says:\s*"((?:[^"\\]|\\.)*)"', _block("STORED_ON_DEVICE"))
+
+
+def _device_key_value(const: str) -> str:
+    path = DEVICE_KEY_CONSTANTS[const]
+    hits = re.findall(
+        rf'export const {const}\s*=\s*"([^"]+)"',
+        (repo_root() / path).read_text(encoding="utf-8"),
+    )
+    assert len(hits) == 1, f"{path.as_posix()} must define {const} once, as a string"
+    return hits[0]
+
+
+def _site_sources() -> list[Path]:
+    root = repo_root() / "site" / "src"
+    return [p for p in root.rglob("*") if p.is_file() and p.suffix in SCANNED_SUFFIXES]
 
 
 def _spec_text() -> str:
@@ -353,6 +407,85 @@ def test_privacy_page_links_to_the_threat_model() -> None:
     # longer claimed, so `/privacy` is only complete while it points there. An
     # orphaned page is a page nobody reads.
     assert '"/threat-model"' in _page("privacy.astro")
+
+
+def test_device_storage_list_names_every_key_the_code_uses() -> None:
+    # Every localStorage call in site/src names its key through one of the
+    # disclosed constants. A literal key, or a new constant, is storage the
+    # reader was not told about (rule 8; IMPLEMENTATIONv4.md §7.3 WP-6).
+    names = _device_key_names()
+    assert sorted(names) == sorted(DEVICE_KEY_CONSTANTS), (
+        f"STORED_ON_DEVICE lists {sorted(names)}; the code keeps "
+        f"{sorted(DEVICE_KEY_CONSTANTS)}. List every key, and only those."
+    )
+    call = re.compile(r"localStorage\s*\.\s*(?:getItem|setItem|removeItem)\s*\(\s*([^,)]*)")
+    other_use = re.compile(r"localStorage\s*\[|localStorage\.(?!getItem|setItem|removeItem)\w")
+    offenders: list[str] = []
+    for path in _site_sources():
+        rel = path.relative_to(repo_root())
+        text = path.read_text(encoding="utf-8", errors="replace")
+        if rel != STORAGE_BY_LIST:
+            offenders += [
+                f"{rel.as_posix()}: localStorage key {arg.strip()!r}"
+                for arg in call.findall(text)
+                if not any(c in arg for c in DEVICE_KEY_CONSTANTS)
+            ]
+        if other_use.search(text):
+            offenders.append(f"{rel.as_posix()}: localStorage used other than get/set/removeItem")
+    assert not offenders, f"storage keys not in the disclosed list: {offenders}"
+
+
+def test_site_sets_no_cookie_and_uses_no_other_browser_storage() -> None:
+    # /threat-model says the site's own code sets no cookies; the device list
+    # covers localStorage only. Any of these appearing makes a page false.
+    offenders = [
+        f"{p.relative_to(repo_root()).as_posix()}: {what}"
+        for p in _site_sources()
+        for what in ("document.cookie", "sessionStorage", "indexedDB")
+        if what in p.read_text(encoding="utf-8", errors="replace")
+    ]
+    assert not offenders, f"undisclosed browser storage: {offenders}"
+
+
+def test_device_keys_are_distinct_and_namespaced() -> None:
+    values = [_device_key_value(c) for c in DEVICE_KEY_CONSTANTS]
+    assert len(set(values)) == len(values), f"two items share a key: {values}"
+    assert all(v.startswith("civic-ledger:") for v in values), values
+
+
+def test_every_device_item_says_when_why_and_how_to_remove_it() -> None:
+    says = _device_says()
+    assert len(says) == len(DEVICE_KEY_CONSTANTS), (
+        f"{len(DEVICE_KEY_CONSTANTS)} keys but {len(says)} descriptions"
+    )
+    for text in says:
+        assert "Written only when" in text, f"no 'when it is written': {text!r}"
+        assert "Used to" in text, f"no 'what it is used for': {text!r}"
+        assert "deletes it" in text, f"no 'how to delete it': {text!r}"
+
+
+def test_both_pages_render_the_device_list() -> None:
+    # The device list lives once, in the module; both pages render it with
+    # each item's real key. Neither page may still say nothing is stored.
+    for name in PRIVACY_PAGES:
+        flat = _flat(_page(name))
+        assert "STORED_ON_DEVICE.map" in flat, f"/{name} does not render the device list"
+        assert "{d.key}" in flat, f"/{name} does not print each item's real key"
+        assert "stores nothing in your browser" not in flat, (
+            f"/{name} still says the site stores nothing in the browser"
+        )
+    privacy = _flat(_page("privacy.astro"))
+    assert 'id="on-this-device"' in privacy, "/privacy lost the #on-this-device section"
+    assert "<DeviceStorage" in privacy, "/privacy lost its one-click delete"
+    assert "only if you make them" in privacy
+    assert "sets no cookies" in _flat(_page("threat-model.astro"))
+
+
+def test_privacy_names_what_the_portraits_reveal() -> None:
+    # Showing a choice loads portraits from the host, so the host's logs show
+    # which ones were requested. The page says so rather than implying the
+    # choice leaves no trace at all.
+    assert "which portraits your browser asked for" in _flat(_page("privacy.astro"))
 
 
 def test_schema_half_is_still_deferred() -> None:

@@ -1,17 +1,47 @@
 ---
-// "Find my representatives" in the header: mount point created by WP-1, owned by WP-6
-// (IMPLEMENTATIONv4.md S-10, §7.3 WP-6 "header action panel").
+// The header's personal controls (IMPLEMENTATIONv4.md S-10, §7.3 WP-6 "header action
+// panel" and "the manual light/dark toggle"). Mount point created by WP-1 in
+// shell/Header.astro; WP-6 owns this file.
 //
-// WP-1 shell: a link to section F of the homepage. On a phone the words are visually
-// hidden and the mark shows; the words stay the link's accessible name. WP-6 replaces
-// the body with its panel (the saved state and district) and keeps the link as the
-// no-script path.
+//   - Appearance switch (ThemeSwitch.astro).
+//   - "Find my representatives": a link to section F (/#your-representatives). That link
+//     is the no-script path and stays the action while nothing is saved. Once the reader
+//     has saved a state on this device, the script shows a button in its place that
+//     opens a small panel: the saved choice in words, a link to the members, "Forget"
+//     (deletes the stored choice: one click), and where the storage is described.
+//
+// The panel reads only the stored choice and the state names. It names no member: the
+// members' data lives on the homepage, and this header is on every page.
+//
+// The script that wires these controls is HeaderRepsScript.astro, which Layout.astro
+// renders at the end of <body>: an external module up here would hold back every inline
+// module script after it until it had downloaded.
+import ThemeSwitch from "./ThemeSwitch.astro";
 import { FIND_REPS_HREF, FIND_REPS_LABEL } from "../../lib/v4/nav";
 ---
-<a href={FIND_REPS_HREF} class="shell-reps" data-shell-reps>
-  <svg class="shell-reps-icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-    <path d="M12 21.5s-6.5-6.2-6.5-11.2a6.5 6.5 0 0 1 13 0c0 5-6.5 11.2-6.5 11.2Z" fill="none" stroke="currentColor" stroke-width="1.9" />
-    <circle cx="12" cy="10.2" r="2.4" fill="currentColor" />
-  </svg>
-  <span class="shell-reps-text">{FIND_REPS_LABEL}</span>
-</a>
+<div class="rp-hdr" data-reps-hdr>
+  <ThemeSwitch />
+  <a href={FIND_REPS_HREF} class="shell-reps" data-shell-reps>
+    <svg class="shell-reps-icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M12 21.5s-6.5-6.2-6.5-11.2a6.5 6.5 0 0 1 13 0c0 5-6.5 11.2-6.5 11.2Z" fill="none" stroke="currentColor" stroke-width="1.9" />
+      <circle cx="12" cy="10.2" r="2.4" fill="currentColor" />
+    </svg>
+    <span class="shell-reps-text">{FIND_REPS_LABEL}</span>
+  </a>
+  <button type="button" class="shell-reps rp-hdr-saved" aria-expanded="false" aria-controls="rp-reps-panel" data-reps-hdr-btn hidden>
+    <svg class="shell-reps-icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d="M12 21.5s-6.5-6.2-6.5-11.2a6.5 6.5 0 0 1 13 0c0 5-6.5 11.2-6.5 11.2Z" fill="none" stroke="currentColor" stroke-width="1.9" />
+      <circle cx="12" cy="10.2" r="2.4" fill="currentColor" />
+    </svg>
+    <span class="shell-reps-text">My representatives</span>
+  </button>
+  <div class="rp-pop rp-reps-pop" id="rp-reps-panel" data-reps-hdr-panel hidden>
+    <p class="ui-label rp-pop-h">Saved on this device</p>
+    <p class="rp-pop-choice" data-reps-hdr-choice></p>
+    <p class="rp-pop-actions">
+      <a class="ui-btn ui-btn-primary" href={FIND_REPS_HREF} data-reps-hdr-go>See your representatives</a>
+      <button type="button" class="ui-btn ui-btn-secondary" data-reps-hdr-forget>Forget</button>
+    </p>
+    <p class="rp-pop-note">Kept only in this browser. <a href="/privacy#on-this-device">What is stored</a></p>
+  </div>
+</div>

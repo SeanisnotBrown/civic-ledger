@@ -11,7 +11,8 @@ import "../styles/global.css";
 import Header from "./shell/Header.astro";
 import Footer from "./shell/Footer.astro";
 import BottomNav from "./shell/BottomNav.astro";
-import { THEME_COLOR } from "../lib/v4/theme";
+import HeaderRepsScript from "./reps/HeaderRepsScript.astro";
+import { THEME_BOOT, THEME_COLOR } from "../lib/v4/theme";
 
 interface Props { title: string; description?: string }
 const { title, description } = Astro.props;
@@ -22,6 +23,7 @@ const path = Astro.url.pathname;
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <script is:inline set:html={THEME_BOOT}></script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="description" content={description ?? "The legislative record of the U.S. Congress: votes, bills, and attendance, from the official account."} />
     <meta name="color-scheme" content="light dark" />
@@ -112,5 +114,6 @@ const path = Astro.url.pathname;
         document.fonts.ready.then(decide);
       }
     </script>
+    <HeaderRepsScript />
   </body>
 </html>

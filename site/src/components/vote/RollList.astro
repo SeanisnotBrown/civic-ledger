@@ -1,0 +1,44 @@
+---
+// A list of roll calls on one measure (WP-9): the bill page's "Recorded votes" and the
+// roll-call page's "Other recorded votes on this measure". Each row is the record's own
+// question, verbatim, with its outcome mark (rollOutcome, WP-2: the mark comes from the
+// recorded result, never from the counts), the T-2 tally line, the T-3 threshold
+// sentence only when the record carries the requirement, and a link to the roll call.
+import OutcomeMark from "../ui/OutcomeMark.astro";
+import Badge from "../Badge.astro";
+import type { RollCall } from "../../lib/data";
+import { formatDate } from "../../lib/display";
+import { rollOutcome } from "../../lib/v4/outcome";
+import { tallyLine, thresholdSentence } from "../../lib/v4/requirements";
+
+interface Props { rolls: RollCall[]; class?: string }
+const { rolls, class: cls } = Astro.props;
+const counted = (rc: RollCall) => (rc.totals.yea ?? 0) + (rc.totals.nay ?? 0) + (rc.totals.present ?? 0) + (rc.totals.not_voting ?? 0) > 0;
+---
+<ol class:list={["vr-list", cls]}>
+  {rolls.map((rc) => {
+    const o = rollOutcome(rc);
+    const t3 = thresholdSentence(rc);
+    const chamber = rc.chamber === "house" ? "House" : "Senate";
+    return (
+      <li class="vr-row">
+        <p class="vr-meta">
+          <span class="vr-when tabular-nums">{formatDate(rc.date)}</span>
+          <span aria-hidden="true">·</span>
+          <span>{chamber} Roll #{rc.number}</span>
+          <Badge voteClass={rc.vote_class} />
+        </p>
+        <p class="vr-q">{rc.question}</p>
+        <p class="vr-out">
+          {o ? <OutcomeMark kind={o.kind} label={o.label} /> : <span class="vr-result">{rc.result}</span>}
+          {counted(rc) && <span class="vr-tally tabular-nums">{tallyLine({
+            yea: rc.totals.yea ?? 0, nay: rc.totals.nay ?? 0,
+            present: rc.totals.present ?? 0, not_voting: rc.totals.not_voting ?? 0,
+          })}</span>}
+        </p>
+        {t3 && <p class="vr-t3">{t3}</p>}
+        <p class="vr-link"><a href={`/v/${rc.id}`} class="ui-link">How each member voted<span class="sr-only"> on {chamber} roll {rc.number}</span></a></p>
+      </li>
+    );
+  })}
+</ol>

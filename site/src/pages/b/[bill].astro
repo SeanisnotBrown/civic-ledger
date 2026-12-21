@@ -1,17 +1,35 @@
 ---
+// Bill page, V4 (IMPLEMENTATIONv4.md §3.2 §12, §5.1 T-4, §7.3 WP-9; prompt §12).
+//
+// The top block answers, in this order and only from the record: what the measure is
+// (its title, number and type), where it stands (the stage model, lib/v4/stages.ts),
+// what happens next (T-4, lib/v4/next-steps.ts, silent where the record does not settle
+// it), the latest official action verbatim, who sponsored it, and where the original is.
+// "What it would change" and "who could be affected" exist only as WP-12's AI text
+// (labeled); until a measure has some, those blocks are absent (§3.2), never filler.
+// Below: the recorded votes, the CBO estimates, the full action timeline and the feed.
 import Layout from "../../components/Layout.astro";
-import Badge from "../../components/Badge.astro";
 import FutureSlot from "../../components/ui/FutureSlot.astro";
+import Tooltip from "../../components/ui/Tooltip.astro";
+import OutcomeMark from "../../components/ui/OutcomeMark.astro";
+import Disclosure from "../../components/ui/Disclosure.astro";
+import AiText from "../../components/ai/AiText.astro";
 import BillSummary from "../../components/slots/BillSummary.astro";
 import BillBlock from "../../components/slots/BillBlock.astro";
-import StageTracker from "../../components/slots/StageTracker.astro";
 import FollowControl from "../../components/slots/FollowControl.astro";
+import StageTrack from "../../components/bill/StageTrack.astro";
+import RollList from "../../components/vote/RollList.astro";
 import {
-  getPagedBills, getMember, getVotesForBill, getTopicByName, getTopicPath,
+  getPagedBills, getMember, getVotesForBill, getTopicByName, getTopicPath, getManifest,
+  memberPhotoUrl,
 } from "../../lib/data";
 import type { Bill } from "../../lib/data";
 import { formatDate, billLabel, ordinal, actionText } from "../../lib/display";
 import { timelineRows, repeatNote } from "../../lib/actions";
+import { billStages, familyOf } from "../../lib/v4/stages";
+import { nextStep } from "../../lib/v4/next-steps";
+import { aiTextFor } from "../../lib/v4/aitext";
+import { portraitManifest } from "../../lib/v4/media";
 
 export function getStaticPaths() {
   return getPagedBills().map((b) => ({ params: { bill: b.id }, props: { bill: b } }));
@@ -21,6 +39,31 @@ interface Props { bill: Bill }
 const { bill } = Astro.props as Props;
 const sponsor = bill.sponsor_id ? getMember(bill.sponsor_id) : undefined;
 const rolls = getVotesForBill(bill.id);
+
+// Where it stands, and what comes next (T-4). Both null when the timeline has not been
+// collected or no line maps: the tracker and the sentence are then absent.
+const family = familyOf(bill);
+const stages = billStages(bill);
+const congresses = getManifest().congresses ?? [];
+const currentCongress = congresses.length ? Math.max(...congresses) : null;
+const next = stages ? nextStep(stages, bill.congress, currentCongress) : null;
+const status = stages?.status ?? null;
+
+// WP-12's AI text, labeled by AiText; null today (data/ai-text/ holds nothing), so the
+// official title is the display title and the summary blocks are absent.
+const ai = aiTextFor(bill.id);
+
+// "H.R. 11236" without the "(119th)" billLabel adds; the Congress prints beside it.
+const number = billLabel(bill.id).replace(/\s*\(\d+th\)$/, "");
+
+// The sponsor's official portrait (225x275, P2), credited from WP-3's portrait record
+// (same source: GPO photographs via unitedstates/images). No portrait, no image.
+const photo = sponsor ? memberPhotoUrl(sponsor.id) : null;
+const pm = portraitManifest();
+const photoCredit = pm ? `Official portrait: ${pm.original_source}. Public domain.` : null;
+const seat = (m: NonNullable<ReturnType<typeof getMember>>) =>
+  `${m.chamber === "house" ? "Rep." : "Sen."} · ${m.party} · ${m.state}${m.chamber === "house" && m.district != null ? (m.district === 0 ? " At-Large" : `-${m.district}`) : ""}`;
+const cosponsors = (bill.cosponsor_ids ?? []).map((id) => ({ id, m: getMember(id) }));
 
 // V2-11 task 7. Rendered in STORED ORDER, which is already newest-first: the
 // /actions sub-resource returns newest-first and `bill_actions()` preserves the
@@ -66,69 +109,163 @@ const subjectTopics = (bill.subjects ?? []).map((name) => ({
 <Layout title={`${billLabel(bill.id)} — Civic Ledger`}>
   <nav class="bp-crumb"><a href="/congress" class="ui-link">Congress</a> / Bill</nav>
 
-  <!-- AES-18: the bill's title carries the page; the bill number sits above it. -->
   <header class="bp-head">
-    <p class="ui-kicker">{billLabel(bill.id)}</p>
-    <h1 class="ui-title bp-title">
-      {bill.title_official}<sup
-        class="bp-info"
-        title="Official short title — titles are written by the bill's drafters, and may be promotional. It is not a description of the bill's effect."
-      >ⓘ</sup>
-    </h1>
+    <div class="bp-lead">
+      <p class="ui-kicker bp-kicker">
+        <span class="bp-num">{number}</span>
+        {bill.congress != null && <><span aria-hidden="true"> · </span>{ordinal(bill.congress)} Congress</>}
+      </p>
+      {family && (
+        <div class="bp-type">
+          <Tooltip term={family.name}>{family.definition}</Tooltip>
+        </div>
+      )}
 
-    <div class="bp-latest">
-      <p class="bp-k">Latest action</p>
-      <p class="bp-latest-text">{bill.latest_action}</p>
-      <p class="bp-latest-date tabular-nums">{formatDate(bill.latest_action_date)}</p>
+      {ai?.plain_title ? (
+        <>
+          <h1 class="ui-title bp-title"><AiText record={ai} field="plain_title" /></h1>
+          <Disclosure summary="View official wording">
+            <p class="bp-official">{bill.title_official}</p>
+          </Disclosure>
+        </>
+      ) : (
+        <h1 class="ui-title bp-title">
+          {bill.title_official}<sup
+            class="bp-info"
+            title="Official short title — titles are written by the bill's drafters, and may be promotional. It is not a description of the bill's effect."
+          >ⓘ</sup>
+        </h1>
+      )}
+
+      {status && (
+        <p class="bp-status">
+          <OutcomeMark kind={status.kind} label={status.label} tint />
+          {status.date && <span class="bp-status-date tabular-nums">{formatDate(status.date)}</span>}
+        </p>
+      )}
+
+      {ai && <AiText record={ai} field="summary" />}
+      {ai && <AiText record={ai} field="why_it_matters" />}
+
+      <div class="bp-latest">
+        <p class="ui-label">Latest action</p>
+        <p class="bp-latest-text">{bill.latest_action}</p>
+        <p class="bp-latest-date tabular-nums">{formatDate(bill.latest_action_date)}</p>
+      </div>
+      {next && (
+        <div class="bp-next">
+          <p class="ui-label">What happens next</p>
+          <p class="bp-next-text">{next.text}</p>
+          {next.basis && (
+            <p class="bp-next-basis">
+              Set by the <a href={next.basis.url} rel="nofollow" class="ui-link">{next.basis.title}</a>.
+            </p>
+          )}
+        </div>
+      )}
+
     </div>
 
-    <dl class="bp-meta">
-      {bill.policy_area && (
-        <div>
-          <dt>Policy area</dt>
-          <dd>
-            {policyTopic
-              ? <a href={getTopicPath(policyTopic)} class="ui-link">{bill.policy_area}</a>
-              : bill.policy_area}
-          </dd>
-        </div>
-      )}
+    <aside class="bp-rail" aria-label="Sponsor and record">
       {sponsor && (
-        <div>
-          <dt>Sponsor</dt>
-          <dd><a href={`/m/${sponsor.id}/1`} class="ui-link">{sponsor.name}</a></dd>
+        <div class="bp-sponsor">
+          <p class="ui-label">Sponsor</p>
+          <div class="bp-sponsor-row">
+            {photo && (
+              <img src={photo} width="225" height="275" alt={`Official portrait of ${sponsor.name}`} class="bp-photo" loading="lazy" decoding="async" />
+            )}
+            <div>
+              <p class="bp-sponsor-name"><a href={`/m/${sponsor.id}/1`} class="ui-link">{sponsor.name}</a></p>
+              <p class="bp-sponsor-seat">{seat(sponsor)}</p>
+              {photo && photoCredit && <p class="bp-credit">{photoCredit}</p>}
+            </div>
+          </div>
         </div>
       )}
-      {subjectTopics.length > 0 && (
-        <div>
-          <dt>Subjects</dt>
-          <dd class="bp-subjects">
-            {subjectTopics.map((s, i) => (
-              <span>
-                {s.topic
-                  ? <a href={getTopicPath(s.topic)} class="ui-link">{s.name}</a>
-                  : s.name}{i < subjectTopics.length - 1 ? "," : ""}
-              </span>
-            ))}
-          </dd>
+      {bill.cosponsor_ids != null && (
+        <div class="bp-cosponsors">
+          <p class="ui-label">Cosponsors</p>
+          {cosponsors.length === 0 ? (
+            <p class="bp-rail-p">None on the record.</p>
+          ) : (
+            <Disclosure summary={`${cosponsors.length.toLocaleString("en-US")} cosponsor${cosponsors.length === 1 ? "" : "s"}`}>
+              <ul class="bp-cos-list">
+                {cosponsors.map(({ id, m }) => (
+                  <li>{m ? <a href={`/m/${id}/1`} class="ui-link">{m.name}</a> : id}{m && <span class="bp-quiet"> {m.party}-{m.state}</span>}</li>
+                ))}
+              </ul>
+            </Disclosure>
+          )}
         </div>
       )}
-    </dl>
 
-    <p class="bp-record">
-      <a href={bill.source_url} rel="nofollow" class="ui-link">Official record (congress.gov)</a>
-    </p>
+      <dl class="bp-meta">
+        {bill.policy_area && (
+          <div>
+            <dt>Policy area</dt>
+            <dd>
+              {policyTopic
+                ? <a href={getTopicPath(policyTopic)} class="ui-link">{bill.policy_area}</a>
+                : bill.policy_area}
+            </dd>
+          </div>
+        )}
+        {subjectTopics.length > 0 && (
+          <div>
+            <dt>Subjects</dt>
+            <dd>
+              <Disclosure summary={`${subjectTopics.length} official subject term${subjectTopics.length === 1 ? "" : "s"}`}>
+                <p class="bp-subjects">
+                  {subjectTopics.map((s, i) => (
+                    <span>
+                      {s.topic
+                        ? <a href={getTopicPath(s.topic)} class="ui-link">{s.name}</a>
+                        : s.name}{i < subjectTopics.length - 1 ? "," : ""}
+                    </span>
+                  ))}
+                </p>
+              </Disclosure>
+            </dd>
+          </div>
+        )}
+      </dl>
+
+      <p class="bp-record">
+        <a href={bill.source_url} rel="nofollow" class="ui-link">Official record (congress.gov)</a>
+        <span class="bp-quiet"> — the text, every version, and the full history</span>
+      </p>
+    </aside>
   </header>
 
-  <!-- Phase 5 and Phase 7 places (§5 Phase 10 "Slots by phase"): the bill page leads with
-       them once they exist, so they sit above the timeline. Flag-on only; P10 (f) components
-       in their no-data state. -->
+  {stages && (
+    <section class="bp-sec bp-stages-sec" aria-labelledby="bp-stages-h">
+      <h2 id="bp-stages-h" class="bp-h2">Where it stands</h2>
+      <StageTrack result={stages} uid="bp-st" />
+    </section>
+  )}
+
+  <!-- Phase 5 and Phase 7 places (P10 (f)): flag-on only, in their no-data state. The
+       stage tracker and "what is left" places are filled above by the real tracker and
+       T-4, so their placeholders are gone. -->
   <FutureSlot phase={5} class="bp-slot bp-slot-lg"><BillSummary summary={null} /></FutureSlot>
   <FutureSlot phase={5} class="bp-slot"><BillBlock kind="bundle" items={null} /></FutureSlot>
-  <FutureSlot phase={5} class="bp-slot"><StageTracker reached={null} /></FutureSlot>
-  <FutureSlot phase={5} class="bp-slot"><BillBlock kind="left" steps={null} /></FutureSlot>
   <FutureSlot phase={5} class="bp-slot"><BillBlock kind="odds" pct={null} /></FutureSlot>
   <FutureSlot phase={7} class="bp-slot"><FollowControl what="bill" state="signed-out" /></FutureSlot>
+
+  <section class="bp-sec">
+    <h2 class="bp-h2">Recorded votes on this measure</h2>
+    {rolls.length === 0 ? (
+      <p class="bp-p">No recorded roll-call votes in the covered Congresses.</p>
+    ) : (
+      <>
+        <p class="bp-note">
+          {rolls.length === 1 ? "1 recorded vote" : `${rolls.length} recorded votes`}, most recent first.
+          Each is the question the chamber voted on, in its own words, and its recorded result.
+        </p>
+        <RollList rolls={rolls} />
+      </>
+    )}
+  </section>
 
   {bill.cbo_estimates.length > 0 && (
     <section class="bp-sec">
@@ -264,101 +401,5 @@ const subjectTopics = (bill.subjects ?? []).map((name) => ({
     })();
   </script>
 
-  <section class="bp-sec">
-    <h2 class="bp-h2">Recorded votes on this measure</h2>
-    {rolls.length === 0 ? (
-      <p class="bp-p">No recorded roll-call votes in the covered Congresses.</p>
-    ) : (
-      <ul class="bp-rolls">
-        {rolls.map((rc) => (
-          <li class="bp-roll">
-            <p class="bp-roll-top">
-              <Badge voteClass={rc.vote_class} />
-              <span class="bp-quiet tabular-nums">{formatDate(rc.date)}</span>
-            </p>
-            <p class="bp-roll-result">{rc.result}</p>
-            <p class="bp-roll-link">
-              <a href={`/v/${rc.id}`} class="ui-link">
-                {rc.chamber === "house" ? "House" : "Senate"} Roll #{rc.number}
-              </a>
-            </p>
-          </li>
-        ))}
-      </ul>
-    )}
-  </section>
-
   <p class="bp-coverage">Coverage: the {ordinal(118)}–{119}th Congresses.</p>
 </Layout>
-
-<style is:global>
-  /* P10 (d) bill page. Global, prefixed bp- and bt-: scoped styles would stamp an
-     attribute on every <li>, and scripts/check-action-rows.mjs matches the bare
-     `<li class="py-2 text-sm">`. */
-  .bp-crumb { font-size: var(--text-meta); color: var(--color-ink-2); }
-  .bp-head { margin-top: var(--space-4); }
-  .bp-title { max-width: 30ch; overflow-wrap: anywhere; }
-  .bp-info { margin-left: 2px; font: 400 14px/1 var(--font-sans); color: var(--color-ink-2); cursor: help; }
-
-  /* The latest action is its own row, not one label among the metadata. */
-  .bp-latest { margin-top: var(--space-5); border-left: 3px solid var(--color-ink); padding-left: var(--space-3); max-width: var(--measure); }
-  .bp-k { margin: 0; font: 500 var(--text-meta) / 1.3 var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-ink-2); }
-  .bp-latest-text { margin: var(--space-1) 0 0; font-size: 16px; line-height: 1.55; color: var(--color-ink); }
-  .bp-latest-date { margin: var(--space-1) 0 0; font-size: var(--text-meta); color: var(--color-ink-2); }
-
-  /* Quieter metadata: labels above values on a phone, a label column from 768 px. */
-  .bp-meta { margin: var(--space-5) 0 0; display: grid; gap: var(--space-3); max-width: var(--measure); }
-  .bp-meta > div { display: grid; gap: 2px; }
-  .bp-meta dt { font-size: var(--text-meta); color: var(--color-ink-2); }
-  .bp-meta dd { margin: 0; font-size: var(--text-small); line-height: 1.6; color: var(--color-ink); }
-  @media (min-width: 768px) {
-    .bp-meta > div { grid-template-columns: 8rem minmax(0, 1fr); gap: var(--space-3); align-items: baseline; }
-  }
-  .bp-subjects { display: flex; flex-wrap: wrap; gap: 2px 6px; }
-  .bp-record { margin: var(--space-4) 0 0; font-size: var(--text-small); }
-
-  .bp-slot { margin-top: var(--space-3); }
-  .bp-slot-lg { margin-top: var(--space-5); min-height: 96px; }
-
-  .bp-sec { margin-top: var(--space-7); }
-  .bp-h2 { margin: 0; border-top: 2px solid var(--color-ink); padding-top: var(--space-3); font: 600 var(--text-section) / 1.2 var(--font-serif); letter-spacing: -0.01em; color: var(--color-ink); }
-  .bp-p { margin: var(--space-3) 0 0; max-width: var(--measure); font-size: 15px; line-height: 1.6; color: var(--color-ink); }
-  .bp-note { margin: var(--space-3) 0 0; max-width: var(--measure); font-size: var(--text-meta); line-height: 1.5; color: var(--color-ink-2); }
-  .bp-quiet { font-size: var(--text-meta); color: var(--color-ink-2); }
-  .bp-cbo { margin: var(--space-3) 0 0; padding: 0; list-style: none; display: grid; gap: var(--space-2); font-size: var(--text-small); }
-
-  /* AES-19: the timeline, grouped by date in the record's own order. The rule falls
-     between date groups only; rows inside a group sit close together. */
-  .bt-list { margin-top: var(--space-4); }
-  .bt-list > li { padding: 0; border: 0; }
-  .bt-item { display: grid; gap: var(--space-1); padding: var(--space-2) 0; }
-  .bt-start { border-top: 1px solid var(--color-rule); padding-top: var(--space-4); }
-  .bt-list > li:first-child .bt-start { border-top: 0; padding-top: var(--space-2); }
-  .bt-date { margin: 0; font: 600 var(--text-small) / 1.4 var(--font-sans); color: var(--color-ink); }
-  /* Later rows in a group keep their date for screen readers only; on a phone the
-     wrapper steps out of the grid so it takes no space. */
-  .bt-date-same { display: contents; }
-  @media (min-width: 768px) {
-    .bt-item { grid-template-columns: 9.5rem minmax(0, 1fr); gap: var(--space-4); }
-    .bt-date-same { display: block; }
-  }
-  .bt-body { min-width: 0; max-width: var(--measure); }
-  .bt-src { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); font-size: var(--text-meta); color: var(--color-ink-2); }
-  .bt-src-name { font-weight: 600; letter-spacing: 0.02em; color: var(--color-ink); }
-  .bt-time { color: var(--color-ink-2); }
-  .bt-text { margin: 2px 0 0; font-size: 15px; line-height: 1.55; color: var(--color-ink); overflow-wrap: anywhere; }
-  .bt-repeat { margin: var(--space-1) 0 0; font-size: var(--text-meta); color: var(--color-ink); }
-  .bt-sub { margin: 2px 0 0; font-size: 12px; line-height: 1.5; color: var(--color-ink-2); }
-
-  /* AES-20: the feed address at full width, the two controls beneath it. */
-  .bp-feed { margin-top: var(--space-3); max-width: 640px; display: grid; gap: var(--space-2); }
-  .bp-feed-url { width: 100%; min-width: 0; min-height: 44px; padding: 0 var(--space-3); border: 1px solid var(--color-rule-strong); border-radius: 4px; background: var(--color-raised); font: 13px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--color-ink); }
-  .bp-feed-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-
-  .bp-rolls { margin: var(--space-3) 0 0; padding: 0; list-style: none; max-width: var(--measure); }
-  .bp-roll { padding: var(--space-3) 0; border-bottom: 1px solid var(--color-rule); }
-  .bp-roll-top { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
-  .bp-roll-result { margin: var(--space-1) 0 0; font-size: 15px; font-weight: 600; color: var(--color-ink); }
-  .bp-roll-link { margin: var(--space-1) 0 0; font-size: var(--text-small); }
-  .bp-coverage { margin-top: var(--space-6); font-size: var(--text-meta); color: var(--color-ink-2); }
-</style>

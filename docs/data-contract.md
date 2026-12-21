@@ -735,6 +735,52 @@ list attached a same-day amendment's 96-1 tally to a bill's passage line.
 The whole table is rendered for readers at `/methods#motions`, from the module
 itself, so the published explanation cannot drift from the published lines.
 
+## Where a measure stands (the stage mapping, V4 WP-9)
+
+Not a data source: `site/src/lib/v4/stages.ts` is a hand-written table, read at build
+time against a bill's own action timeline (`actions` in `data/bills/{id}.json`). It is
+the Phase 5 "stage model" (task 1) that IMPLEMENTATIONv4.md §2.4 hands to WP-9. Nothing
+is stored; the bill page's tracker and status line are computed from it on every build.
+
+Measure types (by the bill id's prefix):
+
+| Family | Types | Stages, in order |
+|---|---|---|
+| Bill | `hr`, `s` | introduced, committee, origin chamber, other chamber, President, law |
+| Joint resolution | `hjres`, `sjres` | the same as a bill |
+| Proposed constitutional amendment | `hjres`, `sjres` whose official title begins "Proposing an amendment to the Constitution" | introduced, committee, origin chamber, other chamber (no President: U.S. Constitution, Art. V) |
+| Concurrent resolution | `hconres`, `sconres` | introduced, committee, origin chamber, other chamber |
+| Simple resolution | `hres`, `sres` | introduced, committee, origin chamber |
+
+The origin chamber is the id's first letter (`h` House, `s` Senate). Each action line is
+classed by WP-4's `actionClass()` and `actionChamber()` (`site/src/lib/v4/feed.ts`), then:
+
+| Stage | Reached by |
+|---|---|
+| introduced | a line beginning "Introduced in" or "Submitted in" (a measure a committee reported as an original measure has none: shown "Not on record") |
+| committee | in the origin chamber, a Committee line containing "reported" (any case), or a Discharge line containing "discharged" |
+| origin / other | a line beginning "Passed/agreed to in" that chamber; a line beginning "Failed of passage/not agreed to in" it marks the stage failed unless a later line passes it |
+| President | "Presented to President"; "Vetoed by President" marks it vetoed |
+| law | a BecameLaw line or "Became Public Law"; "Failed of passage in House/Senate over veto" is recorded here as a failed override |
+
+The furthest stage with a line is the current one. A stage before it with no line is
+"Not on record" (the record skipped it, e.g. a bill passed under suspension with no
+committee report); stages after it are "Not reached". There is no "died" stage: the
+record never says so, and an unmapped line leaves the tracker where it was. A bill
+whose timeline is not collected (`actions` absent) gets no tracker.
+
+"What happens next" (§5.1 T-4) is a second hand-written table, `site/src/lib/v4/next-steps.ts`,
+keyed by family and stage. It states the process the Constitution or the measure's type
+sets out, never a prediction, and is silent after a failed vote, after the law stage,
+and when the second chamber's passage line does not say whether it amended the text. A
+measure from an earlier Congress that did not finish gets one fixed line: measures do not
+carry over between Congresses. Both tables are rendered on `/methods` from the modules
+(WP-13).
+
+Coverage on the committed data (2026-12-17, 1,083 bill pages): every page with a collected
+timeline (1,082) maps at least one stage; 153 became law, 205 get no T-4 sentence (failed votes, finished
+measures, unsettled second-chamber passages), 321 get the earlier-Congress line.
+
 ## `data/schedule/` — what the House and Senate have published as coming next (V4 WP-5)
 
 Written by `uv run python -m ingest.schedule` (to be registered in `ingest/cli.py` and the

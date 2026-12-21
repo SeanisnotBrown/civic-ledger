@@ -6,8 +6,10 @@ import { STATE_NAME } from "../src/lib/states";
 // (IMPLEMENTATIONv3.md §5 Phase 10, D1, D2, D3, D6). Each was reproduced on the build
 // before the fix; the steps are in docs/design/p10/03-members/README.md.
 
+// The island hydrates on `client:idle`; under a full parallel run the first idle period
+// can come after the default 5 s, so the wait is longer. It still fails if it never comes.
 async function ready(page: Page) {
-  await expect(page.locator("#member-list[data-mb-ready]")).toBeAttached();
+  await expect(page.locator("#member-list[data-mb-ready]")).toBeAttached({ timeout: 15_000 });
 }
 const visibleRows = (page: Page) => page.locator("#member-list [data-member]:visible");
 
@@ -17,7 +19,7 @@ async function idsInState(page: Page, code: string): Promise<string[]> {
   return page.locator("#member-list [data-member]").evaluateAll((rows, c) =>
     rows.filter((r) => {
       const seat = r.querySelector(".c-seat")?.textContent ?? "";
-      return new RegExp(`· ${c}(-|$)`).test(seat.trim());
+      return new RegExp(`· ${c}(-| |$)`).test(seat.trim());
     }).map((r) => (r as HTMLElement).dataset.id ?? ""), code);
 }
 
@@ -66,7 +68,10 @@ test.describe("D2: search, filters, sort and place survive Compare and Back", ()
     const shown = await visibleRows(page).count();
     expect(shown).toBeGreaterThan(1);
     const row = visibleRows(page).nth(1);
-    await row.scrollIntoViewIfNeeded();
+    // V4: in the card view the compare button sits at the card's foot; centre the card so
+    // the click needs no scroll of its own (the bottom navigation covers the screen's
+    // last 56 px), and the assertion measures only what the click does to the page.
+    await row.evaluate((el) => el.scrollIntoView({ block: "center" }));
     const y = await page.evaluate(() => window.scrollY);
 
     await row.locator('button[data-act="cmp"]').click();
@@ -95,8 +100,8 @@ test.describe("D2: search, filters, sort and place survive Compare and Back", ()
 
     // Scroll well down the list, then open the first row fully in view.
     const target = rows.nth(30);
-    await target.scrollIntoViewIfNeeded();
-    await page.mouse.wheel(0, 120);
+    await target.evaluate((el) => el.scrollIntoView({ block: "center" }));
+    await page.mouse.wheel(0, 60);
     await page.waitForTimeout(400); // the place is saved once scrolling stops
     const before = await target.evaluate((el) => ({ id: (el as HTMLElement).dataset.id, top: el.getBoundingClientRect().top }));
     await target.locator(".c-name a").click();
@@ -159,7 +164,7 @@ test.describe("D3: a letter beside a rate can be read against its bar", () => {
     const rowLetter = (await row.locator(".gr-l").textContent())!.trim();
     const rowRate = (await row.locator('[data-col="att"]').evaluate((el) => el.firstChild?.textContent ?? ""))!.trim();
     expect(gradeOf(Number(rowRate.replace("%", "")), bars)).toBe(rowLetter);
-    await expect(page.locator(".fd-bars")).toContainText(`${bars.find((b) => b.grade === rowLetter)!.min}%`);
+    await expect(page.locator(".pd-bars")).toContainText(`${bars.find((b) => b.grade === rowLetter)!.min}%`);
   });
 });
 
@@ -265,5 +270,161 @@ test.describe("member page: section links and the timeline row pattern", () => {
     await expect(page.getByText(/Five categories are planned/)).toHaveCount(0);
     await expect(page.getByText(/Attendance is the only graded category so far/)).toHaveCount(0);
     await expect(page.locator("[data-future-slot]")).toHaveCount(0);
+  });
+});
+
+// V4 WP-7 (IMPLEMENTATIONv4.md §7.3, prompt §8): card and table views over the same rows,
+// the state, current/former and Congress filters as added URL parameters, sorting by the
+// last recorded vote, At-Large seats, portraits with their credit, and a shareable link.
+test.describe("V4 WP-7: the politician directory", () => {
+  const rowsWhere = (page: Page, attr: string) =>
+    page.locator("#member-list [data-member]").evaluateAll(
+      (rows, a) => rows.map((r) => (r as HTMLElement).getAttribute(a) ?? ""), attr);
+
+  test("cards by default; ?view=table and the toggle switch the same rows", async ({ page }) => {
+    await page.goto("/federal");
+    await ready(page);
+    expect(await page.evaluate(() => document.documentElement.getAttribute("data-pd-view"))).toBeNull();
+    await expect(page.locator('[data-view="cards"]')).toHaveAttribute("aria-pressed", "true");
+    const n = await page.locator("#member-list [data-member]").count();
+
+    await page.locator('[data-view="table"]').click();
+    await expect(page).toHaveURL(/view=table/);
+    expect(await page.evaluate(() => document.documentElement.getAttribute("data-pd-view"))).toBe("table");
+    await expect(page.locator("#member-list [data-member]")).toHaveCount(n);
+    await expect(page.locator("#member-list [data-member]").first().locator(".c-photo")).toBeHidden();
+
+    // The view is set before paint on a fresh load of the shared address, and hydration
+    // never drops it, not even for one frame (no flash of the card layout).
+    await page.addInitScript(() => {
+      (window as unknown as { pdDrops: number }).pdDrops = 0;
+      new MutationObserver((ms) => {
+        for (const m of ms) {
+          if (m.attributeName === "data-pd-view" && m.oldValue === "table" &&
+              document.documentElement.getAttribute("data-pd-view") !== "table") {
+            (window as unknown as { pdDrops: number }).pdDrops++;
+          }
+        }
+      }).observe(document.documentElement, { attributes: true, attributeOldValue: true });
+    });
+    await page.goto("/federal?view=table&chamber=senate");
+    expect(await page.evaluate(() => document.documentElement.getAttribute("data-pd-view"))).toBe("table");
+    await ready(page);
+    expect(await page.evaluate(() => (window as unknown as { pdDrops: number }).pdDrops)).toBe(0);
+    await expect(page.locator('[data-view="table"]')).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator('[data-chip="chamber"][data-value="senate"]')).toHaveAttribute("aria-pressed", "true");
+  });
+
+  test("?state= shows exactly that state's rows, and the picker writes it", async ({ page }) => {
+    await page.goto("/federal");
+    await ready(page);
+    const want = await idsInState(page, "OH");
+    await page.goto("/federal?state=OH");
+    await ready(page);
+    await expect(page.locator("#mb-state")).toHaveValue("OH");
+    await expect(visibleRows(page)).toHaveCount(want.length);
+    for (const s of await visibleRows(page).evaluateAll((r) => r.map((x) => (x as HTMLElement).dataset.state))) expect(s).toBe("OH");
+
+    await page.locator("#mb-state").selectOption("MS");
+    await expect(page).toHaveURL(/state=MS/);
+    await expect(page).not.toHaveURL(/state=OH/);
+    await page.getByRole("button", { name: "Clear filters" }).click();
+    await expect(visibleRows(page)).toHaveCount(await page.locator("#member-list [data-member]").count());
+    await expect(page).toHaveURL(/\/federal$/);
+  });
+
+  test("?status= and ?congress= filter by the record's terms", async ({ page }) => {
+    await page.goto("/federal");
+    await ready(page);
+    const status = await rowsWhere(page, "data-status");
+    const congress = await rowsWhere(page, "data-congress");
+    const former = status.filter((s) => s === "former").length;
+    expect(former).toBeGreaterThan(0);
+    expect(status.filter((s) => s === "current").length + former).toBe(status.length);
+    // Every row served in at least one covered Congress.
+    expect(congress.every((x) => x.length > 0)).toBe(true);
+
+    await page.goto("/federal?status=former");
+    await ready(page);
+    await expect(page.locator('[data-chip="status"][data-value="former"]')).toHaveAttribute("aria-pressed", "true");
+    await expect(visibleRows(page)).toHaveCount(former);
+    await expect(visibleRows(page).first().locator(".pd-former")).toContainText("Former member");
+
+    for (const c of ["118", "119"]) {
+      await page.goto(`/federal?congress=${c}`);
+      await ready(page);
+      await expect(visibleRows(page)).toHaveCount(congress.filter((x) => x.split(" ").includes(c)).length);
+    }
+  });
+
+  test("the existing parameters still read together, unchanged", async ({ page }) => {
+    await page.goto("/federal?chamber=house&party=R&grade=B&q=a&sort=att");
+    await ready(page);
+    await expect(page.locator('[data-chip="chamber"][data-value="house"]')).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator('[data-chip="party"][data-value="R"]')).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator('[data-chip="grade"][data-value="B"]')).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("#mb-q")).toHaveValue("a");
+    await expect(page.locator('#member-list .hdr-btn[data-sort="att"]')).toHaveAttribute("data-active", "");
+    const rows = await visibleRows(page).evaluateAll((r) => r.map((x) => ({ ...(x as HTMLElement).dataset })));
+    expect(rows.length).toBeGreaterThan(0);
+    for (const d of rows) { expect(d.chamber).toBe("house"); expect(d.party).toBe("R"); expect(d.grade).toBe("B"); }
+  });
+
+  test("sorting by last recorded vote puts the newest first", async ({ page }) => {
+    await page.goto("/federal");
+    await ready(page);
+    await page.locator('#member-list .hdr-btn[data-sort="last"]').click();
+    await expect(page).toHaveURL(/sort=last/);
+    const keys = await visibleRows(page).evaluateAll((r) => r.slice(0, 20).map((x) => Number((x as HTMLElement).dataset.last)));
+    for (let i = 1; i < keys.length; i++) expect(keys[i - 1]).toBeGreaterThanOrEqual(keys[i]);
+  });
+
+  test("no seat reads District 0; at-large seats read At-Large", async ({ page }) => {
+    await page.goto("/federal");
+    const seats = await page.locator("#member-list [data-member] .c-seat").allTextContents();
+    expect(seats.some((s) => /At-Large$/.test(s.trim()))).toBe(true);
+    for (const s of seats) expect(s).not.toMatch(/-0$|District 0/);
+    await expect(page.getByText(/District 0/)).toHaveCount(0);
+  });
+
+  test("portraits are official files, lazy, sized, and credited once", async ({ page }) => {
+    await page.goto("/federal");
+    const imgs = page.locator("#member-list img");
+    expect(await imgs.count()).toBeGreaterThan(500);
+    const attrs = await imgs.evaluateAll((els) => els.map((e) => ({
+      src: e.getAttribute("src"), loading: e.getAttribute("loading"),
+      w: e.getAttribute("width"), h: e.getAttribute("height"), alt: e.getAttribute("alt"),
+    })));
+    for (const a of attrs) {
+      expect(a.src).toMatch(/^\/photos\/[A-Z]\d{6}\.jpg$/);
+      expect(a.loading).toBe("lazy");
+      expect(a.w).toBe("225");
+      expect(a.h).toBe("275");
+      expect(a.alt).toBe("");
+    }
+    const credit = page.locator(".pd-credit");
+    await expect(credit).toContainText("U.S. Government Publishing Office");
+    await expect(credit).toContainText("Public domain");
+    await expect(credit.locator('a[href="https://github.com/unitedstates/images"]')).toBeVisible();
+  });
+
+  test("the copy-link control copies this view's address", async ({ page, context }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.goto("/federal?state=OH&chamber=house");
+    await ready(page);
+    await page.getByRole("button", { name: "Copy link to this view" }).click();
+    await expect(page.locator(".pd-copied")).toHaveText("Link copied.");
+    const copied = await page.evaluate(() => navigator.clipboard.readText());
+    expect(new URL(copied).search).toContain("state=OH");
+    expect(new URL(copied).search).toContain("chamber=house");
+  });
+
+  test("the directory opens with search and filters, no intro paragraph", async ({ page }) => {
+    await page.goto("/federal");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Politicians");
+    await expect(page.getByText(/Filter by chamber, party or attendance grade/)).toHaveCount(0);
+    const h1 = await page.getByRole("heading", { level: 1 }).boundingBox();
+    const q = await page.locator("#mb-q").boundingBox();
+    expect(q!.y - (h1!.y + h1!.height)).toBeLessThan(160);
   });
 });

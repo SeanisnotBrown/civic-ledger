@@ -1,0 +1,44 @@
+---
+// The progress tracker on a bill page (WP-9; prompt §12 "a legislative progress
+// visualization appropriate to the actual type of measure"; §3.2 §12). The stages come
+// from the hand-written table for the measure's type (lib/v4/stages.ts); a stage is
+// marked only by an official action line a rule maps to it.
+//
+// It is an ordered list, so the steps, their state and their dates are text; the line
+// and the marks only repeat them. States, told apart by shape and words, not colour:
+//   done     filled mark, the step's word and date ("Passed · Dec 9, 2026")
+//   failed   the failed outcome mark (§4.4: a vote that resolved the measure)
+//   vetoed   the neutral decided mark
+//   skipped  a short dash: a later step is on record, this one is not ("Not on record")
+//   todo     an outline: not reached
+// The furthest stage reached carries "Latest step" for every reader.
+import type { StageResult } from "../../lib/v4/stages";
+import { formatDate } from "../../lib/display";
+
+interface Props { result: StageResult; uid?: string }
+const { result, uid = "st" } = Astro.props;
+const n = result.stages.length;
+---
+<ol class="st" style={`--st-n:${n}`} aria-describedby={`${uid}-note`}>
+  {result.stages.map((s, i) => (
+    <li class:list={["st-step", `st-${s.state}`, { "st-current": s.current, "st-after": i > 0 && result.stages[i - 1].state !== "todo" && s.state !== "todo" }]}>
+      <span class="st-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 20 20" focusable="false">
+          {s.state === "done" && <circle cx="10" cy="10" r="7" class="st-fill" />}
+          {s.state === "failed" && (<><circle cx="10" cy="10" r="6.4" class="st-ring st-ring-failed" /><line x1="5.5" y1="14.5" x2="14.5" y2="5.5" class="st-ring st-ring-failed" /></>)}
+          {s.state === "vetoed" && <rect x="4" y="4" width="12" height="12" class="st-ring" />}
+          {s.state === "skipped" && <line x1="6" y1="10" x2="14" y2="10" class="st-ring" />}
+          {s.state === "todo" && <circle cx="10" cy="10" r="6.4" class="st-ring st-ring-todo" />}
+        </svg>
+      </span>
+      <span class="st-name">{s.name}</span>
+      <span class="st-word">{s.word}</span>
+      {s.date && <span class="st-date tabular-nums">{formatDate(s.date)}</span>}
+      {s.current && <span class="st-latest">Latest step</span>}
+    </li>
+  ))}
+</ol>
+<p id={`${uid}-note`} class="st-note">
+  Each step is marked from the official action lines below. “Not on record” means a later
+  step is on record and this one is not.
+</p>

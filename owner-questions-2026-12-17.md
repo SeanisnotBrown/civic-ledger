@@ -476,3 +476,86 @@ still applies.
 - **A (default taken).** Hidden under 360 px; WP-1 asked to add an "Appearance" entry to
   the phone menu. *Smallest phones cannot change it until then.*
 - B. Shrink the header buttons below 44 px. *Below the site's own tap-target size.*
+
+## Part 7. The politician directory (WP-7, branch `v4-wp7-directory`)
+
+Written by the WP-7 build session. Nobody is waiting: each default is in place and can be
+undone in one file. None changes a fact or a grade; they decide how the list is shown and
+what the new filters mean.
+
+#### WP7-1. Which view opens first
+The directory now has a card view (portrait, name, seat, grade, attendance, last vote) and
+the existing table. Both show the same members; a link with `?view=table` opens the table.
+- **A (default taken).** Cards open first, and a page without JavaScript shows cards.
+  *A newcomer sees faces and one grade per person; the full table is one tap away.*
+- B. The table opens first, as before. *Every measure is visible at once on a computer;
+  on a phone the first screen is denser and has no portraits.*
+
+#### WP7-2. Who counts as a "current" member
+The record keeps a `serving` flag that, by its own definition, still includes members
+whose terms ended during the Congress (it counts 557). The new filter uses the rule
+"Your representatives" already uses.
+- **A (default taken).** Current means one of the member's terms covers the record's own
+  date (Dec 16 today): 538 current, 102 former. A former member's card reads "Former member
+  · served until <the end date of their last term on the record>". *Matches who holds a seat
+  today; the definition is printed under the list.*
+- B. Use the `serving` flag. *557 current; members who resigned or died mid-term would
+  show as current.*
+
+#### WP7-3. What the "Congress" filter means
+- **A (default taken).** A member is listed under the 118th (2023-2024) or 119th
+  (2025-2026) Congress when any of their terms overlaps those two years (each Congress runs
+  January 3 to January 3). *Mechanical: a member who served one week counts; no minimum.*
+- B. Only members who cast at least one recorded vote in that Congress. *Excludes members
+  sworn in too late to vote; needs a per-Congress vote count the record has but the page
+  does not carry today.*
+
+#### WP7-4. "Recent activity" on each card
+The prompt asks for recent activity per member. The record does not mark any vote as
+important, so the card prints one fact: the date of the member's last recorded roll-call
+vote ("Last recorded vote Dec 15, 2026"), and "No recorded vote" when there is none. The
+list can be sorted by it.
+- **A (default taken).** As described. *Factual; says nothing about what the vote was.*
+- B. Also name the last measure the member voted on. *More useful, but the last roll call
+  is often a procedural motion, which can read as more important than it was.*
+
+## Part 8. Bill and vote pages (WP-9, branch `v4-wp9-bills`)
+
+Written by the WP-9 build session. Nobody is waiting: each default is in place and can be
+undone. None changes a fact.
+
+#### WP9-1. The "needed" mark on a vote's bar
+The design asks for a mark on the vote bar showing where the line to pass sits (for
+example two-thirds). Where that mark goes depends on who is counted: everyone voting Yes
+or No, or Present answers too. The official rule texts that settle it could not be read
+on 2026-12-17 (your Part 3 Q2).
+- **A (default taken).** No mark on the bar. When the record says what a vote needed, the
+  page prints it in words ("Needed: two-thirds") with the sentence "More voted Yes than
+  No, but this vote needed two-thirds and fell short." *Nothing drawn that could be off by
+  a few votes.* Today no vote shows even the words: the field is not filled yet (Part 3 Q1).
+- B. Draw the mark at two-thirds of Yes plus No. *Matches the House suspension rule as it
+  is usually described; wrong if Present answers count.*
+
+#### WP9-2. "What happens next" sentences on bill pages
+Fixed sentences keyed by where the measure stands, for example "Passed the House. It goes
+to the Senate." and, for anything from the 118th Congress that did not finish, "The 118th
+Congress has ended. Measures do not carry over: to move again, it would have to be
+introduced in a new Congress." After a failed vote the page says nothing about what comes
+next. The full list is in `site/src/lib/v4/next-steps.ts`.
+- **A (default taken).** As written. *Process facts only; no prediction, nothing after a
+  failed vote.*
+- B. After a failed vote, add "A failed vote does not end a measure by itself." *Answers
+  the reader's question; it is a general statement, not about this measure.*
+
+#### WP9-3. Order of parties in the chamber drawing
+The drawing on each vote page puts one dot per member in a half circle, grouped by party.
+- **A (default taken).** Alphabetical: Democrats on the left, Independents, Republicans on
+  the right, with a note that it is not a seating chart. *Happens to match the usual
+  left/right picture.*
+- B. Largest party first. *Order changes from vote to vote and Congress to Congress.*
+
+#### WP9-4. Breadcrumb on bill and vote pages
+The new top menu calls these pages "Votes & Bills"; the line above the title still starts
+"Congress" (your answer of 2026-12-03, pinned by a test WP-9 does not own).
+- **A (default taken).** Keep "Congress". *Matches your earlier answer.*
+- B. Change to "Votes & Bills". *Matches the menu; the test changes in the same commit.*

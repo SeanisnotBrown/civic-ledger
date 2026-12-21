@@ -1,0 +1,130 @@
+---
+// The chamber diagram on a roll-call page (WP-9; prompt §12 "visual chamber breakdown",
+// "party breakdown", "accessible with equivalent text and tabular data").
+//
+// One dot per recorded position, from the roll call's own per-party counts
+// (rc.party_totals, the official record's party tally): nothing is summed from the
+// member list and nothing is estimated. Seats are grouped by party in alphabetical
+// order (Democrats, Independents, Republicans), and within each party by position in
+// the order Yes, No, Present, Not voting. The order is fixed; it is not a seating chart.
+//
+// Positions carry no hue (S-17): Yes is solid ink, No a hatched ink tint, Present an
+// outline, Not voting a dashed outline, as in the tally bar. Party colour appears only
+// on the thin band naming each party's seats (§4.3, party identification).
+//
+// The drawing is hidden from assistive technology; the table under it carries every
+// number in it, and is the same table a reader without the drawing gets.
+import { place, W, H } from "./hemicycle";
+
+type Pos = "yea" | "nay" | "present" | "not_voting";
+interface Props {
+  partyTotals: Record<string, Record<string, number>> | null | undefined;
+  totals: Record<string, number>;
+  chamber: "House" | "Senate";
+}
+const { partyTotals, totals, chamber } = Astro.props;
+
+const POS: { key: Pos; word: string }[] = [
+  { key: "yea", word: "Yes" },
+  { key: "nay", word: "No" },
+  { key: "present", word: "Present" },
+  { key: "not_voting", word: "Not voting" },
+];
+const PARTIES = [
+  { key: "D", name: "Democrats" },
+  { key: "I", name: "Independents" },
+  { key: "R", name: "Republicans" },
+];
+const n = (x: number) => x.toLocaleString("en-US");
+
+const rows = PARTIES.map((p) => {
+  const t = partyTotals?.[p.key];
+  if (!t) return null;
+  const counts = POS.map((q) => Number(t[q.key] ?? 0));
+  const total = counts.reduce((a, b) => a + b, 0);
+  return total > 0 ? { ...p, counts, total } : null;
+}).filter((x): x is NonNullable<typeof x> => x != null);
+
+const groups = rows.flatMap((p) => POS.map((q, i) => ({ group: { party: p.key, pos: q.key }, count: p.counts[i] })));
+const { placed, r } = place(groups);
+const shownPos = POS.filter((_, i) => rows.some((p) => p.counts[i] > 0));
+
+// Each party's band: an arc just outside the seats, from its first seat to its last.
+const CX = W / 2, CY = 100, BAND = 99.5;
+const angle = (s: { x: number; y: number }) => Math.atan2(CY - s.y, s.x - CX);
+const bands = rows.map((p) => {
+  const seats = placed.filter((g) => g.group.party === p.key).flatMap((g) => g.seats);
+  if (seats.length === 0) return null;
+  const a0 = Math.max(...seats.map(angle)); // leftmost
+  const a1 = Math.min(...seats.map(angle)); // rightmost
+  const pt = (a: number) => `${(CX + BAND * Math.cos(a)).toFixed(1)} ${(CY - BAND * Math.sin(a)).toFixed(1)}`;
+  const large = a0 - a1 > Math.PI ? 1 : 0;
+  return { key: p.key, d: `M${pt(a0)} A${BAND} ${BAND} 0 ${large} 1 ${pt(a1)}` };
+}).filter((x): x is NonNullable<typeof x> => x != null);
+
+const totalRow = POS.map((q) => Number(totals[q.key] ?? 0));
+const totalAll = totalRow.reduce((a, b) => a + b, 0);
+const drawn = rows.reduce((s, p) => s + p.total, 0);
+const uid = "vc";
+---
+<figure class="vc">
+  {drawn > 0 && (
+    <svg class="vc-svg" viewBox={`0 -2 ${W} ${H + 2}`} role="presentation" aria-hidden="true" focusable="false">
+      <defs>
+        <pattern id={`${uid}-hatch`} width="1.6" height="1.6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="1.6" height="1.6" class="vc-hatch-bg" />
+          <line x1="0" y1="0" x2="0" y2="1.6" class="vc-hatch-line" />
+        </pattern>
+      </defs>
+      {bands.map((b) => <path d={b.d} class={`vc-band vc-band-${b.key}`} />)}
+      {placed.map((g) => (
+        <g class={`vc-pos-${g.group.pos}`}>
+          {g.seats.map((s) => <circle cx={s.x} cy={s.y} r={r} />)}
+        </g>
+      ))}
+    </svg>
+  )}
+
+  <div class="vc-table-wrap" tabindex="0" role="region" aria-label={`${chamber} positions by party`}>
+    <table class="vc-table">
+      <caption class="sr-only">{chamber} positions by party, from the official record</caption>
+      <thead>
+        <tr>
+          <th scope="col">Party</th>
+          {POS.map((q) => <th scope="col">{q.word}</th>)}
+          <th scope="col">Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((p) => (
+          <tr>
+            <th scope="row"><span class={`vc-swatch vc-band-${p.key}`} aria-hidden="true"></span>{p.name}</th>
+            {p.counts.map((c) => <td>{n(c)}</td>)}
+            <td>{n(p.total)}</td>
+          </tr>
+        ))}
+      </tbody>
+      <tfoot>
+        <tr>
+          <th scope="row">All members</th>
+          {totalRow.map((c) => <td>{n(c)}</td>)}
+          <td>{n(totalAll)}</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+  <figcaption class="vc-cap">
+    <ul class="vc-legend" aria-hidden="true">
+      {shownPos.map((q) => (
+        <li><svg width="12" height="12" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.6" class={`vc-key vc-key-${q.key}`} /></svg>{q.word}</li>
+      ))}
+      {rows.map((p) => (
+        <li><span class={`vc-swatch vc-band-${p.key}`}></span>{p.name}</li>
+      ))}
+    </ul>
+    <p class="vc-note">
+      One dot per member's recorded position, grouped by party and then by position.
+      The order is fixed; it is not where members sit.
+    </p>
+  </figcaption>
+</figure>

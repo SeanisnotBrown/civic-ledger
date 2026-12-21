@@ -112,6 +112,9 @@ jobs:
       - name: Vote share (the winning side is the side the recorded result says prevailed, not the larger count)
         working-directory: site
         run: npm run test:vote-share
+      - name: Outcomes (every recorded result is in the closed outcome table; no winner claimed from counts)
+        working-directory: site
+        run: npm run test:outcomes
       - name: Install Playwright browser
         working-directory: site
         run: npx playwright install --with-deps chromium

@@ -142,6 +142,22 @@ Exceptions: `site/src/lib/data.ts` line 7 (the import line, so `marginOf` can us
 modules and drop `prevailingShare`); `owner-questions-2026-12-17.md` (CLAUDE.md sends
 questions there); this note and `docs/design/v4/wp-2/` (§7.1 rules 10 and 11).
 
+**Exception by another package, 2026-12-21 (WP-14 integration; copilot call, not an owner
+ruling).** WP-14 edited `site/src/lib/v4/outcome.ts`, WP-2's file, because WP-2 has no active
+session and the release gate was stopped on it. The nightlies of 12-18 and 12-20 brought two
+`result` strings the table did not list, and `test:outcomes` failed the gate, as designed. A
+sweep of all 43 distinct strings in `data/votes/` (3,669 roll calls) found only these two
+missing. Added by hand, with the reasoning in a comment beside each; the table is still closed
+and still not self-populating:
+- `"Nomination Rejected": "not_carried"` (s-119-2-0334, s-119-2-0337): the same reading as
+  every other "... Rejected" (§4.4).
+- `"Veto Overridden": "carried"` (s-119-2-0316, H.R. 185), and added to `NEUTRAL_RESULTS`: the
+  override question carried in that chamber, but one chamber's override does not by itself make
+  the bill law, so it takes the neutral Decided mark, mirroring "Veto Sustained".
+In the same commit `test:outcomes` became a step in `.github/workflows/ci.yml` (WP-14's), so a
+new string now fails CI and not only a local gate. Still unwired in CI, for WP-14's release work:
+`test:schedule`, `test:media`, `test:search`, `test:ai-labels` and the flag-on suite.
+
 ## Audit of other percentages and headlines (prompt §13)
 
 | Where | Finding | Owner |

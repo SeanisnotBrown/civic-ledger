@@ -29,7 +29,7 @@ import { motionMeaning, resolvesMeasure } from "../motions.ts";
 
 export type ResultDirection = "carried" | "not_carried" | "neither";
 
-/** Every `result` string in data/votes/ (41 on 2026-12-17), exact. */
+/** Every `result` string in data/votes/ (41 on 2026-12-17; 43 on 2026-12-21), exact. */
 export const RESULT_DIRECTION: Readonly<Record<string, ResultDirection>> = {
   // House
   "Passed": "carried",
@@ -71,10 +71,18 @@ export const RESULT_DIRECTION: Readonly<Record<string, ResultDirection>> = {
   "Motion to Adjourn Rejected": "not_carried",
   "Cloture Motion Rejected": "not_carried",
   "Cloture on the Motion to Proceed Rejected": "not_carried",
+  // Added 2026-12-21 (WP-14 integration, copilot call): first seen in the 12-20 nightly
+  // (s-119-2-0334, s-119-2-0337). Same reading as "... Rejected" above (§4.4).
+  "Nomination Rejected": "not_carried",
   // The override question ("Shall the bill pass, the objections of the President
   // notwithstanding?") was not carried. Its MARK is still the neutral one, by
   // NEUTRAL_RESULTS below (§4.4 lists "Veto Sustained" as Decided).
   "Veto Sustained": "not_carried",
+  // Added 2026-12-21 (WP-14 integration, copilot call): first seen in the 12-18 nightly
+  // (s-119-2-0316, H.R. 185). The override question was carried in this chamber. One
+  // chamber's override does not by itself make the bill law, so its MARK is the neutral
+  // one too, by NEUTRAL_RESULTS below, mirroring "Veto Sustained".
+  "Veto Overridden": "carried",
   // Senate, neither
   "Decision of Chair Sustained": "neither",
   "Decision of Chair Not Sustained": "neither",
@@ -83,7 +91,7 @@ export const RESULT_DIRECTION: Readonly<Record<string, ResultDirection>> = {
 };
 
 /** Results shown with the neutral "decided" mark whatever the question (§4.4). */
-export const NEUTRAL_RESULTS: ReadonlySet<string> = new Set(["Veto Sustained"]);
+export const NEUTRAL_RESULTS: ReadonlySet<string> = new Set(["Veto Sustained", "Veto Overridden"]);
 
 /** The recorded direction of a result, or null when the table does not list it. */
 export function resultDirection(result: string | null | undefined): ResultDirection | null {

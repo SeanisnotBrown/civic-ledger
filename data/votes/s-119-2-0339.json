@@ -508,6 +508,7 @@
     "chamber": "senate",
     "congress": 119,
     "date": "2026-12-20T03:01:00",
+    "document_text": null,
     "id": "s-119-2-0339",
     "jurisdiction": "us",
     "number": 339,
@@ -532,6 +533,8 @@
       }
     },
     "question": "On the Motion (Motion to Concur in the House Amendment to S. 1353)",
+    "requirement": null,
+    "requirement_source_text": null,
     "result": "Motion Agreed to",
     "session": 2,
     "source_url": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00339.xml",
@@ -542,6 +545,7 @@
       "yea": 73
     },
     "vote_class": "passage",
-    "vote_class_rule": "R-PASS-3"
+    "vote_class_rule": "R-PASS-3",
+    "vote_title": null
   }
 }

@@ -508,6 +508,7 @@
     "chamber": "senate",
     "congress": 119,
     "date": "2026-12-17T13:15:00",
+    "document_text": null,
     "id": "s-119-2-0316",
     "jurisdiction": "us",
     "number": 316,
@@ -532,6 +533,8 @@
       }
     },
     "question": "On Overriding the Veto H.R. 185",
+    "requirement": null,
+    "requirement_source_text": null,
     "result": "Veto Overridden",
     "session": 2,
     "source_url": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00316.xml",
@@ -542,6 +545,7 @@
       "yea": 98
     },
     "vote_class": "veto_override",
-    "vote_class_rule": "R-VETO"
+    "vote_class_rule": "R-VETO",
+    "vote_title": null
   }
 }

@@ -508,6 +508,7 @@
     "chamber": "senate",
     "congress": 119,
     "date": "2026-12-20T03:17:00",
+    "document_text": null,
     "id": "s-119-2-0340",
     "jurisdiction": "us",
     "number": 340,
@@ -532,6 +533,8 @@
       }
     },
     "question": "On Cloture on the Motion to Proceed S. 4784",
+    "requirement": null,
+    "requirement_source_text": null,
     "result": "Cloture on the Motion to Proceed Rejected",
     "session": 2,
     "source_url": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00340.xml",
@@ -542,6 +545,7 @@
       "yea": 56
     },
     "vote_class": "procedural",
-    "vote_class_rule": "R-PROC-1"
+    "vote_class_rule": "R-PROC-1",
+    "vote_title": null
   }
 }

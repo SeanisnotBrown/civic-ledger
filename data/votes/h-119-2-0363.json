@@ -2163,6 +2163,7 @@
     "chamber": "house",
     "congress": 119,
     "date": "2026-12-15T20:32:00-05:00",
+    "document_text": null,
     "id": "h-119-2-0363",
     "jurisdiction": "us",
     "number": 363,
@@ -2187,6 +2188,8 @@
       }
     },
     "question": "On Motion to Commit",
+    "requirement": null,
+    "requirement_source_text": null,
     "result": "Failed",
     "session": 2,
     "source_url": "https://clerk.house.gov/evs/2026/roll363.xml",
@@ -2197,6 +2200,7 @@
       "yea": 208
     },
     "vote_class": "procedural",
-    "vote_class_rule": "R-PROC-4"
+    "vote_class_rule": "R-PROC-4",
+    "vote_title": null
   }
 }

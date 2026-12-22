@@ -2168,6 +2168,7 @@
     "chamber": "house",
     "congress": 119,
     "date": "2026-12-16T23:25:00-05:00",
+    "document_text": null,
     "id": "h-119-2-0378",
     "jurisdiction": "us",
     "number": 378,
@@ -2192,6 +2193,8 @@
       }
     },
     "question": "On Motion to Suspend the Rules and Concur in the Senate Amendment",
+    "requirement": null,
+    "requirement_source_text": null,
     "result": "Passed",
     "session": 2,
     "source_url": "https://clerk.house.gov/evs/2026/roll378.xml",
@@ -2202,6 +2205,7 @@
       "yea": 372
     },
     "vote_class": "passage",
-    "vote_class_rule": "R-PASS-SUSP-CONCUR"
+    "vote_class_rule": "R-PASS-SUSP-CONCUR",
+    "vote_title": null
   }
 }

@@ -1,6 +1,26 @@
 {
   "actions": [
     {
+      "action_code": "H15000",
+      "committees": null,
+      "date": "2026-12-21",
+      "rollcall_id": null,
+      "source_system": "House floor actions",
+      "text": "Held at the desk.",
+      "time": "09:25:04",
+      "type": "Floor"
+    },
+    {
+      "action_code": "H14000",
+      "committees": null,
+      "date": "2026-12-21",
+      "rollcall_id": null,
+      "source_system": "House floor actions",
+      "text": "Received in the House.",
+      "time": "09:03:20",
+      "type": "Floor"
+    },
+    {
       "action_code": null,
       "committees": null,
       "date": "2026-12-18",
@@ -16,7 +36,7 @@
       "date": "2026-12-17",
       "rollcall_id": null,
       "source_system": "Senate",
-      "text": "Passed Senate with an amendment by Unanimous Consent.",
+      "text": "Passed Senate with an amendment by Unanimous Consent. (text of amendment in the nature of a substitute: CR S6655-6656)",
       "time": null,
       "type": "Floor"
     },
@@ -36,7 +56,7 @@
       "date": "2026-12-17",
       "rollcall_id": null,
       "source_system": "Senate",
-      "text": "Measure laid before Senate by unanimous consent.",
+      "text": "Measure laid before Senate by unanimous consent. (consideration: CR S6654-6656)",
       "time": null,
       "type": "Floor"
     },
@@ -112,8 +132,8 @@
   ],
   "id": "s1784-119",
   "jurisdiction": "us",
-  "latest_action": "Message on Senate action sent to the House.",
-  "latest_action_date": "2026-12-18",
+  "latest_action": "Held at the desk.",
+  "latest_action_date": "2026-12-21",
   "number": 1784,
   "policy_area": "Health",
   "source_url": "https://www.congress.gov/bill/119th-congress/senate-bill/1784",

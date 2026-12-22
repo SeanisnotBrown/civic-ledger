@@ -508,6 +508,7 @@
     "chamber": "senate",
     "congress": 119,
     "date": "2026-12-18T10:03:00",
+    "document_text": null,
     "id": "s-119-2-0317",
     "jurisdiction": "us",
     "number": 317,
@@ -532,6 +533,8 @@
       }
     },
     "question": "On Passage of the Bill H.R. 11270",
+    "requirement": null,
+    "requirement_source_text": null,
     "result": "Bill Passed",
     "session": 2,
     "source_url": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00317.xml",
@@ -542,6 +545,7 @@
       "yea": 88
     },
     "vote_class": "passage",
-    "vote_class_rule": "R-PASS-1"
+    "vote_class_rule": "R-PASS-1",
+    "vote_title": null
   }
 }

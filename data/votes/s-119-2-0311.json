@@ -508,6 +508,7 @@
     "chamber": "senate",
     "congress": 119,
     "date": "2026-12-16T15:01:00",
+    "document_text": null,
     "id": "s-119-2-0311",
     "jurisdiction": "us",
     "number": 311,
@@ -532,6 +533,8 @@
       }
     },
     "question": "On the Cloture Motion PN1272-1",
+    "requirement": null,
+    "requirement_source_text": null,
     "result": "Cloture Motion Agreed to",
     "session": 2,
     "source_url": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00311.xml",
@@ -542,6 +545,7 @@
       "yea": 51
     },
     "vote_class": "procedural",
-    "vote_class_rule": "R-PROC-1"
+    "vote_class_rule": "R-PROC-1",
+    "vote_title": null
   }
 }

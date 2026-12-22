@@ -2163,6 +2163,7 @@
     "chamber": "house",
     "congress": 119,
     "date": "2026-12-16T23:15:00-05:00",
+    "document_text": null,
     "id": "h-119-2-0376",
     "jurisdiction": "us",
     "number": 376,
@@ -2187,6 +2188,8 @@
       }
     },
     "question": "On Motion to Suspend the Rules and Agree",
+    "requirement": null,
+    "requirement_source_text": null,
     "result": "Passed",
     "session": 2,
     "source_url": "https://clerk.house.gov/evs/2026/roll376.xml",
@@ -2197,6 +2200,7 @@
       "yea": 408
     },
     "vote_class": "passage",
-    "vote_class_rule": "R-PASS-SUSP-AGREE"
+    "vote_class_rule": "R-PASS-SUSP-AGREE",
+    "vote_title": null
   }
 }

@@ -2168,6 +2168,7 @@
     "chamber": "house",
     "congress": 119,
     "date": "2026-12-16T23:01:00-05:00",
+    "document_text": null,
     "id": "h-119-2-0372",
     "jurisdiction": "us",
     "number": 372,
@@ -2192,6 +2193,8 @@
       }
     },
     "question": "On Motion to Suspend the Rules and Pass",
+    "requirement": null,
+    "requirement_source_text": null,
     "result": "Failed",
     "session": 2,
     "source_url": "https://clerk.house.gov/evs/2026/roll372.xml",
@@ -2202,6 +2205,7 @@
       "yea": 250
     },
     "vote_class": "passage",
-    "vote_class_rule": "R-PASS-2"
+    "vote_class_rule": "R-PASS-2",
+    "vote_title": null
   }
 }

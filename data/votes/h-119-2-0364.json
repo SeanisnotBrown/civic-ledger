@@ -2168,6 +2168,7 @@
     "chamber": "house",
     "congress": 119,
     "date": "2026-12-15T20:38:00-05:00",
+    "document_text": null,
     "id": "h-119-2-0364",
     "jurisdiction": "us",
     "number": 364,
@@ -2192,6 +2193,8 @@
       }
     },
     "question": "On Passage",
+    "requirement": null,
+    "requirement_source_text": null,
     "result": "Passed",
     "session": 2,
     "source_url": "https://clerk.house.gov/evs/2026/roll364.xml",
@@ -2202,6 +2205,7 @@
       "yea": 218
     },
     "vote_class": "passage",
-    "vote_class_rule": "R-PASS-1"
+    "vote_class_rule": "R-PASS-1",
+    "vote_title": null
   }
 }

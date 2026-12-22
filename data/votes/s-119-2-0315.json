@@ -508,6 +508,7 @@
     "chamber": "senate",
     "congress": 119,
     "date": "2026-12-17T11:00:00",
+    "document_text": null,
     "id": "s-119-2-0315",
     "jurisdiction": "us",
     "number": 315,
@@ -532,6 +533,8 @@
       }
     },
     "question": "On the Cloture Motion H.R. 11270",
+    "requirement": null,
+    "requirement_source_text": null,
     "result": "Cloture Motion Agreed to",
     "session": 2,
     "source_url": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00315.xml",
@@ -542,6 +545,7 @@
       "yea": 92
     },
     "vote_class": "procedural",
-    "vote_class_rule": "R-PROC-1"
+    "vote_class_rule": "R-PROC-1",
+    "vote_title": null
   }
 }

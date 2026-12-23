@@ -700,64 +700,6 @@
     "title": "Chair"
    }
   ],
-  "B000825": [
-   {
-    "committee_id": "HSII",
-    "name": "House Committee on Natural Resources",
-    "parent_name": null,
-    "rank": 10,
-    "source_url": "https://naturalresources.house.gov/",
-    "title": null
-   },
-   {
-    "committee_id": "HSGO",
-    "name": "House Committee on Oversight and Government Reform",
-    "parent_name": null,
-    "rank": 18,
-    "source_url": "https://oversight.house.gov/",
-    "title": null
-   },
-   {
-    "committee_id": "HSII15",
-    "name": "Oversight and Investigations",
-    "parent_name": "House Committee on Natural Resources",
-    "rank": 2,
-    "source_url": "https://naturalresources.house.gov/",
-    "title": "Vice Chair"
-   },
-   {
-    "committee_id": "HSII13",
-    "name": "Water, Wildlife and Fisheries",
-    "parent_name": "House Committee on Natural Resources",
-    "rank": 6,
-    "source_url": "https://naturalresources.house.gov/",
-    "title": null
-   },
-   {
-    "committee_id": "HSGO16",
-    "name": "Delivering on Government Efficiency",
-    "parent_name": "House Committee on Oversight and Government Reform",
-    "rank": 6,
-    "source_url": "https://oversight.house.gov/",
-    "title": null
-   },
-   {
-    "committee_id": "HSGO05",
-    "name": "Economic Growth, Energy Policy, and Regulatory Affairs",
-    "parent_name": "House Committee on Oversight and Government Reform",
-    "rank": 6,
-    "source_url": "https://oversight.house.gov/",
-    "title": null
-   },
-   {
-    "committee_id": "HSGO33",
-    "name": "Federal Law Enforcement",
-    "parent_name": "House Committee on Oversight and Government Reform",
-    "rank": 6,
-    "source_url": "https://oversight.house.gov/",
-    "title": null
-   }
-  ],
   "B001230": [
    {
     "committee_id": "SSAP",
@@ -10708,56 +10650,6 @@
     "rank": 1,
     "source_url": "https://intelligence.house.gov/",
     "title": "Ranking Member"
-   }
-  ],
-  "G000585": [
-   {
-    "committee_id": "HSWM",
-    "name": "House Committee on Ways and Means",
-    "parent_name": null,
-    "rank": 16,
-    "source_url": "https://waysandmeans.house.gov/",
-    "title": null
-   },
-   {
-    "committee_id": "HLIG",
-    "name": "House Permanent Select Committee on Intelligence",
-    "parent_name": null,
-    "rank": 9,
-    "source_url": "https://intelligence.house.gov/",
-    "title": null
-   },
-   {
-    "committee_id": "HSWM05",
-    "name": "Tax",
-    "parent_name": "House Committee on Ways and Means",
-    "rank": 5,
-    "source_url": "https://waysandmeans.house.gov/",
-    "title": null
-   },
-   {
-    "committee_id": "HSWM03",
-    "name": "Work and Welfare",
-    "parent_name": "House Committee on Ways and Means",
-    "rank": 5,
-    "source_url": "https://waysandmeans.house.gov/",
-    "title": null
-   },
-   {
-    "committee_id": "HLIG01",
-    "name": "Central Intelligence Agency",
-    "parent_name": "House Permanent Select Committee on Intelligence",
-    "rank": 1,
-    "source_url": "https://intelligence.house.gov/",
-    "title": "Ranking Member"
-   },
-   {
-    "committee_id": "HLIG06",
-    "name": "National Intelligence Enterprise",
-    "parent_name": "House Permanent Select Committee on Intelligence",
-    "rank": 4,
-    "source_url": "https://intelligence.house.gov/",
-    "title": null
    }
   ],
   "G000586": [
@@ -32247,6 +32139,6 @@
    }
   ]
  },
- "seat_count": 3898,
+ "seat_count": 3885,
  "source_url": "https://github.com/unitedstates/congress-legislators"
 }

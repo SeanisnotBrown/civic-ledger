@@ -121,7 +121,7 @@ export const CHAMBER_NAME: Readonly<Record<Chamber, string>> = { house: "House",
 export const STAGE_RULES: readonly { stage: StageKey; rule: string }[] = [
   { stage: "introduced", rule: "A line beginning “Introduced in” or “Submitted in”. A measure a committee reported as an original measure has no such line, and the stage shows as not on record." },
   { stage: "committee", rule: "A Committee line containing the word “reported” (any capitalization, including “Ordered to be Reported”), or a Discharge line containing “discharged”, in the chamber the measure started in." },
-  { stage: "origin", rule: "A line beginning “Passed/agreed to in” the chamber the measure started in. A line beginning “Failed of passage/not agreed to in” that chamber marks the stage failed, unless a later line passes it." },
+  { stage: "origin", rule: "A passage line for the chamber the measure started in: Library of Congress action code 8000 (House) or 17000 (Senate), or a line beginning “Passed/agreed to in” that chamber. A failure line for that chamber (code 9000 or 18000, or a line beginning “Failed of passage/not agreed to in”) marks the stage failed, unless a later line passes it." },
   { stage: "other", rule: "The same two rules for the other chamber." },
   { stage: "president", rule: "A line beginning “Presented to President”, or “Vetoed by President”, which marks the stage vetoed." },
   { stage: "law", rule: "A BecameLaw line, or a line beginning “Became Public Law”. A line beginning “Failed of passage in House over veto” or “... in Senate over veto” is recorded on this stage as a failed override." },

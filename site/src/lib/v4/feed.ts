@@ -66,8 +66,8 @@ export const ACTION_RULES: readonly { cls: ActionClass; rule: string }[] = [
   { cls: "vetoed", rule: "The line begins “Vetoed by President”." },
   { cls: "signed", rule: "The line begins “Signed by President” (the same day's BecameLaw line carries the story)." },
   { cls: "presented", rule: "The line begins “Presented to President”." },
-  { cls: "passed", rule: "The line begins “Passed/agreed to in House” or “Passed/agreed to in Senate”." },
-  { cls: "failed", rule: "The line begins “Failed of passage/not agreed to in House” or “... in Senate”." },
+  { cls: "passed", rule: "The Library of Congress action code is 8000 (passed the House) or 17000 (passed the Senate), or the line begins “Passed/agreed to in House” or “Passed/agreed to in Senate”." },
+  { cls: "failed", rule: "The Library of Congress action code is 9000 (failed in the House) or 18000 (failed in the Senate), or the line begins “Failed of passage/not agreed to in House” or “... in Senate”." },
   { cls: "cleared", rule: "A resolving-differences line in which one chamber agrees to the other's amendment." },
   { cls: "introduced", rule: "The action type is IntroReferral (introduced, submitted, received, referred)." },
   { cls: "committee", rule: "The action type is Committee." },
@@ -75,16 +75,29 @@ export const ACTION_RULES: readonly { cls: ActionClass; rule: string }[] = [
   { cls: "step", rule: "Every other floor line, verbatim." },
 ];
 
+// FIX-1 (IMPLEMENTATIONv5.md §3.2). The Library of Congress writes the passage action
+// three ways ("Passed/agreed to in House: ...", "Passed House: ...", "Agreed to in
+// House: ...") under one action code, so the code is read first and the wording is the
+// fallback. 32000 and 34000 ("Passed House over veto", "Passed Senate over veto") are
+// override votes, not passage, and are not listed.
+const PASSED_CODE: Readonly<Record<string, Chamber>> = { "8000": "house", "17000": "senate" };
+const FAILED_CODE: Readonly<Record<string, Chamber>> = { "9000": "house", "18000": "senate" };
+const codeChamber = (code: string | null | undefined): Chamber | null =>
+  code && Object.prototype.hasOwnProperty.call(PASSED_CODE, code) ? PASSED_CODE[code]
+    : code && Object.prototype.hasOwnProperty.call(FAILED_CODE, code) ? FAILED_CODE[code]
+      : null;
+
 const CLEARED = /agreed to the (House|Senate) amendment|agree to the (House|Senate) amendment[^.]*\bAgreed to\b|concur in the (House|Senate) amendment[^.]*\bAgreed to\b/i;
 
-export function actionClass(e: { type: string; text: string | null }): ActionClass {
+export function actionClass(e: { type: string; text: string | null; action_code?: string | null }): ActionClass {
   const t = e.text ?? "";
+  const code = e.action_code ?? "";
   if (e.type === "BecameLaw" || /^Became Public Law/i.test(t)) return "became_law";
   if (/^Vetoed by President/i.test(t)) return "vetoed";
   if (/^Signed by President/i.test(t)) return "signed";
   if (/^Presented to President/i.test(t)) return "presented";
-  if (/^Passed\/agreed to in (House|Senate)/.test(t)) return "passed";
-  if (/^Failed of passage\/not agreed to in (House|Senate)/.test(t)) return "failed";
+  if (Object.prototype.hasOwnProperty.call(PASSED_CODE, code) || /^Passed\/agreed to in (House|Senate)/.test(t)) return "passed";
+  if (Object.prototype.hasOwnProperty.call(FAILED_CODE, code) || /^Failed of passage\/not agreed to in (House|Senate)/.test(t)) return "failed";
   if ((e.type === "ResolvingDifferences" || e.type === "NotUsed") && CLEARED.test(t)) return "cleared";
   if (e.type === "IntroReferral") return "introduced";
   if (e.type === "Committee") return "committee";
@@ -95,8 +108,12 @@ export function actionClass(e: { type: string; text: string | null }): ActionCla
 /** The chamber an action line belongs to: the source system when it is a chamber's
  *  own log, else the chamber the Library of Congress line names. Null for the
  *  President's actions and lines that name no chamber. */
-export function actionChamber(e: { source_system: string; text: string | null }): Chamber | null {
+export function actionChamber(e: { source_system: string; text: string | null; action_code?: string | null }): Chamber | null {
   const t = e.text ?? "";
+  // A passage or failure code names its chamber (FIX-1): "Passed House: ..." has no
+  // "in House" for the wording rule below to find.
+  const byCode = codeChamber(e.action_code);
+  if (byCode) return byCode;
   if (/^President/i.test(t) || /President\.?$/.test(t)) return null;
   if (e.source_system.startsWith("House")) return "house";
   if (e.source_system === "Senate") return "senate";

@@ -1,6 +1,30 @@
 {
   "actions": [
     {
+      "action_code": "H12200",
+      "committees": [
+        "Ways and Means Committee"
+      ],
+      "date": "2026-12-24",
+      "rollcall_id": null,
+      "source_system": "House floor actions",
+      "text": "Reported (Amended) by the Committee on Ways and Means. H. Rept. 119-952, Part I.",
+      "time": null,
+      "type": "Committee"
+    },
+    {
+      "action_code": "5000",
+      "committees": [
+        "Ways and Means Committee"
+      ],
+      "date": "2026-12-24",
+      "rollcall_id": null,
+      "source_system": "Library of Congress",
+      "text": "Reported (Amended) by the Committee on Ways and Means. H. Rept. 119-952, Part I.",
+      "time": null,
+      "type": "Committee"
+    },
+    {
       "action_code": "H19000",
       "committees": [
         "Ways and Means Committee"
@@ -223,8 +247,8 @@
   ],
   "id": "hr3164-119",
   "jurisdiction": "us",
-  "latest_action": "Ordered to be Reported in the Nature of a Substitute by Voice Vote.",
-  "latest_action_date": "2026-05-21",
+  "latest_action": "Reported (Amended) by the Committee on Ways and Means. H. Rept. 119-952, Part I.",
+  "latest_action_date": "2026-12-24",
   "number": 3164,
   "policy_area": "Health",
   "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/3164",

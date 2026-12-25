@@ -1,0 +1,23 @@
+---
+// The outcome mark alone (v4 §4.4 shapes), for a text row that has no room for the
+// label beside it. The label is still in the row for assistive technology, and the
+// headline it sits beside says the outcome in words.
+import type { OutcomeKind } from "../../lib/v4/contracts";
+
+interface Props { kind: OutcomeKind; label: string }
+const { kind, label } = Astro.props;
+---
+<span class:list={["su-mark", `ui-outcome-${kind}`]} data-outcome={kind}>
+  <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+    {kind === "passed" && <circle cx="6" cy="6" r="5" fill="currentColor" />}
+    {kind === "failed" && (
+      <>
+        <circle cx="6" cy="6" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6" />
+        <line x1="2.6" y1="9.4" x2="9.4" y2="2.6" stroke="currentColor" stroke-width="1.6" />
+      </>
+    )}
+    {kind === "pending" && <circle cx="6" cy="6" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.2 1.6" />}
+    {(kind === "decided" || kind === "scheduled") && <rect x="1.4" y="1.4" width="9.2" height="9.2" fill="none" stroke="currentColor" stroke-width="1.6" />}
+  </svg>
+  <span class="sr-only">{label}:</span>
+</span>

@@ -1,0 +1,35 @@
+---
+// A section band (IMPLEMENTATIONv5.md §4.1 block 4; direction L-2): a ruled heading,
+// one feature story and up to four rows, four across from 1024 px. Rendered only when
+// the band has a story. No sentence under the heading (K-5).
+//
+// The feature is drawn large only when it has a title: a story headed by a bill number
+// never takes the prominent slot (the lead's own rule, L-5), so a band whose stories
+// are all untitled is rows only. A band of one or two stories draws each of them as a
+// feature, side by side, rather than leave half a row empty.
+//
+// Inside "Parties split" and "Both parties" the heading is the tag, so the units do not
+// repeat it.
+import StoryUnit from "../story/StoryUnit.astro";
+import type { BandKey, StoryView } from "../../lib/v5/front";
+
+interface Props { band: { key: BandKey; label: string; stories: StoryView[]; feature: boolean } }
+const { band } = Astro.props;
+const pair = band.stories.length <= 2;
+const features = pair ? band.stories : band.feature ? band.stories.slice(0, 1) : [];
+const rest = band.stories.slice(features.length);
+const hideTag = band.key === "parties-split" || band.key === "both-parties";
+---
+<section class:list={["fr-band", `fr-band-${band.key}`]} id={band.key} data-home-section={band.key} aria-labelledby={`${band.key}-h`}>
+  <h2 class="fr-h" id={`${band.key}-h`}>{band.label}</h2>
+  {features.length > 0 && (
+    <div class:list={["fr-band-feature", { "fr-band-pair": pair }]}>
+      {features.map((v) => <StoryUnit view={v} size="row" level={3} hideTag={hideTag} feature />)}
+    </div>
+  )}
+  {rest.length > 0 && (
+    <div class="fr-band-rest" data-count={rest.length}>
+      {rest.map((v) => <StoryUnit view={v} size="compact" level={3} hideTag={hideTag} />)}
+    </div>
+  )}
+</section>

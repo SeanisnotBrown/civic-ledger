@@ -17,14 +17,22 @@ export type NavItem = {
 const under = (p: string, prefixes: string[]) =>
   prefixes.some((x) => p === x || p.startsWith(x.endsWith("/") ? x : `${x}/`));
 
-/** Primary navigation, in the owner's order (S-14; prompt §5). */
+/** Primary navigation, in the owner's order (S-14; prompt §5), less Accountability
+ *  (V5 L-6, a copilot call). */
 export const PRIMARY: NavItem[] = [
   { href: "/", label: "Today", match: (p) => p === "/" },
   { href: "/congress", label: "Congress", match: (p) => under(p, ["/congress"]) },
   { href: "/federal", label: "Politicians", match: (p) => under(p, ["/federal", "/m/", "/compare", "/pairing"]) },
   { href: "/votes", label: "Votes & Bills", match: (p) => under(p, ["/votes", "/v/", "/b/", "/topics"]) },
-  { href: "/accountability", label: "Accountability", match: (p) => under(p, ["/accountability"]) },
   { href: "/search", label: "Search", match: (p) => under(p, ["/search"]) },
+];
+
+/** V5 L-6 (IMPLEMENTATIONv5.md V-07): Accountability left the primary navigation until
+ *  that page has content. Its route stays and so does its footer link: the footer's
+ *  "Sections" list is the primary items plus this one. */
+export const FOOTER_SECTIONS: { href: string; label: string }[] = [
+  ...PRIMARY.map((t) => ({ href: t.href, label: t.label })),
+  { href: "/accountability", label: "Accountability" },
 ];
 
 /** Phone bottom navigation, under 768 px (§4.6; prompt §16). */
@@ -36,6 +44,8 @@ export const BOTTOM: NavItem[] = PRIMARY.filter((t) =>
 export const SECONDARY: { href: string; label: string }[] = [
   { href: "/methods", label: "Methodology" },
   { href: "/methods#sources", label: "Data sources" },
+  // V5 L-3: the rule that orders the front page left the homepage's lead for here.
+  { href: "/methods#lead-stories", label: "How these stories are chosen" },
   { href: "/corrections", label: "Corrections" },
   { href: "/privacy", label: "Privacy" },
   { href: "/feed.xml", label: "Activity feed (Atom)" },

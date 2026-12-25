@@ -13,7 +13,15 @@
 // The ranked order this page carried in P10 ("In Congress order, revised") is
 // superseded by S-12: the feed is chronological, and nothing is ordered by party or
 // topic. The Phase 5 slot keeps its anchor (cg-upcoming) in a flag-on build.
+//
+// V5 (IMPLEMENTATIONv5.md §4.1, AD-8; direction L-3): the status strip, "Congress at a
+// glance" and the recent-history calendar left the homepage and are mounted here,
+// unchanged, so nothing the site knew is lost and their tests keep a page. WP-2
+// restyles them with the rest of this page.
 import Layout from "../../components/Layout.astro";
+import StatusStrip from "../../components/home/StatusStrip.astro";
+import Scoreboard from "../../components/home/Scoreboard.astro";
+import RecentHistory from "../../components/home/RecentHistory.astro";
 import Feed from "../../components/feed/Feed.astro";
 import FutureSlot from "../../components/ui/FutureSlot.astro";
 import UpcomingItems from "../../components/slots/UpcomingItems.astro";
@@ -41,6 +49,8 @@ for (const m of months) {
   title="Congress — Civic Ledger"
   description="Every floor action and recorded vote in the House and Senate over the latest 7 days of the official record, newest first, with the official source for each. Earlier days are on the month pages."
 >
+  <StatusStrip />
+
   <nav class="cg-crumb" aria-label="Breadcrumb">
     <a href="/" class="ui-link">Today</a>
     <span aria-hidden="true"> / </span>Congress
@@ -66,9 +76,13 @@ for (const m of months) {
 
   <FutureSlot phase={5} class="cg-slot"><UpcomingItems id="cg-upcoming" heading="Coming up" items={null} /></FutureSlot>
 
+  <Scoreboard />
+
   <div id="feed" class="cg-feed">
     <Feed days={days} mode="full" windows={wins} defaultWindow="7" urlParams range={{ min: win.from, max: d0 }} />
   </div>
+
+  <RecentHistory />
 
   <section class="cg-months" id="months" aria-labelledby="cg-months-h">
     <h2 id="cg-months-h" class="cg-months-h">Every month in the record</h2>

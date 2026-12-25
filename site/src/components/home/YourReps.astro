@@ -3,32 +3,36 @@
 // prompt §6 F). Root: id="your-representatives" (the header's "Find my representatives"
 // link, lib/v4/nav.ts) and data-home-section="F" (the A-H order hook).
 //
-// A picker by state, then by district for the House. It shows each member's official
-// portrait (or initials), name, party, seat, chamber, attendance grade with its ratified
-// label and rate, their newest vote on a roll call that resolved a measure with their
-// position, and a link to the full record. "Remember on this device" stores the choice
+// V5 (IMPLEMENTATIONv5.md §4.5; direction §3 item 5, L-2, S-7): a band in the story
+// language. Before a choice it is the sketch's strip: one line, "See how your own reps
+// voted on every story", and the state control. After a choice each member's card keeps
+// its facts (official portrait or initials, name, party, seat, attendance grade with its
+// ratified label and rate, the link to the full record) and lists how that member voted
+// on each story above that has a roll call in their chamber; each story unit above also
+// shows up to three short marks. No sentence under the heading (K-5).
+//
+// A picker by state, then by district for the House. "Remember on this device" stores the choice
 // in localStorage (lib/v4/myreps.ts), only when pressed; "Forget" deletes it. Both are
 // on /privacy (lib/storageDisclosure.ts).
 //
 // The data is one inline JSON block (components/reps/build.ts): the page makes no
 // request to show a choice except the portraits themselves, which come from this site.
-// The same block carries every current member's position on the roll calls shown in
-// "What just happened" (section D, WP-4), so those stories can say how the reader's own
-// members voted (components/reps/island.ts fills WP-4's [data-reps-vote] mounts).
+// The same block carries every current member's position on the roll calls the story
+// units above show (lib/v5/front.ts frontPage().rollIds), so each unit can say how the
+// reader's own members voted (components/reps/island.ts fills the [data-reps-vote]
+// mounts) and each card can list them (components/reps/render.ts).
 //
 // With JavaScript off the picker is hidden and every delegation is listed, by state,
 // inside <noscript>: with script on that list is inert text and costs no layout.
 import Select from "../ui/Select.astro";
 import { repsData, repsBase, inlineJson } from "../reps/build";
-import { feedDays, feedWindows } from "../../lib/v4/feed";
+import { frontPage } from "../../lib/v5/front";
 import { seatLabel, roleWord, PARTY_WORD } from "../../lib/v4/myreps";
 import { formatDate } from "../../lib/display";
 import { portraitManifest } from "../../lib/v4/media";
 
-// The roll calls section D shows: its default window (the last 7 days of the record).
-const week = feedWindows().find((w) => w.key === "7")!;
-const rollIds = feedDays(week.from, week.to).flatMap((d) => d.stories.map((s) => s.roll_id).filter((x): x is string => !!x));
-const data = repsData(rollIds);
+// The roll calls the front page's story units show.
+const data = repsData(frontPage().rollIds);
 const base = repsBase();
 const asOf = formatDate(data.as_of);
 const pm = portraitManifest();
@@ -37,16 +41,13 @@ const credit = pm?.original_source ?? "U.S. Government Publishing Office";
 const staticStates = base.states.map((s) => ({ ...s, members: base.members.filter((m) => m.state === s.code) }));
 ---
 <section class="rp" id="your-representatives" data-home-section="F" aria-labelledby="rp-h" data-reps>
-  <div class="rp-head">
-    <p class="ui-label">Who represents you</p>
-    <h2 id="rp-h" class="rp-h">Your representatives</h2>
-    <p class="rp-sub">Two senators for your state and one member of the House for your district: how often they vote, how they voted last, and their full record.</p>
-  </div>
+  <h2 id="rp-h" class="fr-h">Your representatives</h2>
 
   <noscript set:html={"<style>[data-reps-picker],[data-reps-empty]{display:none}</style>"} />
 
   <div class="rp-grid">
     <div class="rp-pick" data-reps-picker>
+      <p class="rp-empty" data-reps-empty>See how your own reps voted on every story</p>
       <Select id="state-pick" label="Your state" data-reps-select>
         <option value="">Pick a state…</option>
         {base.states.map((s) => <option value={s.code}>{s.name}</option>)}
@@ -55,14 +56,13 @@ const staticStates = base.states.map((s) => ({ ...s, members: base.members.filte
         <Select id="district-pick" label="Your House district" data-reps-district>
           <option value="">Pick a district…</option>
         </Select>
+        <p class="rp-hint">
+          Not sure which district?
+          <a class="ui-link" href="https://www.house.gov/representatives/find-your-representative" rel="nofollow">The House looks it up from your address</a>.
+        </p>
       </div>
-      <p class="rp-hint">
-        Not sure which district you live in?
-        <a class="ui-link" href="https://www.house.gov/representatives/find-your-representative" rel="nofollow">The House looks it up from your address</a>
-        on its own site.
-      </p>
       <div class="rp-save" data-reps-save hidden>
-        <button type="button" class="ui-btn ui-btn-primary" data-reps-remember>Remember on this device</button>
+        <button type="button" class="ui-btn ui-btn-secondary" data-reps-remember>Remember on this device</button>
         <p class="rp-saved" data-reps-saved hidden>
           <span class="rp-saved-text">Saved on this device.</span>
           <button type="button" class="ui-btn ui-btn-secondary" data-reps-forget>Forget</button>
@@ -75,11 +75,6 @@ const staticStates = base.states.map((s) => ({ ...s, members: base.members.filte
     </div>
 
     <div class="rp-out">
-      <p class="rp-empty" data-reps-empty>
-        Pick your state to see your senators, then your district for your member of the
-        House. Once you pick, each recorded vote under “What just happened” also shows how
-        they voted.
-      </p>
       <p class="sr-only" aria-live="polite" data-reps-status></p>
       <div class="rp-panels" data-reps-panels></div>
 

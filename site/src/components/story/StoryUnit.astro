@@ -1,0 +1,108 @@
+---
+// The story unit (IMPLEMENTATIONv5.md §4.4; direction §3, S-1 to S-7). One component,
+// used wherever the site shows a story:
+//
+//   lead     the visual first, where a news site puts its photo: a very large tally, a
+//            one-line caption, the outcome mark and label, and the bill's stages for a
+//            law, a veto or an override; then the meta line, the headline, the bars
+//   row      the sketch's row: meta line, headline, a small square plate beside them
+//            (the tally and the outcome word), the bars under the headline
+//   compact  the same row, a size smaller, for the rows of a section band
+//
+// Every size has the plate. A story with no roll call has no numerals to put in it:
+// its plate holds the outcome and the words "No recorded vote".
+//
+// No body text, no image, at most 30 words (S-1). Every number is the roll call's own:
+// scripts/check-outcomes.mjs and check-vote-share.mjs read the data attributes below
+// and recompute them from data/votes/.
+//
+// One link per unit: the site's page for the record when one is built (data-record),
+// otherwise the official source (data-official-source). It is stretched over the unit,
+// so the plate is tappable too.
+//
+// AI text (v4 §6; O-7): when the view carries an AI record, the headline's subject and,
+// on the lead, the summary are printed only through components/ai/AiText.astro, which
+// prints the label. No record: template text, no label.
+import OutcomeMark from "../ui/OutcomeMark.astro";
+import AiText from "../ai/AiText.astro";
+import PartyBars from "./PartyBars.astro";
+import StoryStages from "./StoryStages.astro";
+import { formatMonthDay } from "../../lib/display";
+import { PARTY_TAG_LABEL } from "../../lib/v5/party";
+import { printable, type StoryView } from "../../lib/v5/front";
+
+interface Props {
+  view: StoryView;
+  size: "lead" | "row" | "compact";
+  /** Heading level of the headline. */
+  level?: 2 | 3 | 4;
+  /** Inside "Parties split" and "Both parties" the band's name is the tag: it is not
+   *  printed again on each of its units. */
+  hideTag?: boolean;
+  /** A band's feature: a law or a veto with no roll call then carries the bill's stages
+   *  in its plate, where the tally would be (direction S-4 b). */
+  feature?: boolean;
+}
+const { view, size, level = size === "lead" ? 2 : 3, hideTag = false, feature = false } = Astro.props;
+const H = `h${level}` as "h2";
+const plate = view.plate;
+const [before, after] = view.ai && view.ai_phrase ? view.ai_phrase.split("{t}") : ["", ""];
+const headline = printable(view.headline);
+const speak = plate ? `${plate.yea} yes to ${plate.nay} no. ${plate.caption}.` : "";
+const showCaption = !!plate && (size === "lead" || plate.other_day);
+---
+<article
+  class:list={["su", `su-${size}`, `su-o-${view.outcome.kind}`, { "su-noplate": !plate }]}
+  data-story
+  data-story-id={view.id}
+  data-story-kind={view.kind}
+  data-story-tier={view.tier}
+  data-story-size={size}
+  data-date={view.date}
+  data-chamber={view.chamber ? view.chamber.toLowerCase() : undefined}
+  data-roll={view.roll?.id}
+  data-titled={view.titled ? "true" : "false"}
+>
+  <div
+    class="su-plate"
+    data-plate
+    data-yea={plate?.yea}
+    data-nay={plate?.nay}
+    data-outcome-source={plate ? plate.source : "bill"}
+  >
+    {plate && (
+      <p class="su-tally tabular-nums" data-digits={String(plate.yea).length + String(plate.nay).length}>
+        <span aria-hidden="true"><span data-plate-yea>{plate.yea}</span><span class="su-dash">-</span><span data-plate-nay>{plate.nay}</span></span>
+        <span class="sr-only">{speak}</span>
+      </p>
+    )}
+    {showCaption && size === "lead" && <p class="su-caption" data-plate-caption>{plate!.caption}</p>}
+    <p class="su-outcome"><OutcomeMark kind={view.outcome.kind} label={view.outcome.label} /></p>
+    {plate?.requirement && <p class="su-req" data-requirement>Needed: <span>{plate.requirement}</span></p>}
+    {view.no_roll && <p class="su-caption su-noroll" data-no-roll>{view.no_roll}</p>}
+    {view.stages && (size === "lead" || (feature && !plate)) && <StoryStages result={view.stages} />}
+  </div>
+
+  <p class="su-meta">
+    {view.chamber && <span class="su-meta-chamber">{view.chamber}</span>}
+    <time datetime={view.date}>{formatMonthDay(view.date)}</time>
+    {showCaption && size !== "lead" && <span class="su-meta-vote" data-plate-caption>{plate!.caption}</span>}
+    {view.tag && !hideTag && <span class="su-tag" data-party-tag={view.tag}>{PARTY_TAG_LABEL[view.tag]}</span>}
+    {view.tag && hideTag && <span class="sr-only" data-party-tag={view.tag}>{PARTY_TAG_LABEL[view.tag]}</span>}
+  </p>
+
+  <H class="su-head">
+    {view.href
+      ? <a href={view.href} data-record data-story-headline>{view.ai ? <>{before}<AiText record={view.ai} field="plain_title" />{after}</> : headline}</a>
+      : <a href={view.source_url} rel="nofollow" data-official-source data-story-headline>{view.ai ? <>{before}<AiText record={view.ai} field="plain_title" />{after}</> : headline}</a>}
+  </H>
+
+  {size === "lead" && view.ai?.summary && (
+    <p class="su-summary"><AiText record={view.ai} field="summary" /></p>
+  )}
+  {view.threshold && <p class="su-threshold" data-threshold>{view.threshold}</p>}
+
+  <PartyBars bars={view.bars} />
+
+  {view.roll && <p class="su-reps" data-reps-vote={view.roll.id} data-reps-vote-short hidden></p>}
+</article>

@@ -4,8 +4,8 @@
    =================================================================================== */
 @layer components {
   .ui-title {
-    font-family: var(--font-serif);
-    font-weight: 600;
+    font-family: var(--font-sans);
+    font-weight: 700;
     font-size: var(--text-title);
     line-height: var(--lh-title);
     letter-spacing: -0.012em;
@@ -35,8 +35,8 @@
   }
   .ui-section-head > h2,
   .ui-section-head > h3 {
-    font-family: var(--font-serif);
-    font-weight: 600;
+    font-family: var(--font-sans);
+    font-weight: 700;
     font-size: var(--text-section);
     line-height: var(--lh-section);
     letter-spacing: -0.01em;

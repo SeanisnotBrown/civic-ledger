@@ -290,8 +290,22 @@ const RESOLUTION_PHRASES: Partial<Record<LeadKind, string>> = {
 /** Titles longer than this lead with the bill number; the title sits under it. */
 export const HEADLINE_TITLE_MAX = 90;
 
-function headlineFor(kind: LeadKind, chamber: Chamber | null, bill: Bill | undefined,
-  billId: string | null, nomination: string | null, rc: RollCall | null): { headline: string; title: string | null } {
+/** A veto-override vote is headed by its result (V5, IMPLEMENTATIONv5.md §4.4, AD-21),
+ *  in the words the V4 hero used (lib/v4/stories.ts EVENT_PHRASES): "faces a
+ *  veto-override vote" does not say what the vote decided. `{c}` chamber, `{t}` subject. */
+export const OVERRIDE_PHRASES = {
+  carried: "{c} votes to override veto of {t}",
+  not_carried: "Veto of {t} stands after {c} vote",
+} as const;
+
+const NOMINATION_ALL = /\bPN\d+(?:-\d+)?\b/g;
+
+/** T-1. Exported for the V5 front page (lib/v5/front.ts), which heads a story by the
+ *  same rule. `subject` replaces the official title as the headline's subject (an AI
+ *  plain title, §6.2); the official title is then returned as `title`. */
+export function headlineFor(kind: LeadKind, chamber: Chamber | null, bill: Bill | undefined,
+  billId: string | null, nomination: string | null, rc: RollCall | null,
+  subject?: string | null): { headline: string; title: string | null } {
   const word = chamber ? CHAMBER_WORD[chamber] : "";
   const phraseFor = (k: LeadKind) => {
     const type = bill?.type ?? (billId ? /^[a-z]+/.exec(billId)?.[0] : null) ?? "";
@@ -305,6 +319,10 @@ function headlineFor(kind: LeadKind, chamber: Chamber | null, bill: Bill | undef
     const onIt = rc && isNominationQuestion(rc.question);
     const dir = rc ? resultDirection(rc.result) : null;
     const verb = onIt && dir === "carried" ? "confirms" : onIt && dir === "not_carried" ? "rejects" : null;
+    // One vote on several nominations is headed by their count, not by the first
+    // number in the list (V5 §4.4, AD-13).
+    const named = rc ? new Set(rc.question.match(NOMINATION_ALL) ?? []).size : 0;
+    if (verb && named > 1) return { headline: `${word} ${verb} ${named} nominations`, title: null };
     return {
       headline: verb ? `${word} ${verb} nomination ${nomination ?? ""}`.trim()
         : `${word} procedural vote on nomination ${nomination ?? ""}`.trim(),
@@ -317,10 +335,16 @@ function headlineFor(kind: LeadKind, chamber: Chamber | null, bill: Bill | undef
   }
   const official = bill?.title_official ?? null;
   const label = billLabel(billId).replace(/ \(\d+th\)$/, "");
-  if (official && official.length <= HEADLINE_TITLE_MAX) {
-    return { headline: join(official, phraseFor(kind)), title: null };
+  const short = !!official && official.length <= HEADLINE_TITLE_MAX;
+  const lead = subject || (short ? official! : label);
+  const title = subject ? official : (short ? null : official);
+  if (kind === "veto_override" && rc && word) {
+    const dir = resultDirection(rc.result);
+    if (dir === "carried" || dir === "not_carried") {
+      return { headline: OVERRIDE_PHRASES[dir].replace("{c}", word).replace("{t}", lead), title };
+    }
   }
-  return { headline: join(label, phraseFor(kind)), title: official };
+  return { headline: join(lead, phraseFor(kind)), title };
 }
 
 /** Group one day's items into stories. */

@@ -1,0 +1,18 @@
+---
+// The one row of section links under the masthead (direction §3 item 2; K-2): Top,
+// Became law, Failed, Parties split, My reps. Plain in-page links, so they work with
+// JavaScript off. A link is rendered only when its section is (AD-11): a band with no
+// story in the window is not on the page, and a link to it would lead nowhere.
+import { frontPage, SECTION_LINKS } from "../../lib/v5/front";
+
+const front = frontPage();
+const present = new Set(front.bands.map((b) => b.key));
+const links = SECTION_LINKS.filter((l) => l.band === null || present.has(l.band));
+---
+<nav class="fr-links" aria-label="Sections" data-section-links>
+  <ul>
+    {links.map((l, i) => (
+      <li><a href={l.href} aria-current={i === 0 ? "true" : undefined}>{l.label}</a></li>
+    ))}
+  </ul>
+</nav>

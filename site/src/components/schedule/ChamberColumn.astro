@@ -21,8 +21,11 @@ interface Props {
   weekPanelId: string;
   /** Heading level of the chamber's name. */
   headingLevel?: 3 | 4;
+  /** The front page's band (V5): each "nothing here" line in one sentence. The claim
+   *  is the same as the full line's; only the wording is tighter (v4 §3.2). */
+  band?: boolean;
 }
-const { schedule, view, chamber, limit, moreHref, weekPanelId, headingLevel = 4 } = Astro.props;
+const { schedule, view, chamber, limit, moreHref, weekPanelId, headingLevel = 4, band = false } = Astro.props;
 const Name = headingLevel === 3 ? "h3" : "h4";
 const cv = chamberView(schedule, view, chamber);
 const name = chamber === "house" ? "House" : "Senate";
@@ -44,11 +47,21 @@ const hiddenMeetings = cv.meetings.length - meetingsShown.length;
 
   <div class="sch-block">
     <p class="ui-label sch-block-label">Floor</p>
-    {chamber === "senate" ? (
+    {chamber === "senate" && band ? (
+      <p class="sch-empty" data-schedule-empty="senate-floor">
+        No official list of Senate floor measures that Civic Ledger can read:
+        <a href={OFFICIAL_LINKS.senateFloor.href}>{OFFICIAL_LINKS.senateFloor.label}</a>.
+      </p>
+    ) : chamber === "senate" ? (
       <p class="sch-empty" data-schedule-empty="senate-floor">
         Civic Ledger has found no official list of measures scheduled for the Senate floor
         that it can read. The Senate posts its floor activity here:
         <a href={OFFICIAL_LINKS.senateFloor.href}>{OFFICIAL_LINKS.senateFloor.label}</a>.
+      </p>
+    ) : !cv.floorListPublished && band ? (
+      <p class="sch-empty" data-schedule-empty="house-floor-unpublished">
+        No House floor list for the week of {shortDate(view.week)} was published{weekly && ` as of ${shortDate(easternDate(weekly.fetched_at))}`}:
+        <a href={OFFICIAL_LINKS.houseFloor.href}>{OFFICIAL_LINKS.houseFloor.label}</a>.
       </p>
     ) : !cv.floorListPublished ? (
       <p class="sch-empty" data-schedule-empty="house-floor-unpublished">

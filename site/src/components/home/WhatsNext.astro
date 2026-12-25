@@ -3,7 +3,11 @@
 // The House and Senate schedules as their official sources publish them, in four views,
 // a few rows per block, each with its status, source and the date it was read. The full
 // list is /congress/upcoming. The root carries data-home-section="E" (the order test's
-// hook, A to H).
+// hook).
+//
+// V5 (IMPLEMENTATIONv5.md §4.5; direction L-2): restyled as a section band. One ruled
+// heading, "Coming up", and no sentence under it. Every marker scripts/check-schedule.mjs
+// reads is unchanged, and so are the truthful empty-state lines.
 import ScheduleViews from "../schedule/ScheduleViews.astro";
 import { getSchedule } from "../../lib/v4/schedule";
 
@@ -12,11 +16,8 @@ import { getSchedule } from "../../lib/v4/schedule";
 const hasSchedule = getSchedule() !== null;
 ---
 <section class="home-e" data-home-section="E" id="whats-next" aria-labelledby="whats-next-h">
-  <div class="home-e-head">
-    <p class="ui-label">Coming up</p>
-    <h2 id="whats-next-h">What's next</h2>
-  </div>
-  <ScheduleViews idPrefix="whats-next" limit={4} moreHref="/congress/upcoming" />
+  <h2 id="whats-next-h" class="fr-h">Coming up</h2>
+  <ScheduleViews idPrefix="whats-next" limit={4} moreHref="/congress/upcoming" band />
   {hasSchedule && (
     <p class="home-e-all"><a class="ui-link" href="/congress/upcoming">The full schedule, with every item</a></p>
   )}

@@ -22,7 +22,7 @@
 
 /* ---- 1. §4 tokens, light (§4.1, §4.3, §4.4) ---- */
 :root {
-  --canvas: #fafaf8;
+  --canvas: #ffffff;         /* V5 K-2: a white page (was #fafaf8; IMPLEMENTATIONv5.md V-09) */
   --surface: #ffffff;
   --sunk: #f1f3f2;
   --raised: #ffffff;
@@ -42,6 +42,7 @@
   --rule-soft: #ebeef0;      /* row rules inside a list */
   --rule-strong: #8691a0;    /* control borders, on canvas and surface only */
   --track: #e6eaed;          /* bar tracks */
+  --plate: #f1f3f2;          /* V5: the story unit's tally plate (light: the sunk ground) */
 
   --party-d: #2c59a6;
   --party-r: #b02a45;
@@ -97,6 +98,7 @@
     --rule-soft: #1c2938;
     --rule-strong: #64748a;
     --track: #1f2c3a;
+    --plate: #1a2633;
     --party-d: #86abf0;
     --party-r: #f2909f;
     --party-i: #aeaca6;
@@ -145,6 +147,7 @@
   --rule-soft: #1c2938;
   --rule-strong: #64748a;
   --track: #1f2c3a;
+  --plate: #1a2633;          /* V5: one step above the page, so a plate keeps its edge in dark */
   --party-d: #86abf0;
   --party-r: #f2909f;
   --party-i: #aeaca6;

@@ -321,3 +321,116 @@ test.describe("breadcrumb: these pages start at Congress", () => {
     });
   }
 });
+
+// V5 (IMPLEMENTATIONv5.md §2.4 rows E-03, E-06, E-08, E-09, E-11; direction L-3). The
+// status strip, "Congress at a glance", the feed's filters and the recent-history
+// calendar left the homepage for this page, mounted unchanged. Their tests came with
+// them from home.spec.ts and hero.spec.ts: the assertions are the ones those files
+// held, with the page changed to /congress and the feed addressed as #feed. On this
+// page [data-story] is the feed's story (components/feed/FeedStory.astro), not the
+// front page's story unit.
+test.describe("moved from the homepage (V5 L-3)", () => {
+  const CONGRESS = "/congress";
+
+  // Was hero.spec.ts "the strip states dated facts only: never LIVE, never in session".
+  test("the status strip states dated facts only: never LIVE, never in session", async ({ page }) => {
+    await page.goto(CONGRESS);
+    const strip = page.locator('[data-home-section="A"]');
+    await expect(strip).toContainText("House");
+    await expect(strip).toContainText("Senate");
+    await expect(strip).toContainText(/last recorded vote [A-Z][a-z]{2} \d{1,2}/);
+    await expect(strip).toContainText(/Record updated [A-Z][a-z]{2} \d{1,2}, \d{4}/);
+    const text = await strip.innerText();
+    expect(text).not.toMatch(/\bLIVE\b/);
+    expect(text).not.toMatch(/in session/i);
+    // The reader's date is written by script on the reader's clock.
+    await expect(strip.locator("[data-strip-today]")).toBeVisible();
+  });
+
+  // Was home.spec.ts "section C: Congress at a glance".
+  test("every scoreboard figure links to the filtered records, and the view counts the same", async ({ page }) => {
+    // Up to 18 loads of /congress (about 1 MB each); 30 s is too short under a full parallel run.
+    test.setTimeout(180_000);
+    await page.goto(CONGRESS);
+    const figs = await page.locator("[data-sb-fig]").evaluateAll((els) =>
+      els.map((e) => ({ href: e.getAttribute("href")!, n: Number(e.textContent!.replace(/[^0-9]/g, "")) })));
+    expect(figs.length).toBe(18); // 3 periods x 2 chambers x 3 figures
+    const seen = new Set<string>();
+    for (const f of figs) {
+      // /congress holds the latest 7 days; earlier dates open the month page (2026-12-17).
+      expect(f.href).toMatch(/^\/congress(\/\d{4}-\d{2})?\?chamber=(house|senate)&show=(votes|passed|failed)&from=\d{4}-\d{2}-\d{2}&to=\d{4}-\d{2}-\d{2}#feed$/);
+      if (seen.has(f.href)) continue;
+      seen.add(f.href);
+      // A week that starts in the month before is split across two month pages; each
+      // page counts its own dates and links to the other, and the parts add up.
+      let total = 0;
+      let href: string | null = f.href;
+      for (let hop = 0; href && hop < 3; hop++) {
+        await page.goto(href);
+        await expect(page.locator("[data-fd][data-fd-ready]")).toHaveCount(1);
+        total += Number(await page.locator("[data-fd-status]").getAttribute("data-count"));
+        href = await page.locator("[data-fd-elsewhere]:not([hidden]) a").first().getAttribute("href", { timeout: 1000 }).catch(() => null);
+      }
+      expect(total, f.href).toBe(f.n);
+    }
+  });
+
+  test("session status and next meeting are omitted from the scoreboard, never shown blank", async ({ page }) => {
+    await page.goto(CONGRESS);
+    const c = page.locator("[data-home-section='C']");
+    await expect(c).toHaveCount(1);
+    await expect(c).not.toContainText(/in session|session status|next meeting|live/i);
+  });
+
+  // Was home.spec.ts "filters narrow the list and say how many remain" (section D).
+  test("filters narrow the feed and say how many remain", async ({ page }) => {
+    await page.goto(CONGRESS);
+    const d = page.locator("#feed");
+    await expect(d.locator("[data-fd-controls]")).toBeVisible();
+    await d.getByRole("button", { name: "Senate", exact: true }).click();
+    await expect(d.getByRole("button", { name: "Senate", exact: true })).toHaveAttribute("aria-pressed", "true");
+    const shown = d.locator("[data-story]:not([hidden])");
+    const n = await shown.count();
+    for (const ch of await shown.evaluateAll((els) => els.map((e) => e.getAttribute("data-chambers")))) {
+      expect(ch).toContain("senate");
+    }
+    await expect(d.locator("[data-fd-status]")).toHaveAttribute("data-count", String(n));
+    await d.getByRole("button", { name: "Show everything" }).click();
+    expect(await d.locator("[data-story]:not([hidden])").count()).toBeGreaterThanOrEqual(n);
+  });
+
+  // Was home.spec.ts "the homepage with JavaScript off": D shows its window in full and
+  // hides the controls; C shows every period.
+  test.describe("with JavaScript off", () => {
+    test.use({ javaScriptEnabled: false });
+
+    test("the feed is shown in full with its controls hidden; the scoreboard shows every period", async ({ page }) => {
+      await page.goto(CONGRESS);
+      const d = page.locator("#feed");
+      await expect(d.locator("[data-fd-controls]")).toBeHidden();
+      const all = await d.locator("[data-story]").count();
+      expect(all).toBeGreaterThan(0);
+      await expect(d.locator("[data-story]:visible")).toHaveCount(all);
+      await expect(page.locator("[data-sb-panel]:visible")).toHaveCount(3);
+    });
+  });
+
+  // Was home.spec.ts "section H: recent history". Counts by day and week; every linked
+  // day opens a month page that holds that day's anchor, and nothing is called major.
+  test("each day linked from the recent-history calendar resolves to its anchor on the month page", async ({ page }) => {
+    await page.goto(CONGRESS);
+    const h = page.locator("[data-home-section='H']");
+    await expect(h).not.toContainText(/\bmajor\b|significant/i);
+    const links = await h.locator("a.hc-link").evaluateAll((els) => els.map((e) => e.getAttribute("href")!));
+    expect(links.length).toBeGreaterThan(0);
+    const byMonth = new Map<string, string[]>();
+    for (const l of links) {
+      const [p, anchor] = l.split("#");
+      byMonth.set(p, [...(byMonth.get(p) ?? []), anchor]);
+    }
+    for (const [p, anchors] of byMonth) {
+      await page.goto(p);
+      for (const a of anchors) await expect(page.locator(`#${a}`), `${p}#${a}`).toHaveCount(1);
+    }
+  });
+});

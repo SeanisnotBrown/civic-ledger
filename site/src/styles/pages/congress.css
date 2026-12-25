@@ -80,7 +80,7 @@
   .cg-feed { margin-top: var(--space-5); border-top: 2px solid var(--color-ink); scroll-margin-top: 72px; }
   .cg-month-cal { margin-top: var(--space-5); max-width: 640px; }
   .cg-months { margin-top: var(--space-7); border-top: 2px solid var(--color-ink); padding-top: var(--space-3); scroll-margin-top: 72px; }
-  .cg-months-h { font: 600 var(--text-section) / var(--lh-section) var(--font-serif); margin: 0; }
+  .cg-months-h { font: 700 var(--text-section) / var(--lh-section) var(--font-sans); margin: 0; }
   .cg-year { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: var(--space-3); padding: var(--space-2) 0; border-bottom: 1px solid var(--rule-soft); }
   .cg-year-h { margin: 0; font: 600 var(--text-h3) / 44px var(--font-sans); }
   .cg-month-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 var(--space-4); font-size: var(--text-small); }

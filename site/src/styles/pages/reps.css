@@ -21,7 +21,7 @@
   }
   .rp-h {
     margin: var(--space-1) 0 0;
-    font: 600 var(--text-section) / var(--lh-section) var(--font-serif);
+    font: 700 var(--text-section) / var(--lh-section) var(--font-sans);
     letter-spacing: -0.01em;
     color: var(--ink);
   }
@@ -171,7 +171,7 @@
     justify-content: center;
     width: 100%;
     height: 100%;
-    font: 600 28px/1 var(--font-serif);
+    font: 700 28px/1 var(--font-sans);
     color: var(--ink-3);
   }
   .rp-body {
@@ -183,7 +183,7 @@
   }
   .rp-name {
     margin: var(--space-1) 0 0;
-    font: 600 var(--text-h3) / 1.25 var(--font-serif);
+    font: 700 var(--text-h3) / 1.25 var(--font-sans);
     letter-spacing: -0.005em;
   }
   .rp-name a {
@@ -342,7 +342,7 @@
   }
   .rp-state-h {
     margin: 0 0 var(--space-1);
-    font: 600 var(--text-h3) / 1.3 var(--font-serif);
+    font: 700 var(--text-h3) / 1.3 var(--font-sans);
   }
   .rp-static-list {
     list-style: none;
@@ -480,7 +480,7 @@
   }
   .rp-pop-choice {
     margin: var(--space-1) 0 0;
-    font: 600 var(--text-h3) / 1.3 var(--font-serif);
+    font: 700 var(--text-h3) / 1.3 var(--font-sans);
     color: var(--ink);
   }
   .rp-pop-actions {
@@ -582,4 +582,286 @@
    So both are shown; this outranks the legacy rule (unlayered, higher specificity). */
 .rp-panels[data-reps-panels] > [data-state] {
   display: block;
+}
+
+/* ===================================================================================
+   V5 (WP-1; IMPLEMENTATIONv5.md §4.5; direction §3 item 5, L-2, S-4, S-7): section F
+   as a strip in the story language. These rules come last, so they win over the V4
+   rules above for the same classes.
+
+   Before a choice: the sketch's strip, one bold line with the state control beside it.
+   After it: the chosen members in a row (a small portrait inset, the name, the
+   attendance grade on one line), then one ruled list of how they voted on the stories
+   above, each position marked in ink. No box, no shadow.
+   =================================================================================== */
+@layer components {
+  .rp {
+    margin-top: var(--space-6);
+  }
+  .rp-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    margin-top: var(--space-3);
+  }
+  @media (min-width: 1024px) {
+    .rp-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-4);
+    }
+  }
+  .rp-pick {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    gap: var(--space-3) var(--space-4);
+  }
+  .rp-pick > .rp-empty {
+    flex: 0 1 auto;
+    align-self: center;
+    max-width: none;
+    margin-right: var(--space-2);
+    font: 700 19px / 1.2 var(--font-sans);
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  .rp-pick > .ui-field,
+  .rp-pick > .rp-district {
+    flex: 1 1 140px;
+    max-width: 320px;
+  }
+  /* The selects say what they are ("Pick a state…", "Texas"): their labels are kept
+     for assistive technology and not printed over them. */
+  .rp-pick .ui-field-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  /* The district help is shown while no district is chosen, and goes once one is. */
+  .rp-pick > .rp-district .rp-hint {
+    display: none;
+  }
+  .rp-pick > .rp-district:has(option[value=""]:checked) .rp-hint {
+    display: block;
+  }
+  .rp-hint {
+    margin-top: var(--space-1);
+    font-size: var(--text-meta);
+  }
+  .rp-save {
+    display: flex;
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-4);
+    padding-top: 0;
+    border-top: 0;
+  }
+  .rp-save-note {
+    font-size: var(--text-meta);
+  }
+  @media (min-width: 768px) {
+    .rp-pick > .rp-empty {
+      font-size: 22px;
+    }
+  }
+
+  /* The chosen members, side by side. */
+  .rp-members {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+  @media (min-width: 768px) {
+    .rp-members,
+    .rp-list.rp-members:has(> .rp-card + .rp-card) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-5);
+    }
+  }
+  .rp-card,
+  .rp-members > .rp-card {
+    grid-template-columns: 48px minmax(0, 1fr);
+    gap: var(--space-3);
+    align-items: center;
+  }
+  .rp-photo {
+    width: 48px;
+  }
+  .rp-initials {
+    font-size: 16px;
+  }
+  .rp-id {
+    min-width: 0;
+  }
+  .rp-name {
+    margin: 0;
+    font: 700 17px / 1.2 var(--font-sans);
+  }
+  .rp-grade {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: var(--space-1) 0 0;
+    font-size: var(--text-meta);
+    line-height: 18px;
+  }
+  .rp-letter {
+    width: 20px;
+    height: 20px;
+    font-size: 13px;
+  }
+  .rp-grade-text {
+    display: inline;
+    font-size: var(--text-meta);
+    color: var(--ink);
+  }
+  a.rp-grade-text {
+    text-decoration: underline;
+    text-decoration-color: var(--rule-strong);
+    text-underline-offset: 3px;
+  }
+  .rp-seat {
+    margin: var(--space-3) 0 0;
+    font-size: var(--text-small);
+    color: var(--ink-2);
+  }
+
+  /* How they voted on the stories above: closed until asked for, since each story
+     above already carries the marks; then the headline and each member's position. */
+  .rp-votes-wrap {
+    margin-top: var(--space-3);
+    border-top: 1px solid var(--rule);
+  }
+  /* A closed list says so: the browser's own disclosure triangle, and the count. */
+  .rp-votes-wrap > summary {
+    display: list-item;
+    padding: 12px 0;
+    font: 600 15px / 20px var(--font-sans);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .rp-votes-n {
+    font-weight: 400;
+    color: var(--ink-2);
+  }
+  @media (max-width: 767.98px) {
+    .rp-pick > .ui-field,
+    .rp-pick > .rp-district {
+      flex: 1 1 100%;
+      max-width: none;
+    }
+  }
+  .rp-votes {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--rule);
+  }
+  .rp-vote {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--space-1);
+    padding: 10px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .rp-vote-link {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.3;
+  }
+  .rp-vote-link a {
+    display: inline;
+    min-height: 0;
+    font-weight: 600;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .rp-vote-link a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .rp-marks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px var(--space-4);
+    font-size: var(--text-meta);
+    line-height: 18px;
+  }
+  .rp-mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .rp-mark-who {
+    color: var(--ink-2);
+  }
+  /* A position is a word with a mark in ink (S-17: ink and shape, never a hue), not
+     the roll-call page's boxed chip, which vote.css styles under the same class. */
+  .rp-mark .rp-pos,
+  .su-reps-mark .rp-pos {
+    display: inline-flex;
+    grid-column: auto;
+    grid-row: auto;
+    align-items: center;
+    gap: 5px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    font: 700 var(--text-meta) / 18px var(--font-sans);
+    color: var(--ink);
+  }
+  .rp-mark .rp-pos::before,
+  .su-reps-mark .rp-pos::before {
+    content: "";
+    box-sizing: border-box;
+    width: 10px;
+    height: 10px;
+    border: 2px solid var(--ink);
+  }
+  .rp-mark .rp-pos-Y::before,
+  .su-reps-mark .rp-pos-Y::before {
+    background: var(--ink);
+  }
+  .rp-mark .rp-pos-P,
+  .rp-mark .rp-pos-V,
+  .su-reps-mark .rp-pos-P,
+  .su-reps-mark .rp-pos-V {
+    color: var(--ink-3);
+  }
+  .rp-mark .rp-pos-P::before,
+  .rp-mark .rp-pos-V::before,
+  .su-reps-mark .rp-pos-P::before,
+  .su-reps-mark .rp-pos-V::before {
+    height: 2px;
+    border: 0;
+    background: var(--ink-3);
+  }
+  @media (min-width: 768px) {
+    .rp-vote {
+      grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: var(--space-5);
+      align-items: baseline;
+    }
+    .rp-marks {
+      justify-content: flex-end;
+    }
+  }
+
+  /* The portrait credit is small and belongs to the portraits: it is shown once a
+     delegation is on the page, not before. */
+  .rp-credit {
+    margin-top: var(--space-4);
+    padding-top: var(--space-2);
+    font-size: var(--text-label);
+    line-height: 16px;
+  }
+  .rp:not(:has([data-reps-panels] > [data-state])) .rp-credit {
+    display: none;
+  }
 }

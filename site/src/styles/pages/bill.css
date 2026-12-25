@@ -57,7 +57,7 @@
   .bp-slot { margin-top: var(--space-3); }
   .bp-slot-lg { margin-top: var(--space-5); min-height: 96px; }
   .bp-sec { margin-top: var(--space-7); }
-  .bp-h2 { margin: 0; border-top: 2px solid var(--ink); padding-top: var(--space-3); font: 600 var(--text-section) / var(--lh-section) var(--font-serif); letter-spacing: -0.01em; color: var(--ink); }
+  .bp-h2 { margin: 0; border-top: 2px solid var(--ink); padding-top: var(--space-3); font: 700 var(--text-section) / var(--lh-section) var(--font-sans); letter-spacing: -0.01em; color: var(--ink); }
   .bp-p { margin: var(--space-3) 0 0; max-width: var(--measure); font-size: 15px; line-height: 1.6; color: var(--ink); }
   .bp-note { margin: var(--space-3) 0 0; max-width: var(--measure); font-size: var(--text-meta); line-height: 1.5; color: var(--ink-2); }
   .bp-quiet { font-size: var(--text-meta); color: var(--ink-3); }

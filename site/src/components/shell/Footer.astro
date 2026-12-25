@@ -10,7 +10,7 @@
 import Mark from "./Mark.astro";
 import { getManifest, getMsManifest, getSenateOutage } from "../../lib/data";
 import { formatDate, msDataLine, senateOutageLine } from "../../lib/display";
-import { PRIMARY, SECONDARY } from "../../lib/v4/nav";
+import { FOOTER_SECTIONS, SECONDARY } from "../../lib/v4/nav";
 
 interface Props { path: string }
 const { path } = Astro.props;
@@ -38,7 +38,7 @@ const msLine = isMs ? msDataLine(getMsManifest()) : null;
       <div>
         <h2 class="shell-footer-h">Sections</h2>
         <ul class="shell-list">
-          {PRIMARY.map((t) => <li><a href={t.href}>{t.label}</a></li>)}
+          {FOOTER_SECTIONS.map((t) => <li><a href={t.href}>{t.label}</a></li>)}
         </ul>
       </div>
       <div>

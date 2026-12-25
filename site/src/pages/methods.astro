@@ -30,6 +30,8 @@ import { CATEGORIES } from "../components/slots/categories";
 import { getManifest, getMetrics, getMsManifest, getRankings, getGrades, getMembers } from "../lib/data";
 import { VOTE_CLASS_LABEL, VOTE_CLASS_TOOLTIP } from "../lib/display";
 import { MOTIONS } from "../lib/motions";
+import { FRONT_RULE_INTRO, FRONT_TIERS, FRONT_UNTITLED_RULE, FRONT_NOT_USED, ROUTINE_RULE, REQUIREMENT_RULE } from "../lib/v5/front";
+import { PARTY_BAR_RULE, PARTY_TAG_RULE } from "../lib/v5/party";
 import type { VoteClass } from "../lib/data";
 
 const manifest = getManifest();
@@ -121,6 +123,15 @@ const motionRows = MOTIONS.map((m) => ({
   kind: m.kind,
 }));
 
+// V5 (IMPLEMENTATIONv5.md §5): the four rules behind the front page, each printed from
+// the module that applies it (lib/v5/front.ts, lib/v5/party.ts), never retyped here.
+const FRONT_SECTIONS = [
+  { id: "lead-stories", label: "How the front page is ordered" },
+  { id: "routine-items", label: "What gets a story" },
+  { id: "party-bars", label: "The party bars" },
+  { id: "party-tag", label: "“Both parties” and “Parties split”" },
+] as const;
+
 // Section headings, written once: the page and its index (AES-24) both read them, so the
 // index can never name a section the page does not have.
 const HEAD = {
@@ -130,6 +141,7 @@ const HEAD = {
   motions: "What a vote decided",
   sources: "Where the data comes from",
   party: "Whose majority a member sided with",
+  front: "The front page",
   rankings: "Rankings & percentiles",
   sourceList: "Sources",
   categories: "Vote categories",
@@ -163,6 +175,11 @@ const toc = [
   { href: "#motions", label: HEAD.motions },
   { href: "#sources", label: HEAD.sources },
   { href: "#party-majority", label: HEAD.party },
+  {
+    href: "#front-page",
+    label: HEAD.front,
+    kids: FRONT_SECTIONS.map((x) => ({ href: `#${x.id}`, label: x.label })),
+  },
   { label: PHASE9_LABEL, phase: 9 as const, href: "#fact-check" },
   ...(rankedKeys.length > 0
     ? [{
@@ -466,6 +483,43 @@ const toc = [
             score from them, because the record does not contain one.
           </p>
         </div>
+      </section>
+
+      <section id="front-page" class="mx-sec" aria-labelledby="front-page-h">
+        <SectionHead id="front-page-h">{HEAD.front}</SectionHead>
+        <section id="lead-stories" aria-labelledby="lead-stories-h">
+          <h3 id="lead-stories-h" class="mx-h3">{FRONT_SECTIONS[0].label}</h3>
+          <div class="ui-prose">
+            <p>{FRONT_RULE_INTRO}</p>
+            <ol class="list-decimal pl-6">
+              {FRONT_TIERS.map((t) => <li>{t.text}</li>)}
+            </ol>
+            <p>{FRONT_UNTITLED_RULE}</p>
+            <p>{FRONT_NOT_USED}</p>
+          </div>
+        </section>
+        <section id="routine-items" class="mt-6" aria-labelledby="routine-items-h">
+          <h3 id="routine-items-h" class="mx-h3">{FRONT_SECTIONS[1].label}</h3>
+          <div class="ui-prose">
+            <p>{ROUTINE_RULE.join(" ")}</p>
+            <p>{REQUIREMENT_RULE}</p>
+          </div>
+        </section>
+        <section id="party-bars" class="mt-6" aria-labelledby="party-bars-h">
+          <h3 id="party-bars-h" class="mx-h3">{FRONT_SECTIONS[2].label}</h3>
+          <div class="ui-prose">
+            <p>{PARTY_BAR_RULE.join(" ")}</p>
+          </div>
+        </section>
+        <section id="party-tag" class="mt-6" aria-labelledby="party-tag-h">
+          <h3 id="party-tag-h" class="mx-h3">{FRONT_SECTIONS[3].label}</h3>
+          <div class="ui-prose">
+            <p>
+              {PARTY_TAG_RULE.join(" ")}
+              The majority is the rule under <a href="#party-majority" class="ui-link">{HEAD.party}</a>.
+            </p>
+          </div>
+        </section>
       </section>
 
       <FutureSlot phase={9} class="mx-slot-single"><section class="mx-sec" id="fact-check" aria-labelledby="fact-check-h"><SectionHead id="fact-check-h">{PHASE9_LABEL}</SectionHead><p class="ui-prose"><a href={FACT_CHECK_ROUTE} class="ui-link">The fact-check method has its own page</a></p></section></FutureSlot>

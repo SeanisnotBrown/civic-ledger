@@ -11,13 +11,20 @@
 //   3. data/media/portraits.json lacks its source, licence or credit, or any file
 //      under site/public/photos/450/ is not listed with its own measured size and
 //      SHA-256 (or a listed file is missing);
-//   4. on the built homepage, an image in the hero is not a manifest entry, has no
-//      width, height or alt, sits in a slide without its credit and licence, or the
-//      eager image is not the first one (exactly one eager image, with
-//      fetchpriority="high"; every other hero image lazy);
-//   5. a hero slide has no official source link (congress.gov, house.gov, senate.gov);
+//   4. on the built homepage (V5, IMPLEMENTATIONv5.md §2.4 G-01; AD-27: a story is a
+//      headline and its numbers, never a picture), main holds an image outside "Your
+//      representatives" (data-home-section="F"), or an image inside it is not a
+//      portrait-manifest entry or lacks its width, height, alt or loading="lazy";
+//   5. a story unit does not have exactly one record link: this site's page for the
+//      record (a built /v/ or /b/ page) or the official source (congress.gov,
+//      house.gov, senate.gov); or the front page has neither a story unit nor its
+//      dated empty line, or has both;
 //   6. the built homepage carries a development fixture, or the words "LIVE" or
-//      "in session" in sections A or B.
+//      "in session" anywhere in main.
+// Until 2026-12-24 items 4 to 6 checked the rotating hero (one eager image, a credit
+// in every slide, an official source link per slide). The hero left the homepage by
+// owner direction (L-3); each of those is replaced by the statement above about the
+// page that took its place.
 // A self-test feeds the validators known-bad input and fails if any slips through.
 import fs from "node:fs";
 import path from "node:path";
@@ -85,46 +92,71 @@ export function portraitSetProblems(doc) {
   return out;
 }
 
-/** Problems with the hero markup of the built homepage. */
-export function heroProblems(html, { allowed }) {
+const OFFICIAL_HOST = /^https:\/\/([a-z0-9-]+\.)*(congress|house|senate)\.gov\//;
+const attr = (tag, n) => new RegExp(`\\s${n}="([^"]*)"`).exec(tag)?.[1] ?? null;
+/** True when an opening tag carries the attribute, with or without a value. */
+const has = (tag, n) => new RegExp(`\\s${n}(?=[\\s=>/])`).test(tag);
+
+/** The parts of the built homepage this check reads: main, "Your representatives"
+ *  inside it, and the story units (each from its <article> tag to </article>). */
+export function frontParts(html) {
+  const mStart = html.indexOf("<main");
+  const mEnd = html.indexOf("</main>", mStart);
+  const main = mStart < 0 || mEnd < 0 ? null : html.slice(mStart, mEnd);
+  if (main === null) return { main: null, reps: "", outside: "", units: [] };
+  const fAt = main.search(/<section\b[^>]*\sdata-home-section="F"/);
+  const fEnd = fAt < 0 ? -1 : main.indexOf("</section>", fAt);
+  const reps = fAt < 0 ? "" : main.slice(fAt, fEnd < 0 ? undefined : fEnd);
+  const outside = fAt < 0 ? main : main.slice(0, fAt) + (fEnd < 0 ? "" : main.slice(fEnd));
+  const units = main.split(/(?=<article\b)/)
+    .filter((s) => s.startsWith("<article") && has(s.slice(0, s.indexOf(">") + 1), "data-story"))
+    .map((s) => s.slice(0, s.indexOf("</article>") < 0 ? undefined : s.indexOf("</article>")));
+  return { main, reps, outside, units };
+}
+
+/** Problems with the built homepage (V5; was heroProblems() until 2026-12-24).
+ *  `allowed` is the set of manifest image files; `built(href)` says whether a /v/ or
+ *  /b/ page is in the build. Both are injectable for the self-test. */
+export function frontProblems(html, { allowed, built }) {
   const out = [];
-  const start = html.indexOf('<section class="hero"');
-  if (start < 0) return ["index.html: no hero section (section.hero)"];
-  const end = html.indexOf("</section>", start);
-  const hero = html.slice(start, end);
-  const a = html.indexOf('data-home-section="A"');
-  const aEnd = a < 0 ? -1 : html.indexOf("</section>", a);
-  const ab = (a < 0 ? "" : html.slice(a, aEnd)) + hero;
-  const text = ab.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, " ");
-  if (/\bLIVE\b/.test(text)) out.push('sections A-B say "LIVE"');
-  if (/\bin session\b/i.test(text)) out.push('sections A-B say "in session"');
+  const { main, reps, outside, units } = frontParts(html);
+  if (main === null) return ["index.html: no <main>"];
+  const noScript = (s) => s.replace(/<script[\s\S]*?<\/script>/g, "");
+  const text = noScript(main).replace(/<[^>]+>/g, " ");
+  if (/\bLIVE\b/.test(text)) out.push('the homepage says "LIVE"');
+  if (/\bin session\b/i.test(text)) out.push('the homepage says "in session"');
   if (/data-dev-fixture/.test(html)) out.push("index.html carries a development fixture");
 
-  const imgs = [...hero.matchAll(/<img\b[^>]*>/g)].map((m) => m[0]);
-  const attr = (tag, n) => new RegExp(`\\s${n}="([^"]*)"`).exec(tag)?.[1] ?? null;
-  const eager = imgs.filter((t) => attr(t, "loading") === "eager");
-  if (imgs.length && eager.length !== 1) out.push(`hero: ${eager.length} eager images, want exactly 1`);
-  if (imgs.length && attr(imgs[0], "loading") !== "eager") out.push("hero: the first image is not the eager one");
-  if (eager.length === 1 && attr(eager[0], "fetchpriority") !== "high") out.push('hero: the eager image lacks fetchpriority="high"');
-  for (const t of imgs) {
+  // AD-27: no image stands in for a story. Portraits live in "Your representatives".
+  for (const t of noScript(outside).matchAll(/<img\b[^>]*>/g)) {
+    out.push(`homepage: image ${attr(t[0], "src")} outside "Your representatives"`);
+  }
+  for (const m of noScript(reps).matchAll(/<img\b[^>]*>/g)) {
+    const t = m[0];
     const src = attr(t, "src");
-    if (!src || !allowed.has(src)) out.push(`hero: image ${src} has no manifest entry`);
-    if (!attr(t, "width") || !attr(t, "height")) out.push(`hero: image ${src} has no width/height`);
-    if (!attr(t, "alt")) out.push(`hero: image ${src} has no alt text`);
-    const l = attr(t, "loading");
-    if (l !== "eager" && l !== "lazy") out.push(`hero: image ${src} has no loading attribute`);
+    if (!src || !allowed.has(src)) out.push(`your representatives: image ${src} has no portrait-manifest entry`);
+    if (!attr(t, "width") || !attr(t, "height")) out.push(`your representatives: image ${src} has no width/height`);
+    if (!attr(t, "alt")) out.push(`your representatives: image ${src} has no alt text`);
+    if (attr(t, "loading") !== "lazy") out.push(`your representatives: image ${src} is not loading="lazy"`);
   }
 
-  const slides = hero.split(/<article\b/).slice(1);
-  if (!slides.length && !/class="hero-none"/.test(hero)) out.push("hero: no slides and no empty-state line");
-  slides.forEach((s, i) => {
-    const src = /<a[^>]*href="(https:\/\/[^"]+)"[^>]*data-official-source/.exec(s)?.[1]
-      ?? /<a[^>]*data-official-source[^>]*href="(https:\/\/[^"]+)"/.exec(s)?.[1];
-    if (!src || !/^https:\/\/([a-z0-9-]+\.)*(congress|house|senate)\.gov\//.test(src)) out.push(`hero slide ${i + 1}: no official source link`);
-    if (/<img\b/.test(s)) {
-      if (!/class="hero-credit"/.test(s)) out.push(`hero slide ${i + 1}: image without a credit line`);
-      if (!/Public domain|licen[cs]e/i.test(s)) out.push(`hero slide ${i + 1}: image without its licence`);
-    }
+  // The dated empty line stands in for the stories, and only then.
+  const empty = /\sdata-front-empty(?=[\s=>])/.test(main);
+  if (!units.length && !empty) out.push("homepage: no story unit and no empty-state line");
+  if (units.length && empty) out.push("homepage: the empty-state line is shown beside story units");
+
+  units.forEach((u, i) => {
+    const id = attr(u.slice(0, u.indexOf(">") + 1), "data-story-id") ?? `unit ${i + 1}`;
+    const links = [...u.matchAll(/<a\b[^>]*>/g)].map((m) => m[0])
+      .filter((t) => has(t, "data-record") || has(t, "data-official-source"));
+    if (links.length !== 1) { out.push(`story ${id}: ${links.length} record links, want exactly 1`); return; }
+    const t = links[0];
+    const href = attr(t, "href") ?? "";
+    if (has(t, "data-record") && has(t, "data-official-source")) out.push(`story ${id}: one link marked both ways`);
+    else if (has(t, "data-record")) {
+      if (!/^\/(v|b)\/[^/"?#]+$/.test(href)) out.push(`story ${id}: record link ${href} is not a /v/ or /b/ page`);
+      else if (!built(href)) out.push(`story ${id}: record link ${href} is not a built page`);
+    } else if (!OFFICIAL_HOST.test(href)) out.push(`story ${id}: ${href} is not an official source link`);
   });
   return out;
 }
@@ -141,15 +173,33 @@ export function heroProblems(html, { allowed }) {
   caught.push(landscapeProblems(good, { exists: () => false, hashOf: () => "" }).length > 0);
   caught.push(landscapeProblems(good, { exists: () => true, hashOf: () => "b".repeat(64) }).length > 0);
   caught.push(portraitSetProblems({ source_project: "x" }).length > 0);
-  const slide = (img) => `<section class="hero"><article>${img}<a href="https://www.congress.gov/bill/1" data-official-source>s</a><span class="hero-credit">Public domain</span></article></section>`;
-  const allowed = new Set(["/photos/450/A.jpg"]);
-  caught.push(heroProblems(slide('<img src="/photos/450/A.jpg" width="1" height="1" alt="a" loading="eager" fetchpriority="high">'), { allowed }).length === 0);
-  caught.push(heroProblems(slide('<img src="/stock.jpg" width="1" height="1" alt="a" loading="eager" fetchpriority="high">'), { allowed }).length > 0);
-  caught.push(heroProblems(slide('<img src="/photos/450/A.jpg" width="1" height="1" alt="a" loading="lazy">'), { allowed }).length > 0);
-  caught.push(heroProblems(slide('<img src="/photos/450/A.jpg" width="1" height="1" alt="" loading="eager" fetchpriority="high">'), { allowed }).length > 0);
-  caught.push(heroProblems('<section class="hero"><article><a href="/b/x">x</a></article></section>', { allowed }).length > 0);
-  caught.push(heroProblems('<section data-home-section="A">LIVE</section><section class="hero"><p class="hero-none">x</p></section>', { allowed }).length > 0);
-  caught.push(heroProblems('<section class="hero" data-dev-fixture><p class="hero-none">x</p></section>', { allowed }).length > 0);
+  // The front page: a lead with one unit, then "Your representatives" with `reps` in it.
+  const unit = (link, extra = "") => `<article class="su" data-story data-story-id="2026-12-17--b-x">${extra}<h2>${link}</h2></article>`;
+  const front = (lead, reps = "") => `<main><div data-home><section id="top" data-home-section="lead">${lead}</section><section id="your-representatives" data-home-section="F" data-reps>${reps}</section></div></main>`;
+  const record = '<a href="/v/h-1" data-record data-story-headline>x</a>';
+  const official = '<a href="https://www.congress.gov/bill/1" rel="nofollow" data-official-source data-story-headline>x</a>';
+  const portrait = '<img src="/photos/450/A.jpg" width="1" height="1" alt="a" loading="lazy">';
+  const deps = { allowed: new Set(["/photos/450/A.jpg"]), built: (href) => href === "/v/h-1" };
+  const bad = (html) => frontProblems(html, deps).length > 0;
+  caught.push(!bad(front(unit(record))));
+  caught.push(!bad(front(unit(official), portrait)));
+  caught.push(!bad(front("<p data-front-empty>x</p>")));
+  caught.push(bad(front(unit(record, portrait))));                                  // an image in a story unit
+  caught.push(bad(front(unit(record), '<img src="/stock.jpg" width="1" height="1" alt="a" loading="lazy">')));
+  caught.push(bad(front(unit(record), '<img src="/photos/450/A.jpg" width="1" height="1" alt="a" loading="eager">')));
+  caught.push(bad(front(unit(record), '<img src="/photos/450/A.jpg" width="1" height="1" alt="" loading="lazy">')));
+  caught.push(bad(front(unit(record), '<img src="/photos/450/A.jpg" alt="a" loading="lazy">')));
+  caught.push(bad(front(unit("<a href=\"/b/x\">x</a>"))));                           // no record link
+  caught.push(bad(front(unit(record + official))));                                 // two record links
+  caught.push(bad(front(unit('<a href="/v/h-2" data-record>x</a>'))));               // a page that is not built
+  caught.push(bad(front(unit('<a href="/congress" data-record>x</a>'))));            // not a /v/ or /b/ page
+  caught.push(bad(front(unit('<a href="https://example.com/x" data-official-source>x</a>'))));
+  caught.push(bad(front("")));                                                      // neither a story nor the empty line
+  caught.push(bad(front(unit(record) + "<p data-front-empty>x</p>")));              // both
+  caught.push(bad(front(unit(record) + "<p>LIVE</p>")));
+  caught.push(bad(front(unit(record), "<p>The House is in session</p>")));
+  caught.push(bad(front(unit(record)).replace("data-home>", "data-home data-dev-fixture>")));
+  caught.push(bad("<body><p>no main</p></body>"));
   const missed = caught.filter((c) => !c).length;
   if (missed) problems.push(`self-test: ${missed} of ${caught.length} cases not handled as expected`);
   var selfTest = `${caught.length - missed} of ${caught.length}`;
@@ -203,17 +253,20 @@ for (const f of files450) {
 
 // ---- 4-6: the built homepage -------------------------------------------------------
 const index = path.join(DIST, "index.html");
-let heroImgs = 0;
-let slides = 0;
+let frontImgs = 0;
+let units = 0;
 if (!fs.existsSync(index)) problems.push("dist/index.html: not built (run npm run build first)");
 else {
   const html = fs.readFileSync(index, "utf-8");
-  const allowed = new Set([...images.map((e) => e.file), ...Object.values(portraits).map((e) => e.file)]);
-  problems.push(...heroProblems(html, { allowed }));
-  const start = html.indexOf('<section class="hero"');
-  const hero = start < 0 ? "" : html.slice(start, html.indexOf("</section>", start));
-  heroImgs = (hero.match(/<img\b/g) ?? []).length;
-  slides = (hero.match(/<article\b/g) ?? []).length;
+  // "Your representatives" may show official portraits only: the portrait manifest.
+  const allowed = new Set(Object.values(portraits).map((e) => e.file));
+  // A /v/<roll> or /b/<bill> page is built as a folder with its index.html.
+  const built = (href) => fs.existsSync(path.join(DIST, href.replace(/^\//, ""), "index.html"))
+    || fs.existsSync(path.join(DIST, `${href.replace(/^\//, "")}.html`));
+  problems.push(...frontProblems(html, { allowed, built }));
+  const parts = frontParts(html);
+  frontImgs = (parts.reps.replace(/<script[\s\S]*?<\/script>/g, "").match(/<img\b/g) ?? []).length;
+  units = parts.units.length;
 }
 
 if (problems.length) {
@@ -224,6 +277,6 @@ if (problems.length) {
 console.log(
   `test:media OK: ${images.length} landscape photograph(s) and ${mediaFiles.length} file(s) under public/media; ` +
   `${Object.keys(portraits).length} portrait(s) in data/media/portraits.json match ${files450.length} file(s) in public/photos/450 by size and hash; ` +
-  `homepage hero: ${slides} slide(s), ${heroImgs} image(s), each from a manifest with credit and licence, one eager; ` +
-  `every slide links its official record; self-test caught ${selfTest}.`,
+  `homepage: ${units} story unit(s), none with an image; ${frontImgs} image(s) in "Your representatives", each from the portrait manifest; ` +
+  `every story unit has one record link (a built page or the official source); self-test caught ${selfTest}.`,
 );

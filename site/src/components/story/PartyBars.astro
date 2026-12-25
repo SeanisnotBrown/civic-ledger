@@ -1,0 +1,26 @@
+---
+// Party bars (IMPLEMENTATIONv5.md §4.3, §4.4; direction S-2). One row per party: its
+// short name, a bar, and "41% yes". The fill is the party colour (party identification,
+// the allowed use in v4 §4.3) on a neutral track; the printed words carry the meaning,
+// never the colour alone. The exact counts are in each row's title and in its text for
+// assistive technology, and on the vote page.
+//
+// data-party-bar / data-pct / data-yea / data-nay are read by scripts/check-vote-share.mjs,
+// which recomputes every figure from the roll call's own party totals.
+import { PARTY_SHORT, partyBarTitle, type PartyShare } from "../../lib/v5/party";
+
+interface Props { bars: PartyShare[] }
+const { bars } = Astro.props;
+---
+{bars.length > 0 && (
+  <div class="su-bars" data-party-bars>
+    {bars.map((b) => (
+      <p class:list={["su-bar", `su-bar-${b.party}`]} data-party-bar={b.party} data-pct={b.pct} data-yea={b.yea} data-nay={b.nay} title={partyBarTitle(b)}>
+        <span class="su-bar-party">{PARTY_SHORT[b.party]}</span>
+        <span class="su-bar-track" aria-hidden="true"><span class="su-bar-fill" style={`width:${b.pct}%`}></span></span>
+        <span class="su-bar-pct tabular-nums">{b.pct}% yes</span>
+        <span class="sr-only">{partyBarTitle(b)}</span>
+      </p>
+    ))}
+  </div>
+)}

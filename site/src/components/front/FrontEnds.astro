@@ -1,0 +1,29 @@
+---
+// The two one-line blocks at the edges of the front page's stories (IMPLEMENTATIONv5.md
+// §4.1 blocks 1 and 5).
+//
+//   which="notice"  the Senate outage line, above the lead, only while
+//                   data/quality/senate-outage.json exists (AD-14). It is the homepage's
+//                   second copy of that line (the footer has the other): the status
+//                   strip carried it until V5, and scripts/check-senate-notice.mjs still
+//                   expects two.
+//   which="rest"    "Everything else on the record, <dates>: N items", one link to
+//                   /congress (direction L-4). Printed with the dates the count covers,
+//                   never "this week" (AD-7).
+import { getSenateOutage } from "../../lib/data";
+import { senateOutageLine } from "../../lib/display";
+import { frontPage, restLine } from "../../lib/v5/front";
+
+interface Props { which: "notice" | "rest" }
+const { which } = Astro.props;
+const outage = which === "notice" ? getSenateOutage() : null;
+const front = which === "rest" ? frontPage() : null;
+---
+{which === "notice" && outage && (
+  <p class="fr-notice" data-front-notice>{senateOutageLine(outage)}</p>
+)}
+{which === "rest" && front && front.rest > 0 && (
+  <p class="fr-rest" data-home-section="rest">
+    <a href="/congress" data-count={front.rest}>{restLine(front.from, front.to, front.rest)}</a>
+  </p>
+)}

@@ -12,6 +12,7 @@ import {
   OFFICIAL_LINKS, STALE_HOURS, convenedLine, easternDate, getSchedule, isStale, readLabel, shortDate,
   views,
 } from "../../lib/v4/schedule";
+import { recordDate } from "../../lib/v4/feed";
 
 interface Props {
   /** Prefix for element ids, so two instances never collide. */
@@ -22,10 +23,20 @@ interface Props {
   moreHref?: string;
   /** Heading level of each view's title; each chamber's name is one level below. */
   headingLevel?: 2 | 3;
+  /** The front page's band (V5, IMPLEMENTATIONv5.md §4.5; K-5, L-3): one view, the week
+   *  the record's latest day falls in, so no date tabs; no sentence under the heading;
+   *  no floor log; the stale line in one sentence. Every item still prints its own read
+   *  date and source, and the full page (/congress/upcoming) keeps every view. */
+  band?: boolean;
 }
-const { idPrefix, limit, moreHref, headingLevel = 3 } = Astro.props;
+const { idPrefix, limit, moreHref, headingLevel = 3, band = false } = Astro.props;
 const schedule = getSchedule();
 const vs = schedule ? views(schedule) : [];
+// The band's one view: the week holding the newest day of the record, else the last.
+const today = recordDate();
+const shown = band
+  ? [vs.find((v) => v.kind === "week" && v.from <= today && today <= v.to) ?? vs[vs.length - 1]].filter(Boolean)
+  : vs;
 const staleAtBuild = schedule ? isStale(schedule) : false;
 const log = schedule?.house_floor_log ?? null;
 const convened = convenedLine(log);
@@ -42,17 +53,25 @@ const weekPanelId = (week: string) => `${idPrefix}-view-${vs.find((v) => v.kind 
   </div>
 ) : (
   <div class="sch" data-schedule data-schedule-fetched={schedule.fetched_at} data-stale-hours={STALE_HOURS}>
-    <p class="sch-read">
-      From the official House and Senate schedules, {readLabel(schedule.fetched_at)}.
-      Each item links to its source.
-    </p>
-    <p class="sch-stale" data-schedule-stale hidden={!staleAtBuild}>
-      These schedules were last read on {shortDate(easternDate(schedule.fetched_at))}, more
-      than {STALE_HOURS} hours ago. They may have changed since; check the source linked on
-      each item.
-    </p>
+    {!band && (
+      <p class="sch-read">
+        From the official House and Senate schedules, {readLabel(schedule.fetched_at)}.
+        Each item links to its source.
+      </p>
+    )}
+    {band ? (
+      <p class="sch-stale" data-schedule-stale hidden={!staleAtBuild}>
+        These schedules were last read on {shortDate(easternDate(schedule.fetched_at))}.
+      </p>
+    ) : (
+      <p class="sch-stale" data-schedule-stale hidden={!staleAtBuild}>
+        These schedules were last read on {shortDate(easternDate(schedule.fetched_at))}, more
+        than {STALE_HOURS} hours ago. They may have changed since; check the source linked on
+        each item.
+      </p>
+    )}
 
-    {log && (convened || log.adjourn_to_meet_text) && (
+    {!band && log && (convened || log.adjourn_to_meet_text) && (
       <figure class="sch-log" data-schedule-floor-log>
         {convened && <p class="sch-log-line">{convened}.</p>}
         {log.adjourn_to_meet_text && (
@@ -65,7 +84,7 @@ const weekPanelId = (week: string) => `${idPrefix}-view-${vs.find((v) => v.kind 
       </figure>
     )}
 
-    <div class="sch-tabs" role="tablist" aria-label="Period" data-schedule-tabs hidden>
+    {!band && <div class="sch-tabs" role="tablist" aria-label="Period" data-schedule-tabs hidden>
       {vs.map((v, i) => (
         <button
           type="button"
@@ -79,9 +98,9 @@ const weekPanelId = (week: string) => `${idPrefix}-view-${vs.find((v) => v.kind 
           data-short={v.short}
         ><span data-schedule-label>{v.label}</span></button>
       ))}
-    </div>
+    </div>}
 
-    {vs.map((v) => (
+    {shown.map((v) => (
       <section
         class="sch-view"
         id={`${idPrefix}-view-${v.key}`}
@@ -92,8 +111,8 @@ const weekPanelId = (week: string) => `${idPrefix}-view-${vs.find((v) => v.kind 
           <span data-schedule-label>{v.label}</span>
         </H>
         <div class="sch-columns">
-          <ChamberColumn schedule={schedule} view={v} chamber="house" limit={limit} moreHref={moreHref && `${moreHref}#upcoming-view-${v.key}`} weekPanelId={weekPanelId(v.week)} headingLevel={headingLevel === 2 ? 3 : 4} />
-          <ChamberColumn schedule={schedule} view={v} chamber="senate" limit={limit} moreHref={moreHref && `${moreHref}#upcoming-view-${v.key}`} weekPanelId={weekPanelId(v.week)} headingLevel={headingLevel === 2 ? 3 : 4} />
+          <ChamberColumn schedule={schedule} view={v} chamber="house" limit={limit} moreHref={moreHref && `${moreHref}#upcoming-view-${v.key}`} weekPanelId={weekPanelId(v.week)} headingLevel={headingLevel === 2 ? 3 : 4} band={band} />
+          <ChamberColumn schedule={schedule} view={v} chamber="senate" limit={limit} moreHref={moreHref && `${moreHref}#upcoming-view-${v.key}`} weekPanelId={weekPanelId(v.week)} headingLevel={headingLevel === 2 ? 3 : 4} band={band} />
         </div>
       </section>
     ))}

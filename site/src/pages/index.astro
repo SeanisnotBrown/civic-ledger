@@ -1,46 +1,55 @@
 ---
-// Homepage, V4: a daily briefing on Congress (IMPLEMENTATIONv4.md S-07, S-08; prompt §6;
-// MISSION §6 as amended 2026-12-17).
+// Homepage, V5: a news front page (owner direction 2026-12-24; MISSION §6 as amended
+// that day; docs/design/2026-12-24-news-layout-direction.md; IMPLEMENTATIONv5.md §4.1).
 //
-// This file is only the composition, in the owner's order (S-08), and no later work
-// package edits it (§7.3 WP-1). Each section is its own component, owned by one package:
+// This file is only the composition, top to bottom:
 //
-//   A  StatusStrip               masthead status            WP-3
-//   B  Hero                      rotating story hero        WP-3
-//   C  Scoreboard                Congress at a glance       WP-4
-//   D  WhatJustHappened          what just happened         WP-4
-//   E  WhatsNext                 what's next                WP-5
-//   F  YourReps                  your representatives       WP-6
-//   G  AccountabilitySpotlight   accountability spotlight   WP-11
-//   H  RecentHistory             recent history             WP-4
+//   notice     the Senate outage line, only during an outage        front/FrontEnds
+//   links      Top · Became law · Failed · Parties split · My reps   front/SectionLinks
+//   lead       the lead story and "Top stories"                      front/LeadPackage
+//   F          Your representatives: the sketch's strip, right       home/YourReps
+//              after the top stories (direction §3 item 5)
+//   latest     "Latest", the newest headlines                        front/Latest
+//   bands      Became law, Failed, Parties split, Both parties;      front/Band
+//              each only when it has a story
+//   rest       "Everything else on the record, <dates>: N items"     front/FrontEnds
+//   E          Coming up (the schedule, as its sources publish it)   home/WhatsNext
 //
-// Gone from the homepage by owner direction (OD-1): the intro and its headline (S-09;
-// kept for /methods, OQ-11), the state picker in the lead (S-10; now section F), the
-// evidence demo (S-11; components/home/EvidenceDemo.astro is left in place, unused),
-// the ranked "In Congress" band (S-12; now section D) and the 97% statistic (S-13).
+// Which story sits where is lib/v5/front.ts, by a fixed rule printed on
+// /methods#lead-stories. No intro, no mission statement, no paragraph (direction §3).
+//
+// Off this page since V5, files left in place (direction L-3): the status strip, the
+// scoreboard and the recent-history calendar (now mounted on /congress), the rotating
+// hero (home/Hero.astro), the homepage feed (home/WhatJustHappened.astro) and the
+// spotlight stub. Gone since V4 and still gone: the intro and its headline, the state
+// picker in the lead, the evidence demo, the ranked band and the 97% statistic.
 import Layout from "../components/Layout.astro";
-import StatusStrip from "../components/home/StatusStrip.astro";
-import Hero from "../components/home/Hero.astro";
-import Scoreboard from "../components/home/Scoreboard.astro";
-import WhatJustHappened from "../components/home/WhatJustHappened.astro";
+import FrontEnds from "../components/front/FrontEnds.astro";
+import SectionLinks from "../components/front/SectionLinks.astro";
+import LeadPackage from "../components/front/LeadPackage.astro";
+import Latest from "../components/front/Latest.astro";
+import Band from "../components/front/Band.astro";
 import WhatsNext from "../components/home/WhatsNext.astro";
 import YourReps from "../components/home/YourReps.astro";
-import AccountabilitySpotlight from "../components/home/AccountabilitySpotlight.astro";
-import RecentHistory from "../components/home/RecentHistory.astro";
+import { frontPage } from "../lib/v5/front";
+
+const front = frontPage();
 ---
 <Layout
   title="Civic Ledger"
   description="The record of the U.S. House and Senate: recorded votes, bills and attendance, from the official account of Congress."
 >
   <h1 class="sr-only">Civic Ledger</h1>
-  <div class="home" data-home>
-    <StatusStrip />
-    <Hero />
-    <Scoreboard />
-    <WhatJustHappened />
+  <div class="home front" data-home>
+    <FrontEnds which="notice" />
+    <SectionLinks />
+    <div class="fr-pack">
+      <LeadPackage />
+      <YourReps />
+      <Latest />
+    </div>
+    {front.bands.map((b) => <Band band={b} />)}
+    <FrontEnds which="rest" />
     <WhatsNext />
-    <YourReps />
-    <AccountabilitySpotlight />
-    <RecentHistory />
   </div>
 </Layout>

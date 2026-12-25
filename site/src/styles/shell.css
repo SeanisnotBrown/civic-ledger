@@ -350,15 +350,15 @@
       gap: 10px;
     }
     /* The one action the header carries (S-10): filled, so it reads as the way in. */
+    /* V5 K-3: the masthead is one slim band of wordmark and navigation. The reps
+       action is an outlined control, not a filled button that outshouts the lead. */
     .shell-reps {
-      background: var(--on-navy-accent);
-      color: var(--navy);
+      border: 1px solid var(--on-navy-2);
+      color: var(--on-navy);
     }
     .shell-reps:hover {
-      background: var(--on-navy);
-    }
-    .shell-reps .shell-reps-icon {
-      color: var(--navy);
+      background: var(--navy-2);
+      border-color: var(--on-navy);
     }
     .shell-reps-text {
       position: static;

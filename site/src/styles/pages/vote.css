@@ -40,7 +40,7 @@
   .rp-t3 { margin: var(--space-1) 0 0; max-width: var(--measure); font-size: var(--text-body); color: var(--ink); }
 
   .rp-sec { margin-top: var(--space-7); }
-  .rp-h2 { margin: 0; border-top: 2px solid var(--ink); padding-top: var(--space-3); font: 600 var(--text-section) / var(--lh-section) var(--font-serif); letter-spacing: -0.01em; color: var(--ink); }
+  .rp-h2 { margin: 0; border-top: 2px solid var(--ink); padding-top: var(--space-3); font: 700 var(--text-section) / var(--lh-section) var(--font-sans); letter-spacing: -0.01em; color: var(--ink); }
   .rp-h2-n { font: 400 var(--text-small) / 1 var(--font-sans); color: var(--ink-2); }
   .rp-h3 { margin: 0; font: 600 var(--text-label) / 16px var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); }
   .rp-p { max-width: var(--measure); font-size: 15px; line-height: 1.6; color: var(--ink-2); }

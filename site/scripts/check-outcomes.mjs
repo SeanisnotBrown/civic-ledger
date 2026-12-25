@@ -10,9 +10,10 @@
 //      failed with majority support, procedural, cloture, Present, Not Voting, voice
 //      votes, unanimous consent and different denominators, each on a real roll call
 //      or bill action named below, with the outcome and T-2 / T-3 text it must get.
-//   4. The built site: no "winning side" wording on any page; every roll-call line on
-//      the activity lists prints the roll's own tally, and a threshold sentence only
-//      when the roll carries `requirement`.
+//   4. The built site: no "winning side" wording on any page; every story unit on the
+//      front page (V5) prints its roll call's own Yes and No, the chamber's recorded
+//      result, a threshold sentence only when the roll carries `requirement`, and the
+//      "Needed:" marker exactly when the record states two-thirds or three-fifths.
 //
 // Run after `npm run build`: npm run test:outcomes
 import { existsSync, readFileSync, readdirSync } from "node:fs";
@@ -167,6 +168,68 @@ for (const [label, billId, date, month] of NO_ROLL) {
 let htmlFiles = 0;
 let marginLines = 0;
 let thresholdLines = 0;
+let frontUnits = 0;
+let frontPlates = 0;
+let frontThresholds = 0;
+let frontMarkers = 0;
+
+/** An attribute's value on an opening tag, or null. */
+const attr = (tag, n) => (new RegExp(`\\s${n}="([^"]*)"`).exec(tag) ?? [])[1] ?? null;
+/** True when an opening tag carries the attribute, with or without a value. */
+const hasAttr = (tag, n) => new RegExp(`\\s${n}(?=[\\s=>/])`).test(tag);
+const ENTITY = { "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#39;": "'" };
+/** The text the pattern's first group captures (any tags inside it dropped, entities
+ *  decoded, spaces collapsed), or null when the pattern is not there. */
+const textOf = (html, re) => {
+  const m = re.exec(html);
+  if (!m) return null;
+  return m[1].replace(/<[^>]+>/g, "").replace(/&(amp|lt|gt|quot|#39);/g, (e) => ENTITY[e]).replace(/\s+/g, " ").trim();
+};
+
+// What a vote needed, for the "Needed:" marker: the rule of src/lib/v5/front.ts
+// requirementOf(), restated here because that module cannot be loaded by Node (its
+// imports carry no file extension). First the roll call's own `requirement` when it is
+// two-thirds or three-fifths. When the roll call carries none at all, the bill's own
+// action line for this roll call (tied by the record's rollcall_id, never by matching
+// numbers) when that line says "(2/3 required)" or "(3/5 required)".
+const STATED_REQUIREMENT = /\((2\/3|3\/5) required\)/;
+const billCache = new Map();
+const readBill = (id) => {
+  if (!billCache.has(id)) {
+    const p = join(dataDir, "bills", `${id}.json`);
+    billCache.set(id, existsSync(p) ? JSON.parse(readFileSync(p, "utf8")) : null);
+  }
+  return billCache.get(id);
+};
+function requirementOf(rc) {
+  const own = rc.requirement ?? null;
+  if (own === "2/3" || own === "3/5") return own;
+  if (own) return null; // the record says something else ("1/2"): no marker
+  const bill = rc.bill_id ? readBill(rc.bill_id) : null;
+  for (const a of bill?.actions ?? []) {
+    if (a.rollcall_id !== rc.id) continue;
+    const m = STATED_REQUIREMENT.exec(a.text ?? "");
+    if (m) return m[1];
+  }
+  return null;
+}
+
+// Does the record hold a became-law or veto line for this bill on this day? The same
+// two tests src/lib/v4/feed.ts actionClass() applies, on data/events/<month>.json.
+const eventsCache = new Map();
+function billActionOn(billId, day, kind) {
+  if (!billId || !/^\d{4}-\d{2}-\d{2}$/.test(day ?? "")) return false;
+  const month = day.slice(0, 7);
+  if (!eventsCache.has(month)) {
+    const p = join(dataDir, "events", `${month}.json`);
+    eventsCache.set(month, existsSync(p) ? JSON.parse(readFileSync(p, "utf8")).events : []);
+  }
+  return eventsCache.get(month).some((e) => e.bill_id === billId && e.date === day && (
+    kind === "became_law"
+      ? e.type === "BecameLaw" || /^Became Public Law/i.test(e.text ?? "")
+      : /^Vetoed by President/i.test(e.text ?? "")));
+}
+
 if (!existsSync(distDir)) {
   fail("dist/ missing -- run npm run build first");
 } else {
@@ -182,6 +245,109 @@ if (!existsSync(distDir)) {
   };
   walk(distDir);
 
+  // The front page (V5, IMPLEMENTATIONv5.md §2.4 G-04, §4.4): every story unit. A unit
+  // is <article ... data-story ... data-story-id="..."> to </article>; its numbers sit
+  // on [data-plate]. For each unit that shows a roll call (data-roll):
+  //   - data-yea / data-nay and the printed numerals are that roll's totals;
+  //   - the outcome label is the chamber's recorded result (rollOutcome), or, for a law
+  //     or a veto (data-outcome-source="bill"), the bill's own action that day;
+  //   - the threshold sentence is thresholdSentence(rc), under the agreement rule the
+  //     old activity rows had (a passage or failure story only when the recorded
+  //     direction agrees), and never beside a law or a veto;
+  //   - the "Needed:" marker is there exactly when the record states two-thirds or
+  //     three-fifths (requirementOf below).
+  // A unit with no roll call has no numerals, no threshold and no marker, and says so.
+  {
+    const page = "index.html";
+    const p = join(distDir, page);
+    if (existsSync(p)) {
+      const html = readFileSync(p, "utf8").replace(/\s+/g, " ");
+      for (const chunk of html.split(/(?=<article\b)/)) {
+        if (!chunk.startsWith("<article")) continue;
+        const open = chunk.slice(0, chunk.indexOf(">") + 1);
+        if (!hasAttr(open, "data-story") || attr(open, "data-story-id") === null) continue;
+        const end = chunk.indexOf("</article>");
+        const unit = end < 0 ? chunk : chunk.slice(0, end);
+        const id = attr(open, "data-story-id");
+        const kind = attr(open, "data-story-kind");
+        const day = attr(open, "data-date");
+        const rollId = attr(open, "data-roll");
+        const where = `dist/${page}: story ${id}`;
+        frontUnits++;
+
+        const plate = (unit.match(/<div\b[^>]*\sdata-plate(?=[\s=>])[^>]*>/) ?? [])[0] ?? null;
+        if (!plate) { fail(`${where} has no plate`); continue; }
+        const source = attr(plate, "data-outcome-source");
+        const label = textOf(unit, /<span class="ui-outcome-label"[^>]*>([^<]*)<\/span>/);
+        const yeaText = textOf(unit, /<span\b[^>]*\sdata-plate-yea(?=[\s=>])[^>]*>([^<]*)<\/span>/);
+        const nayText = textOf(unit, /<span\b[^>]*\sdata-plate-nay(?=[\s=>])[^>]*>([^<]*)<\/span>/);
+        const shown = textOf(unit, /<p\b[^>]*\sdata-threshold(?=[\s=>])[^>]*>([\s\S]*?)<\/p>/);
+        const marker = textOf(unit, /<p\b[^>]*\sdata-requirement(?=[\s=>])[^>]*>([\s\S]*?)<\/p>/);
+        const noRoll = /\sdata-no-roll(?=[\s=>])/.test(unit);
+
+        if (source !== "roll" && source !== "bill") fail(`${where}: data-outcome-source "${source}"`);
+        if (source === "bill") {
+          // A law or a veto: the label is the bill's own action, and the record holds
+          // that action line for this bill on this day.
+          const want = { became_law: "Became law", vetoed: "Vetoed" }[kind] ?? null;
+          if (want === null) fail(`${where}: a "${kind}" story takes its label from the bill`);
+          else if (label !== want) fail(`${where}: label "${label}", expected "${want}"`);
+          const billId = (/^\d{4}-\d{2}-\d{2}--b-(.+)$/.exec(id ?? "") ?? [])[1] ?? null;
+          if (want !== null && !billActionOn(billId, day, kind)) {
+            fail(`${where}: no ${kind === "became_law" ? "became-law" : "veto"} line for ${billId} on ${day} in data/events/`);
+          }
+        }
+
+        if (!rollId) {
+          if (source !== "bill") fail(`${where}: no roll call, but the label is a roll call's`);
+          if (attr(plate, "data-yea") !== null || attr(plate, "data-nay") !== null || yeaText !== null || nayText !== null) {
+            fail(`${where}: numerals with no roll call`);
+          }
+          if (!noRoll) fail(`${where}: no roll call and no "no recorded vote" line`);
+          if (shown !== null) fail(`${where}: a threshold sentence with no roll call`);
+          if (marker !== null) fail(`${where}: a requirement marker with no roll call`);
+          continue;
+        }
+        const rc = rolls.get(rollId);
+        if (!rc) { fail(`${where}: shows ${rollId}, not in data/votes/`); continue; }
+        frontPlates++;
+        if (noRoll) fail(`${where}: shows ${rollId} and says there is no roll call`);
+        const yea = String(Number(rc.totals?.yea ?? 0));
+        const nay = String(Number(rc.totals?.nay ?? 0));
+        if (attr(plate, "data-yea") !== yea || attr(plate, "data-nay") !== nay) {
+          fail(`${where}: plate ${attr(plate, "data-yea")}-${attr(plate, "data-nay")}, ${rollId} is ${yea}-${nay}`);
+        }
+        if (yeaText !== yea || nayText !== nay) fail(`${where}: prints ${yeaText}-${nayText}, ${rollId} is ${yea}-${nay}`);
+
+        if (source === "roll") {
+          const want = rollOutcome(rc)?.label ?? null;
+          if (want === null || label !== want) fail(`${where}: label "${label}", ${rollId} recorded "${rc.result}"`);
+        }
+
+        let wantThreshold = null;
+        if (source === "roll") {
+          const dir = resultDirection(rc.result);
+          const agrees = kind === "roll_passed" ? dir === "carried" : kind === "roll_failed" ? dir === "not_carried" : true;
+          if (agrees) wantThreshold = thresholdSentence(rc);
+        }
+        if (shown !== wantThreshold) fail(`${where}: ${rollId} threshold ${JSON.stringify(shown)}, expected ${JSON.stringify(wantThreshold)}`);
+        if (shown) frontThresholds++;
+
+        // Printed only where it explains the result: a roll-call story whose vote did
+        // not carry although more voted Yes than No.
+        const fellShort = source === "roll" && resultDirection(rc.result) === "not_carried"
+          && Number(rc.totals?.yea ?? 0) > Number(rc.totals?.nay ?? 0);
+        const req = fellShort ? requirementOf(rc) : null;
+        const wantMarker = req ? `Needed: ${REQUIREMENT_WORDS[req]}` : null;
+        if (marker !== wantMarker) fail(`${where}: ${rollId} requirement marker ${JSON.stringify(marker)}, expected ${JSON.stringify(wantMarker)}`);
+        if (marker) frontMarkers++;
+      }
+    }
+  }
+
+  // The old activity rows (<li class="cl-act">). No page emits such a row, so this scan
+  // checks nothing today. It is kept as it was: /congress still renders the V4 feed
+  // stories in V5-WP1, and V5-WP2 retargets this scan to the story rows of /congress.
   for (const page of ["index.html", join("congress", "index.html")]) {
     const p = join(distDir, page);
     if (!existsSync(p)) continue;
@@ -213,7 +379,8 @@ console.log(
   `test:outcomes: ${distinct.size} distinct results, all mapped${unused.length ? ` (${unused.length} table row(s) unused: ${unused.join(", ")})` : ""}; ` +
   `${rolls.size} roll calls, ${notCarriedMoreYeas} not carried with more Yeas than Nays, none marked passed; ` +
   `${filled} carry the requirement source; ${CASES.length + NO_ROLL.length} regression cases; ` +
-  `${htmlFiles} built pages without "winning side"; ${marginLines} roll-call lines, ${thresholdLines} with a threshold sentence`,
+  `${htmlFiles} built pages without "winning side"; ${marginLines} roll-call lines, ${thresholdLines} with a threshold sentence; ` +
+  `front page: ${frontUnits} story unit(s), ${frontPlates} with a roll call's tally, ${frontThresholds} with a threshold sentence, ${frontMarkers} with a requirement marker`,
 );
 if (failures) {
   console.log(`\n${failures} failure(s).`);

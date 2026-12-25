@@ -68,7 +68,6 @@ const ACTIVE: [string, string][] = [
   [PAGES.find((p) => p.startsWith("/v/"))!, "Votes & Bills"],
   ["/topics", "Votes & Bills"],
   ["/votes", "Votes & Bills"],
-  ["/accountability", "Accountability"],
   ["/search", "Search"],
 ];
 for (const [url, label] of ACTIVE) {
@@ -80,23 +79,37 @@ for (const [url, label] of ACTIVE) {
     await expect(current).toHaveText(label);
   });
 }
-// Reference pages belong to no section: nothing is lit.
-for (const url of ["/methods", "/corrections", "/privacy"]) {
+// Reference pages belong to no section: nothing is lit. V5 (L-6): Accountability left
+// the primary navigation until that page has content, so its page lights nothing either
+// (it lit "Accountability" until 2026-12-24). The route and its footer link stay.
+for (const url of ["/methods", "/corrections", "/privacy", "/accountability"]) {
   test(`nav lights nothing on ${url}`, async ({ page }) => {
     await page.goto(url);
     await expect(page.locator('.shell-wide a[aria-current="page"]')).toHaveCount(0);
   });
 }
 
-// The six primary destinations (S-14) resolve to built pages.
+// The five primary destinations (S-14, less Accountability: V5 L-6) resolve to built pages.
 test("every primary destination resolves", async ({ page }) => {
   await page.goto("/");
   const hrefs = await page.locator(".shell-wide > li > a").evaluateAll((els) => els.map((e) => e.getAttribute("href")));
-  expect(hrefs).toEqual(["/", "/congress", "/federal", "/votes", "/accountability", "/search"]);
+  expect(hrefs).toEqual(["/", "/congress", "/federal", "/votes", "/search"]);
   for (const href of hrefs) {
     const res = await page.goto(href!);
     expect(res?.status(), `${href} status`).toBe(200);
   }
+});
+
+// Accountability is still a built page, reached from the footer's "Sections" list.
+test("the footer links Accountability, and it resolves", async ({ page }) => {
+  await page.goto("/");
+  const link = page.locator('.shell-footer-nav a[href="/accountability"]');
+  await expect(link).toHaveCount(1);
+  await expect(link).toHaveText("Accountability");
+  // It is gone from the header.
+  await expect(page.locator('.shell-wide a[href="/accountability"]')).toHaveCount(0);
+  const res = await page.goto("/accountability");
+  expect(res?.status(), "/accountability status").toBe(200);
 });
 
 // The phone menu is a native disclosure: it opens, and its links exist with JavaScript off.
@@ -105,15 +118,19 @@ test("phone menu opens and lists the primary destinations", async ({ page }) => 
   await page.goto("/");
   await page.locator(".shell-menu > summary").click();
   const primary = page.locator(".shell-drop-primary a");
-  await expect(primary).toHaveText(["Today", "Congress", "Politicians", "Votes & Bills", "Accountability", "Search"]);
+  await expect(primary).toHaveText(["Today", "Congress", "Politicians", "Votes & Bills", "Search"]);
   // The header's one action (S-10) and the secondary links (S-14) are in the menu too.
+  // "How these stories are chosen" moved here from the homepage's lead (V5 L-3).
   await expect(page.locator(".shell-drop-reps a")).toHaveText("Find my representatives");
-  await expect(page.locator(".shell-drop-secondary a")).toHaveText(["Methodology", "Data sources", "Corrections", "Privacy", "Activity feed (Atom)"]);
+  await expect(page.locator(".shell-drop-secondary a")).toHaveText(
+    ["Methodology", "Data sources", "How these stories are chosen", "Corrections", "Privacy", "Activity feed (Atom)"]);
+  await expect(page.locator(".shell-drop-secondary a", { hasText: "How these stories are chosen" })).toHaveAttribute("href", "/methods#lead-stories");
 });
 
 // V4 shell (§4.6): the phone bottom navigation shows under 768 px only, the page reserves
 // its height so nothing sits under it, and every homepage section that renders fits the
-// viewport (the sections are WP-1 stubs today; each package's section joins as it lands).
+// viewport (V5: the lead package, the bands, the closing line, Coming up and Your
+// representatives all carry data-home-section).
 for (const w of WIDTHS) {
   test(`bottom navigation and homepage sections at ${w}px`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: 900 });

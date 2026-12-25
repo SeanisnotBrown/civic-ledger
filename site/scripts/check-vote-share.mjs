@@ -15,13 +15,17 @@
 //   2. The built pages (dist/index.html, dist/congress/index.html): every share
 //      sentence matches its roll's prevailing side and agrees with the row's own
 //      Passed/Failed label, and no row without a roll call (voice vote, unanimous
-//      consent) carries a share.
+//      consent) carries a share. On the front page (V5) the shares a story unit prints
+//      are its party bars: each equals that party's Yes out of its Yes and No on the
+//      unit's roll call, the party tag equals the two party majorities compared, and
+//      no unit prints a share of the whole chamber.
 //
 // Run after `npm run build`: npm run test:vote-share
 import { existsSync, readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { prevailingShare, resolvesMeasure } from "../src/lib/motions.ts";
+import { partyBarLabel, partyShare, partyTag } from "../src/lib/v5/party.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const votesDir = join(here, "..", "..", "data", "votes");
@@ -107,10 +111,93 @@ const SHARE = /([0-9.]+)% of the yea\/nay votes cast were on the winning side[^<
 const PAGES = ["index.html", join("congress", "index.html")];
 let sentences = 0;
 let rowsChecked = 0;
+let frontUnits = 0;
+let frontBars = 0;
+let frontTags = 0;
+const attr = (tag, n) => (new RegExp(`\\s${n}="([^"]*)"`).exec(tag) ?? [])[1] ?? null;
+const hasAttr = (tag, n) => new RegExp(`\\s${n}(?=[\\s=>/])`).test(tag);
+const plain = (s) => s.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+
+// The front page (V5, IMPLEMENTATIONv5.md §2.4 G-05, §4.3): every story unit, from
+// <article ... data-story ... data-story-id="..."> to </article>. The share sentence
+// this gate was written for is gone from the page; what a unit prints about shares now
+// is one bar per party, and each is held to the roll call's own per-party totals:
+//   - a bar for Democrats and one for Republicans, each only when that party cast a
+//     Yes or a No; its data-pct, data-yea, data-nay and printed label are partyShare()
+//     (src/lib/v5/party.ts) recomputed from data/votes/<roll>.json;
+//   - the tag ("Both parties", "Parties split") is partyTag() of the same roll call,
+//     and is absent when that is null;
+//   - no unit prints a share of the whole chamber: outside its party bars a unit
+//     holds no percent at all. (A unit that carries AI-written text, data-ai-text, is
+//     held only to the old sentence's absence there: an AI summary may quote a percent
+//     from a bill, and v4 §6 has its own guards for that text.)
+function checkFrontUnits(page, html) {
+  for (const chunk of html.split(/(?=<article\b)/)) {
+    if (!chunk.startsWith("<article")) continue;
+    const open = chunk.slice(0, chunk.indexOf(">") + 1);
+    if (!hasAttr(open, "data-story") || attr(open, "data-story-id") === null) continue;
+    const end = chunk.indexOf("</article>");
+    const unit = end < 0 ? chunk : chunk.slice(0, end);
+    const id = attr(open, "data-story-id");
+    const rollId = attr(open, "data-roll");
+    const where = `dist/${page}: story ${id}`;
+    frontUnits++;
+
+    const bars = [...unit.matchAll(/<p\b[^>]*\sdata-party-bar="([^"]*)"[^>]*>([\s\S]*?)<\/p>/g)].map((m) => ({
+      tag: m[0].slice(0, m[0].indexOf(">") + 1),
+      party: m[1],
+      name: plain((m[2].match(/<span class="su-bar-party"[^>]*>([\s\S]*?)<\/span>/) ?? [])[1] ?? ""),
+      pct: plain((m[2].match(/<span class="su-bar-pct[^"]*"[^>]*>([\s\S]*?)<\/span>/) ?? [])[1] ?? ""),
+    }));
+    const tags = [...unit.matchAll(/\sdata-party-tag="([^"]*)"/g)].map((m) => m[1]);
+
+    const rest = unit.replace(/<p\b[^>]*\sdata-party-bar="[^"]*"[^>]*>[\s\S]*?<\/p>/g, " ");
+    if (SHARE.test(unit) || /% of the (yea\/nay )?votes/i.test(plain(rest))) fail(`${where} prints a share of the votes cast`);
+    else if (!/\sdata-ai-text(?=[\s=>])/.test(unit) && plain(rest).includes("%")) {
+      fail(`${where} prints a percent outside its party bars`);
+    }
+
+    if (!rollId) {
+      if (bars.length) fail(`${where}: ${bars.length} party bar(s) with no roll call`);
+      if (tags.length) fail(`${where}: a party tag with no roll call`);
+      continue;
+    }
+    const rc = roll(rollId);
+    if (!rc) { fail(`${where}: shows ${rollId}, not in data/votes/`); continue; }
+
+    const want = ["D", "R"].map((p) => partyShare(rc, p)).filter((s) => s !== null);
+    if (bars.map((b) => b.party).join(",") !== want.map((s) => s.party).join(",")) {
+      fail(`${where}: bars for [${bars.map((b) => b.party)}], ${rollId} has a Yes or No from [${want.map((s) => s.party)}]`);
+      continue;
+    }
+    bars.forEach((b, i) => {
+      const s = want[i];
+      frontBars++;
+      if (attr(b.tag, "data-pct") !== String(s.pct)) {
+        fail(`${where}: ${b.party} bar ${attr(b.tag, "data-pct")}%, ${rollId} is ${s.yea} yes to ${s.nay} no: ${s.pct}%`);
+      }
+      if (attr(b.tag, "data-yea") !== String(s.yea) || attr(b.tag, "data-nay") !== String(s.nay)) {
+        fail(`${where}: ${b.party} bar counts ${attr(b.tag, "data-yea")}-${attr(b.tag, "data-nay")}, ${rollId} has ${s.yea}-${s.nay}`);
+      }
+      if (`${b.name} ${b.pct}` !== partyBarLabel(s)) fail(`${where}: ${b.party} bar prints "${b.name} ${b.pct}", expected "${partyBarLabel(s)}"`);
+    });
+
+    const wantTag = partyTag(rc);
+    if (tags.length > 1) fail(`${where}: ${tags.length} party tags`);
+    if ((tags[0] ?? null) !== wantTag) fail(`${where}: tag ${JSON.stringify(tags[0] ?? null)}, ${rollId} gives ${JSON.stringify(wantTag)}`);
+    if (tags.length) frontTags++;
+  }
+}
+
 for (const page of PAGES) {
   const p = join(distDir, page);
   if (!existsSync(p)) { fail(`dist/${page} missing -- run npm run build first`); continue; }
   const html = readFileSync(p, "utf8").replace(/\s+/g, " ");
+  if (page === "index.html") checkFrontUnits(page, html);
+  // The old activity rows (<li class="cl-act">) and their share sentence. No page emits
+  // such a row, so this scan checks nothing today. It is kept as it was: /congress
+  // still renders the V4 feed stories in V5-WP1, and V5-WP2 retargets this scan to the
+  // story rows of /congress.
   const items = html.split(/<li class="cl-act[ "]/).slice(1);
   for (const item of items) {
     const body = item.split("</li>")[0];
@@ -137,7 +224,10 @@ for (const page of PAGES) {
     if (got.side !== want) fail(`dist/${page}: ${id} row "${label}" but the record says ${got.side} prevailed`);
   }
 }
-console.log(`vote-share: ${CASES.length} real roll calls checked; ${rowsChecked} activity rows, ${sentences} share sentences on the built pages`);
+console.log(
+  `vote-share: ${CASES.length} real roll calls checked; ${rowsChecked} activity rows, ${sentences} share sentences on the built pages; ` +
+  `front page: ${frontUnits} story unit(s), ${frontBars} party bar(s) and ${frontTags} party tag(s) match their roll calls`,
+);
 
 if (failures) {
   console.log(`\n${failures} failure(s).`);

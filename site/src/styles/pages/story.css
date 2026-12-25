@@ -1,0 +1,562 @@
+/* ===================================================================================
+   THE STORY UNIT, V5 (WP-1; components/story/). IMPLEMENTATIONv5.md §4.4, §4.7;
+   direction §3, S-1 to S-7, K-1, K-2, K-5.
+
+   One unit: the lead, and the sketch's row at two sizes. White page, ink type,
+   hairlines, square blocks; no card border, no shadow, no radius, no pill, no tint.
+   The plate is one neutral ground for every outcome. The outcome is a small mark in
+   its colour and a word in ink; red and blue are left to the party bars alone.
+   Mobile first.
+   =================================================================================== */
+@layer components {
+  .su {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    row-gap: 6px;
+    min-width: 0;
+  }
+
+  /* ---- meta line: chamber · date · tag ---- */
+  .su-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    margin: 0;
+    font: 600 var(--text-label) / 16px var(--font-sans);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .su-meta > :not(.sr-only) + :not(.sr-only)::before {
+    content: "\00B7";
+    margin: 0 6px;
+    font-weight: 400;
+    color: var(--ink-3);
+  }
+  /* The tag is a printed fact in ink, not a badge. */
+  .su-tag {
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  /* ---- headline: the unit's one link, stretched over the unit ---- */
+  .su-head {
+    margin: 0;
+    font: 700 17px / 1.22 var(--font-sans);
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    text-wrap: pretty;
+  }
+  .su-head a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .su-head a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+  @media (hover: hover) {
+    .su:hover .su-head a {
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 3px;
+    }
+  }
+  .su-head a:focus-visible {
+    outline: none;
+  }
+  .su-head a:focus-visible::after {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  /* Anything else a reader can press inside a unit sits above the stretched link. */
+  .su [data-ai-text] a,
+  .su-reps a {
+    position: relative;
+    z-index: 2;
+  }
+
+  /* ---- plate: the tally, where a news site puts its photo ---- */
+  .su-plate {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    row-gap: 3px;
+    min-width: 0;
+    background: var(--plate);
+    color: var(--ink);
+    text-align: center;
+  }
+  .su-tally {
+    margin: 0;
+    font: 700 19px / 1 var(--font-sans);
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  .su-dash {
+    margin: 0 0.03em;
+  }
+  .su-outcome {
+    margin: 0;
+    min-width: 0;
+  }
+  /* The mark sits in the line with the first word, whatever the label's length; the
+     word is ink, the mark alone carries the outcome's colour. */
+  .su-outcome .ui-outcome {
+    display: inline;
+    font: 700 11px / 1.2 var(--font-sans);
+    white-space: normal;
+  }
+  .su-outcome .ui-outcome-shape {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: 4px;
+    vertical-align: -1px;
+  }
+  .su-outcome .ui-outcome-label {
+    color: var(--ink);
+  }
+  .su-caption {
+    margin: 0;
+    font: 600 10px / 12px var(--font-sans);
+    color: var(--ink-2);
+  }
+  /* What the vote needed, where that is why it failed: ink, at the weight of a label. */
+  .su-req {
+    margin: 0;
+    font: 700 var(--text-meta) / 18px var(--font-sans);
+    color: var(--ink);
+  }
+  .su-req span {
+    white-space: nowrap;
+  }
+  .su-threshold {
+    margin: 0;
+    font: 400 var(--text-small) / 20px var(--font-sans);
+    color: var(--ink-2);
+  }
+  .su-summary {
+    margin: 0;
+    font: 400 var(--text-body) / 24px var(--font-sans);
+    color: var(--ink-2);
+  }
+
+  /* ---- party bars: name, bar, "41% yes" ---- */
+  .su-bars {
+    display: grid;
+    align-content: start;
+    row-gap: 5px;
+    min-width: 0;
+  }
+  .su-bar {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr) 68px;
+    align-items: center;
+    column-gap: var(--space-2);
+    margin: 0;
+    font: 600 var(--text-meta) / 18px var(--font-sans);
+    color: var(--ink);
+  }
+  .su-bar-track {
+    display: block;
+    height: 8px;
+    background: var(--track);
+  }
+  .su-bar-fill {
+    display: block;
+    height: 100%;
+  }
+  .su-bar-D .su-bar-fill {
+    background: var(--party-d);
+  }
+  .su-bar-R .su-bar-fill {
+    background: var(--party-r);
+  }
+  .su-bar-I .su-bar-fill {
+    background: var(--party-i);
+  }
+  .su-bar-pct {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  /* ---- "your reps": up to three marks, once a state is chosen. The same square and
+     bold word as the reps strip (reps.css styles .rp-pos inside a mark). ---- */
+  .su-reps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px var(--space-4);
+    margin: 2px 0 0;
+    font: 600 var(--text-meta) / 18px var(--font-sans);
+    color: var(--ink);
+  }
+  .su-reps[hidden] {
+    display: none;
+  }
+  .su-reps-mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  /* ================= row and compact: the sketch's row =================
+     The meta line across; then the headline, what the vote needed and the bars on the
+     left, with the small square plate beside them. */
+  .su-row,
+  .su-compact {
+    grid-template-columns: minmax(0, 1fr) 96px;
+    column-gap: var(--space-3);
+  }
+  .su-row > *,
+  .su-compact > * {
+    grid-column: 1;
+  }
+  .su-row > .su-meta,
+  .su-compact > .su-meta {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  .su-row > .su-head,
+  .su-compact > .su-head {
+    grid-row: 2;
+    align-self: start;
+  }
+  .su-row > .su-plate,
+  .su-compact > .su-plate {
+    grid-column: 2;
+    grid-row: 2 / span 4;
+    align-self: start;
+    min-height: 84px;
+    padding: var(--space-2) 4px;
+  }
+  .su-row > .su-head {
+    font-size: 18px;
+  }
+  .su-row > .su-reps,
+  .su-compact > .su-reps {
+    grid-column: 1 / -1;
+  }
+  /* A band's rows are a size smaller: the plate too. */
+  .su-compact {
+    grid-template-columns: minmax(0, 1fr) 88px;
+  }
+  .su-compact > .su-plate {
+    min-height: 72px;
+    padding: 6px 4px;
+  }
+  .su-compact .su-tally {
+    font-size: 16px;
+  }
+  /* In a small plate what the vote needed is two short lines under the outcome. */
+  .su-row .su-req,
+  .su-compact .su-req {
+    font-size: 11px;
+    line-height: 13px;
+  }
+  .su-row .su-outcome,
+  .su-compact .su-outcome,
+  .su-row .su-req,
+  .su-compact .su-req,
+  .su-row .su-caption,
+  .su-compact .su-caption {
+    text-wrap: balance;
+  }
+  /* A track in a small plate (a band's feature with no roll call): one label per stop
+     at every width, as on a phone. */
+  .su-row .su-stages {
+    margin-top: var(--space-2);
+    padding-inline: var(--space-3);
+    text-align: left;
+  }
+  .su-row .su-stage {
+    font-size: 11px;
+    line-height: 14px;
+  }
+  .su-row .su-stage:not(.su-stage-current):not(.su-stage-vetoed):not(.su-stage-failed) .su-stage-name,
+  .su-row .su-stage:not(.su-stage-vetoed):not(.su-stage-failed) .su-stage-word,
+  .su-row .su-stage-vetoed .su-stage-name,
+  .su-row .su-stage-failed .su-stage-name,
+  .su-row .su-stage-date {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  @media (max-width: 767.98px) {
+    .su-row .su-stages {
+      display: none;
+    }
+  }
+
+  /* ================= lead ================= */
+  .su-lead {
+    row-gap: var(--space-2);
+  }
+  .su-lead > .su-plate {
+    justify-items: start;
+    row-gap: 6px;
+    min-height: 168px;
+    margin-bottom: var(--space-1);
+    padding: var(--space-5) var(--gutter);
+    text-align: left;
+  }
+  /* A very large tally: it fills the plate's width whatever its length. */
+  .su-lead .su-tally {
+    font-size: 84px;
+    line-height: 0.92;
+    letter-spacing: -0.04em;
+  }
+  .su-lead .su-tally[data-digits="2"],
+  .su-lead .su-tally[data-digits="3"] {
+    font-size: 132px;
+  }
+  .su-lead .su-tally[data-digits="4"] {
+    font-size: 112px;
+  }
+  .su-lead .su-caption {
+    font: 600 15px / 20px var(--font-sans);
+    color: var(--ink);
+  }
+  .su-lead .su-outcome .ui-outcome {
+    font-size: 17px;
+    line-height: 20px;
+  }
+  .su-lead .su-outcome .ui-outcome-shape {
+    width: 14px;
+    height: 14px;
+    margin-right: 7px;
+  }
+  .su-lead > .su-head {
+    font-size: 28px;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+  .su-lead .su-req {
+    font-size: 15px;
+    line-height: 20px;
+  }
+  .su-lead .su-bar {
+    grid-template-columns: 34px minmax(0, 1fr) 76px;
+    font-size: 15px;
+    line-height: 20px;
+  }
+  .su-lead .su-bar-track {
+    height: 14px;
+  }
+  .su-lead .su-reps {
+    font-size: var(--text-small);
+    line-height: 20px;
+  }
+  /* On a phone the lead's plate runs edge to edge, like a lead photograph. */
+  @media (max-width: 767.98px) {
+    .su-lead > .su-plate {
+      margin-inline: calc(-1 * var(--gutter));
+    }
+  }
+
+  /* ---- the bill's stages: one connected track ---- */
+  .su-stages {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    width: 100%;
+    margin: var(--space-3) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .su-stage {
+    position: relative;
+    display: grid;
+    justify-items: start;
+    align-content: start;
+    row-gap: 5px;
+    min-width: 0;
+    font: 600 12px / 15px var(--font-sans);
+    color: var(--ink-2);
+  }
+  /* The line runs from one mark's centre to the next; it is quieter past the last
+     step reached. */
+  .su-stage::before {
+    content: "";
+    position: absolute;
+    top: 6px;
+    left: 7px;
+    right: -7px;
+    height: 2px;
+    background: var(--ink);
+  }
+  .su-stage:last-child::before {
+    display: none;
+  }
+  .su-stage-current::before,
+  .su-stage-todo::before {
+    background: var(--rule-strong);
+  }
+  .su-stage-mark {
+    position: relative;
+    z-index: 1;
+    display: block;
+    background: var(--plate);
+    color: var(--ink);
+  }
+  .su-stage-hollow {
+    fill: var(--plate);
+  }
+  .su-stage-todo,
+  .su-stage-todo .su-stage-mark {
+    color: var(--ink-3);
+  }
+  .su-stage-word {
+    font-weight: 400;
+    color: var(--ink-2);
+  }
+  /* Where the bill stands: the last stop reached, in bold ink. */
+  .su-stage-current .su-stage-name,
+  .su-stage-current .su-stage-word {
+    font-weight: 700;
+    color: var(--ink);
+  }
+  /* On a phone each stop has one label: its name, or the word when the word is what
+     happened there ("Vetoed"). The other words and the dates are still read out. */
+  @media (max-width: 767.98px) {
+    .su-stage:not(.su-stage-vetoed):not(.su-stage-failed) .su-stage-word,
+    .su-stage-vetoed .su-stage-name,
+    .su-stage-failed .su-stage-name,
+    .su-stage-date {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .su-stage-vetoed .su-stage-word,
+    .su-stage-failed .su-stage-word {
+      font-weight: 600;
+    }
+  }
+
+  @media (min-width: 768px) {
+    /* In a column of a few hundred pixels the bars run the unit's full width, under
+       the headline and its plate, so a share can be read at a glance. */
+    .su-row > .su-plate,
+    .su-compact > .su-plate {
+      grid-row: 2;
+    }
+    .su-row > .su-bars,
+    .su-compact > .su-bars,
+    .su-row > .su-threshold,
+    .su-compact > .su-threshold {
+      grid-column: 1 / -1;
+    }
+    .su-lead > .su-plate {
+      min-height: 248px;
+      padding: var(--space-6);
+    }
+    .su-lead .su-tally,
+    .su-lead .su-tally[data-digits="2"],
+    .su-lead .su-tally[data-digits="3"],
+    .su-lead .su-tally[data-digits="4"] {
+      font-size: 112px;
+    }
+    .su-lead .su-caption {
+      font-size: 17px;
+      line-height: 22px;
+    }
+    .su-lead .su-outcome .ui-outcome {
+      font-size: 20px;
+      line-height: 24px;
+    }
+    .su-lead > .su-head {
+      font-size: 36px;
+    }
+    /* With a stage track the plate is two halves: the tally, and the bill's path down
+       the right with every word and date. Without one the tally sits centred. */
+    .su-lead > .su-plate:has(.su-stages) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 13rem);
+      column-gap: var(--space-5);
+      align-content: center;
+    }
+    .su-lead > .su-plate:has(.su-stages) > * {
+      grid-column: 1;
+    }
+    /* A six-digit tally beside the track is set smaller so it stays in its half. */
+    .su-lead > .su-plate:has(.su-stages) .su-tally[data-digits="5"],
+    .su-lead > .su-plate:has(.su-stages) .su-tally[data-digits="6"] {
+      font-size: 68px;
+    }
+    .su-lead > .su-plate:not(:has(.su-stages)) {
+      justify-items: center;
+      text-align: center;
+    }
+    .su-lead > .su-plate:has(.su-stages) > .su-stages {
+      grid-column: 2;
+      grid-row: 1 / span 6;
+      grid-auto-flow: row;
+      grid-auto-columns: auto;
+      align-self: center;
+      margin: 0;
+    }
+    .su-lead .su-stage {
+      grid-template-columns: 14px minmax(0, 1fr);
+      column-gap: 10px;
+      row-gap: 0;
+      padding-bottom: var(--space-3);
+      font-size: var(--text-meta);
+      line-height: 17px;
+    }
+    .su-lead .su-stage:last-child {
+      padding-bottom: 0;
+    }
+    .su-lead .su-stage::before {
+      top: 8px;
+      bottom: -8px;
+      left: 6px;
+      right: auto;
+      width: 2px;
+      height: auto;
+    }
+    .su-lead .su-stage-mark {
+      grid-row: 1 / span 2;
+      margin-top: 1px;
+    }
+    .su-lead .su-stage-name {
+      color: var(--ink);
+    }
+    .su-lead .su-stage-word {
+      grid-column: 2;
+    }
+  }
+  @media (min-width: 1024px) {
+    .su-lead > .su-plate {
+      padding: var(--space-5);
+    }
+  }
+  @media (min-width: 1280px) {
+    .su-lead > .su-plate {
+      min-height: 328px;
+    }
+    .su-lead .su-tally,
+    .su-lead .su-tally[data-digits="2"],
+    .su-lead .su-tally[data-digits="3"],
+    .su-lead .su-tally[data-digits="4"] {
+      font-size: 136px;
+    }
+    .su-lead > .su-plate:has(.su-stages) .su-tally[data-digits="5"],
+    .su-lead > .su-plate:has(.su-stages) .su-tally[data-digits="6"] {
+      font-size: 76px;
+    }
+    .su-lead > .su-head {
+      font-size: 42px;
+      line-height: 1.06;
+    }
+  }
+}

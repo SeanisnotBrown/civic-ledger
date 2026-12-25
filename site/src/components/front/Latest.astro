@@ -1,0 +1,29 @@
+---
+// "Latest" (direction L-1): a text-only, newest-first list of the newest headlines with
+// their dates, each led by its outcome mark so a reader scanning it sees what passed
+// and what failed. Up to eight; a phone shows the first five. It may name a story that
+// also has a unit on the page: it is the chronological view of the same stories.
+import Mark from "../story/Mark.astro";
+import { frontPage, printable } from "../../lib/v5/front";
+import { formatMonthDay } from "../../lib/display";
+
+const { latest } = frontPage();
+---
+{latest.length > 0 && (
+  <div class="fr-latest" data-slot="latest" data-count={latest.length}>
+    <h2 class="fr-h">Latest</h2>
+    <ol class="fr-latest-list">
+      {latest.map((v) => (
+        <li data-latest>
+          <time datetime={v.date} class="tabular-nums">{formatMonthDay(v.date)}</time>
+          <span class="fr-latest-line">
+            <Mark kind={v.outcome.kind} label={v.outcome.label} />
+            {v.href
+              ? <a href={v.href}>{printable(v.headline)}</a>
+              : <a href={v.source_url} rel="nofollow">{printable(v.headline)}</a>}
+          </span>
+        </li>
+      ))}
+    </ol>
+  </div>
+)}

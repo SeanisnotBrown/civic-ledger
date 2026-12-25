@@ -26,6 +26,9 @@
 /* Page families, one owner each (IMPLEMENTATIONv4.md §7.3). */
 @import "./pages/home-hero.css";
 @import "./pages/home-feed.css";
+/* V5 (IMPLEMENTATIONv5.md §6.2, WP-1): the story unit and the news front page. */
+@import "./pages/story.css";
+@import "./pages/front.css";
 @import "./pages/schedule.css";
 @import "./pages/reps.css";
 @import "./pages/politicians.css";

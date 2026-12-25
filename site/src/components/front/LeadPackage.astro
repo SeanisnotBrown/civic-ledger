@@ -1,0 +1,32 @@
+---
+// The lead package (IMPLEMENTATIONv5.md §4.1 block 3; direction L-1, §3 items 3 and 4):
+// the lead story and "Top stories" (up to three). The "Latest" list is its third part
+// (front/Latest.astro): on a phone it follows the reps strip, as the approved sketch
+// orders the page (lead, top stories, the strip); from 1024 px it stands to the left of
+// this section, the lead in the centre and the top stories on the right.
+//
+// Which story sits where is lib/v5/front.ts selectFront(), printed on
+// /methods#lead-stories. With no story in the window the package is one dated line.
+import StoryUnit from "../story/StoryUnit.astro";
+import { frontPage, emptyLine } from "../../lib/v5/front";
+
+const front = frontPage();
+const { lead, secondary } = front;
+---
+<section class="fr-top" id="top" data-home-section="lead" aria-label="Top">
+  {lead ? (
+    <>
+      <div class="fr-lead" data-slot="lead" data-count="1">
+        <StoryUnit view={lead} size="lead" />
+      </div>
+      {secondary.length > 0 && (
+        <div class="fr-secondary" data-slot="secondary" data-count={secondary.length}>
+          <h2 class="fr-h">Top stories</h2>
+          {secondary.map((v) => <StoryUnit view={v} size="row" />)}
+        </div>
+      )}
+    </>
+  ) : (
+    <p class="fr-empty" data-front-empty>{emptyLine(front.from, front.to)}</p>
+  )}
+</section>

@@ -209,9 +209,9 @@
 :root:not([data-pd-view="table"]) #member-list .pd-initials {
   display: flex; width: 56px; height: 68px; object-fit: cover; border-radius: 2px; background: var(--sunk);
 }
-#member-list .pd-initials { display: flex; align-items: center; justify-content: center; font: 600 20px/1 var(--font-serif); color: var(--ink-3); }
+#member-list .pd-initials { display: flex; align-items: center; justify-content: center; font: 700 20px/1 var(--font-sans); color: var(--ink-3); }
 :root:not([data-pd-view="table"]) #member-list .row .c-name { grid-column: 2; grid-row: 1; padding-right: 44px; }
-:root:not([data-pd-view="table"]) #member-list .row .c-name a { font: 600 18px/23px var(--font-serif); overflow-wrap: anywhere; }
+:root:not([data-pd-view="table"]) #member-list .row .c-name a { font: 700 18px/23px var(--font-sans); overflow-wrap: anywhere; }
 :root:not([data-pd-view="table"]) #member-list .pd-former { margin-top: 2px; }
 :root:not([data-pd-view="table"]) #member-list .row .c-seat { grid-column: 2; grid-row: 2; margin-top: 2px; display: flex; align-items: center; font-size: var(--text-small); color: var(--ink-2); }
 :root:not([data-pd-view="table"]) #member-list .row[data-chamber="house"] .c-seat::after { content: "\00a0· House"; }
@@ -368,8 +368,8 @@
 .cmp-card { border-bottom: 1px solid var(--rule); padding: var(--space-4) 0; min-width: 0; }
 .cmp-who { display: grid; grid-template-columns: 64px minmax(0, 1fr); column-gap: var(--space-3); align-items: start; }
 .cmp-photo { display: block; width: 64px; height: 78px; object-fit: cover; border-radius: 2px; background: var(--sunk); }
-.cmp-initials { display: flex; align-items: center; justify-content: center; font: 600 22px/1 var(--font-serif); color: var(--ink-3); }
-.cmp-name { font: 600 20px/1.2 var(--font-serif); color: var(--ink); overflow-wrap: anywhere; }
+.cmp-initials { display: flex; align-items: center; justify-content: center; font: 700 22px/1 var(--font-sans); color: var(--ink-3); }
+.cmp-name { font: 700 20px/1.2 var(--font-sans); color: var(--ink); overflow-wrap: anywhere; }
 .cmp-seat { margin-top: var(--space-1); display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-small); color: var(--ink-2); }
 .cmp-grade { margin-top: var(--space-3); }
 .cmp-grade-row { display: flex; align-items: center; gap: var(--space-3); }
@@ -381,7 +381,7 @@
 .cmp-credit { margin: var(--space-3) 0 0; font-size: var(--text-meta); line-height: 1.5; color: var(--ink-2); }
 
 .cmp-sec { margin-top: var(--space-6); border-top: 2px solid var(--ink); padding-top: var(--space-3); }
-.cmp-h2 { margin: 0; font: 600 var(--text-section) / var(--lh-section) var(--font-serif); color: var(--ink); }
+.cmp-h2 { margin: 0; font: 700 var(--text-section) / var(--lh-section) var(--font-sans); color: var(--ink); }
 .cmp-axis { margin-top: var(--space-4); display: grid; gap: var(--space-3); }
 .cmp-axis-row { display: grid; grid-template-columns: minmax(0, 9rem) minmax(0, 1fr) 3.5rem; align-items: center; gap: var(--space-3); }
 .cmp-axis-name { font-size: var(--text-small); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

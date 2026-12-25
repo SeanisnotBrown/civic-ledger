@@ -1,0 +1,39 @@
+---
+// The bill's stages beside a lead story's tally (IMPLEMENTATIONv5.md §4.4; direction
+// S-4 b): introduced, committee, each chamber, the President, law, from the same model
+// the bill page uses (lib/v4/stages.ts billStages). One connected track, no sentence.
+//
+// Each stop is a mark on the line, the stage's name, and what the record says happened
+// there ("Passed", "Vetoed", "Became law") with its date. On a phone the track runs
+// across under the tally with one label per stop (the name, or "Vetoed" where that is
+// what happened); from 768 px it runs down the plate's right half with every word and
+// date. The last stop reached is the one in bold: it is where the bill stands. State
+// is told by the mark's shape and by the words, never by colour:
+//   done     filled circle          vetoed   square outline (the neutral mark)
+//   failed   circle with a slash    skipped  short dash: a later step is on record
+//   todo     outline                         and this one is not
+import type { StageResult } from "../../lib/v4/stages";
+import { formatMonthDay } from "../../lib/display";
+
+interface Props { result: StageResult }
+const { result } = Astro.props;
+// A stage the record does not hold ("Not on record": a later step is on record and this
+// one is not) is left off the track: a stop with nothing at it only breaks the line.
+// The bill page keeps every stage and says so in words.
+const stops = result.stages.filter((s) => s.state !== "skipped");
+---
+<ol class="su-stages" data-story-stages>
+  {stops.map((s) => (
+    <li class:list={["su-stage", `su-stage-${s.state}`, { "su-stage-current": s.current }]}>
+      <svg class="su-stage-mark" width="14" height="14" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+        {s.state === "done" && <circle cx="10" cy="10" r="7" fill="currentColor" />}
+        {s.state === "failed" && (<><circle cx="10" cy="10" r="6.4" class="su-stage-hollow" stroke="currentColor" stroke-width="2.4" /><line x1="5.5" y1="14.5" x2="14.5" y2="5.5" stroke="currentColor" stroke-width="2.4" /></>)}
+        {s.state === "vetoed" && <rect x="3.5" y="3.5" width="13" height="13" class="su-stage-hollow" stroke="currentColor" stroke-width="2.4" />}
+        {s.state === "skipped" && <line x1="4" y1="10" x2="16" y2="10" stroke="currentColor" stroke-width="2.4" />}
+        {s.state === "todo" && <circle cx="10" cy="10" r="6.4" class="su-stage-hollow" stroke="currentColor" stroke-width="2" />}
+      </svg>
+      <span class="su-stage-name">{s.name}</span>
+      <span class="su-stage-word">{s.word}{s.date && <span class="su-stage-date tabular-nums">, {formatMonthDay(s.date)}</span>}</span>
+    </li>
+  ))}
+</ol>

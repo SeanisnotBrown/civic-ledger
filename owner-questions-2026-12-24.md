@@ -10,7 +10,8 @@ decisions". Everything below is a copilot call or an architect default. You have
 seen a built page yet.
 
 **Answered so far (2026-12-24 19:42 CT, "Yes merge and push. And yes spend the
-money."): A and B.** Still open: H, I, C, D, J, E, F, K, G.
+money."): A and B.** Still open: H, I, C, D, J, E, F, K, G, and the builder's M and N
+at the end.
 
 ---
 
@@ -161,3 +162,51 @@ The topics page uses the official vocabulary and promises not to rename it.
 - **Two stories from your sketch will look different on the built page.** The
   stock-trading vote (Dec 9) is now older than two weeks. The college-sports bill
   shows its newer Senate vote (71 to 27, both parties) rather than the House vote.
+
+---
+
+## Builder calls made while building the front page (WP-1, 2026-12-24)
+
+Made by the build session, not by you and not by the copilot. Each is the default
+that was taken; each can be undone. None needs an answer before the next package.
+
+### M. "Needed: two-thirds" now shows, without the data run in question I
+The House's own action line already says "(2/3 required)" for these votes, so the
+front page reads it from there. It prints only on a vote that failed although more
+voted yes than no, which is the one place a reader needs it.
+- **M1 (default taken).** Show it from the official action line. *Five failed votes
+  on today's page explain themselves; no data was fetched or changed.*
+- M2. Hide it until the full collection in question I has run. *"217-206 Failed"
+  shows with no reason beside it.*
+
+### N. Where "See how your own reps voted" sits
+Your sketch has that strip straight after the top stories. The written plan had it at
+the bottom of the page.
+- **N1 (default taken).** Follow your sketch: right after the top stories. *A reader
+  meets it on the second screen.*
+- N2. Put it at the bottom, after "Coming up". *Few phone readers will reach it.*
+
+### O. Smaller builder calls, listed so you can see them
+- **Headlines say "passes House", not "passes House in recorded vote".** Every
+  front-page story is a recorded vote with its numbers beside it.
+- **Outcome words are black; only the small mark is green or red.** Red and blue are
+  left to the party bars, so "Failed" in red never sits beside a red Republican bar.
+- **Every vote box is the same grey.** No pink or green boxes.
+- **A band's biggest story must have a real name.** A story headed by a bill number
+  is never drawn large. A band with only one or two stories shows them side by side.
+- **The path of a bill on the lead story** (Introduced, House, Senate, Vetoed, Law)
+  leaves out a step the record does not hold, and puts the last step in bold.
+- **Your reps' names are printed in full** ("John Cornyn: Yes"). The record has no
+  separate last-name field, and guessing one would be wrong for some members.
+- **After you pick a state** the strip shows your members and their attendance
+  grades, and a closed list "Their votes on these stories". Each story above already
+  shows their votes beside it.
+- **"Latest" shows six headlines on a phone** and eight on a wider screen.
+- **"Coming up" shows one week, not four tabs,** with each "no list" note cut to one
+  sentence that makes the same claim. The schedule itself was last read on Dec 17 and
+  is nearly empty; that is a data matter, not part of this package.
+- **A story with no recorded vote** says "No recorded vote" in its box where the
+  numbers would be.
+- **The header's "Find my representatives" is an outlined button,** not a filled one.
+- **Headings on every page are now the bold sans-serif,** not only on the front page.
+  That meant a one-line font change in the style files of the other pages.

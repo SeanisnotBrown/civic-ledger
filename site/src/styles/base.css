@@ -53,13 +53,15 @@
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
   }
-  /* Headlines in the serif, on every page (AES-01). Sizes stay with each page until
-     its package; the ui/ components use the scale in tokens.css. */
+  /* V5 K-1 (IMPLEMENTATIONv5.md V-08): headlines and section heads are Source Sans 3
+     at 700 with tight leading, on every page. Source Serif 4 stays for the wordmark
+     only (shell.css). Sizes stay with each page; the ui/ components use the scale in
+     tokens.css. */
   h1,
   h2 {
-    font-family: var(--font-serif);
-    font-weight: 600;
-    letter-spacing: -0.01em;
+    font-family: var(--font-sans);
+    font-weight: 700;
+    letter-spacing: -0.015em;
   }
   /* §4.6: a 2 px accent ring with a 2 px offset on every interactive element, both
      themes. */

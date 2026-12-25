@@ -1,0 +1,443 @@
+/* ===================================================================================
+   THE FRONT PAGE, V5 (WP-1; components/front/, pages/index.astro).
+   IMPLEMENTATIONv5.md §4.1, §4.7; direction §3, L-1, L-2, K-1 to K-5.
+
+   A news front page: a row of section links under the masthead, the lead package
+   (lead, top stories, the reps strip, latest), ruled section bands, one closing line.
+   White ground, ink headlines, hairline rules. No hero band, no card, no shadow, no
+   pill. Three headline steps: the lead, a band's feature, a row.
+   Mobile first; three columns from 1024 px.
+   =================================================================================== */
+@layer components {
+  /* The page starts right under the masthead: no band, no empty strip. */
+  .front {
+    margin-top: calc(-1 * var(--space-6));
+  }
+  @media (min-width: 768px) {
+    .front {
+      margin-top: calc(-1 * var(--space-7));
+    }
+  }
+
+  /* ---- outage notice: one line, only during an outage ---- */
+  .fr-notice {
+    margin: 0;
+    padding: var(--space-2) 0;
+    border-bottom: 1px solid var(--rule);
+    font: 400 var(--text-small) / 20px var(--font-sans);
+    color: var(--ink-2);
+  }
+
+  /* ---- section links ---- */
+  .fr-links {
+    margin-inline: calc(-1 * var(--gutter));
+    padding-inline: var(--gutter);
+    border-bottom: 1px solid var(--rule);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .fr-links::-webkit-scrollbar {
+    display: none;
+  }
+  .fr-links ul {
+    display: flex;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    white-space: nowrap;
+  }
+  .fr-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    border-bottom: 3px solid transparent;
+    font: 600 15px / 1 var(--font-sans);
+    color: var(--ink-2);
+    text-decoration: none;
+  }
+  .fr-links a[aria-current] {
+    border-bottom-color: var(--ink);
+    color: var(--ink);
+  }
+  @media (hover: hover) {
+    .fr-links a:hover {
+      color: var(--ink);
+      border-bottom-color: var(--rule-strong);
+    }
+  }
+  @media (min-width: 375px) {
+    .fr-links ul {
+      gap: 14px;
+    }
+  }
+  @media (min-width: 768px) {
+    .fr-links {
+      margin-inline: 0;
+      padding-inline: 0;
+    }
+    .fr-links ul {
+      gap: var(--space-5);
+    }
+    .fr-links a {
+      min-height: 48px;
+      font-size: 16px;
+    }
+  }
+
+  /* ---- section heads: a heavy rule and a plain bold name, the same everywhere.
+     Tracked capitals are kept for the meta line, so a head never reads as a tag. ---- */
+  .fr-h {
+    margin: 0;
+    padding-top: var(--space-2);
+    border-top: 3px solid var(--ink);
+    font: 700 20px / 24px var(--font-sans);
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+
+  /* ---- lead package ---- */
+  .fr-pack {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fr-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--space-6);
+  }
+  .fr-secondary {
+    display: grid;
+    row-gap: var(--space-4);
+    align-content: start;
+  }
+  .fr-secondary .su + .su {
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--rule);
+  }
+  .fr-latest {
+    margin-top: var(--space-6);
+  }
+  .fr-latest-list {
+    margin: var(--space-1) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .fr-latest-list li {
+    display: grid;
+    grid-template-columns: 50px minmax(0, 1fr);
+    column-gap: var(--space-2);
+    padding: 10px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .fr-latest-list li:last-child {
+    border-bottom: 0;
+  }
+  .fr-latest-list time {
+    font: 600 var(--text-label) / 20px var(--font-sans);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+  .fr-latest-line {
+    font: 600 15px / 20px var(--font-sans);
+  }
+  .su-mark {
+    display: inline-block;
+    margin-right: 6px;
+    vertical-align: -1px;
+  }
+  .fr-latest-list a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .fr-latest-list a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  /* A phone shows the newest six; the rest are in the bands below. */
+  @media (max-width: 767.98px) {
+    .fr-latest-list li:nth-child(n + 7) {
+      display: none;
+    }
+    .fr-latest-list li:nth-child(6) {
+      border-bottom: 0;
+    }
+  }
+  @media (min-width: 768px) and (max-width: 1023.98px) {
+    .fr-latest-list {
+      columns: 2;
+      column-gap: var(--space-6);
+    }
+    .fr-latest-list li {
+      break-inside: avoid;
+    }
+  }
+  .fr-empty {
+    margin: var(--space-5) 0 0;
+    font: 700 22px / 28px var(--font-sans);
+    color: var(--ink);
+  }
+  @media (min-width: 768px) {
+    .fr-pack {
+      margin-top: var(--space-4);
+    }
+  }
+  @media (min-width: 1024px) {
+    .fr-pack {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+      margin-top: var(--space-5);
+    }
+    .fr-latest {
+      grid-column: 1;
+      grid-row: 1;
+      margin-top: 0;
+      padding-right: var(--space-5);
+    }
+    .fr-top {
+      grid-column: 2;
+      grid-row: 1;
+      grid-template-columns: minmax(0, 6fr) minmax(0, 3fr);
+      column-gap: 0;
+      border-left: 1px solid var(--rule);
+    }
+    .fr-lead {
+      padding-inline: var(--space-5);
+      border-right: 1px solid var(--rule);
+    }
+    .fr-secondary {
+      padding-left: var(--space-5);
+    }
+    .fr-pack > .rp {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+  }
+
+  /* ---- section bands ---- */
+  .fr-band {
+    margin-top: var(--space-7);
+  }
+  .fr-band-feature {
+    margin-top: var(--space-3);
+  }
+  /* The feature, a step under the lead and a step over a row. On a phone its plate
+     runs across the top like the lead's, at half the height: the tally on the left,
+     the outcome on the right. */
+  .fr-band-feature .su-row > .su-head {
+    font-size: 22px;
+    line-height: 1.14;
+    letter-spacing: -0.015em;
+  }
+  @media (max-width: 767.98px) {
+    .fr-band-feature .su-row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .fr-band-feature .su-row > * {
+      grid-column: 1;
+      grid-row: auto;
+    }
+    .fr-band-feature .su-row > .su-plate {
+      grid-column: 1;
+      grid-row: 1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      column-gap: var(--space-4);
+      row-gap: 2px;
+      min-height: 72px;
+      margin-bottom: 2px;
+      padding: var(--space-2) var(--space-4);
+      text-align: left;
+    }
+    .fr-band-feature .su-row > .su-meta {
+      grid-row: 2;
+    }
+    .fr-band-feature .su-row > .su-head {
+      grid-row: 3;
+    }
+    .fr-band-feature .su-row .su-tally {
+      font-size: 48px;
+      letter-spacing: -0.035em;
+    }
+    .fr-band-feature .su-row .su-outcome .ui-outcome {
+      font-size: 14px;
+    }
+    .fr-band-feature .su-row .su-req,
+    .fr-band-feature .su-row .su-noroll {
+      flex-basis: 100%;
+      font-size: 13px;
+      line-height: 16px;
+    }
+  }
+  .fr-band-feature .su + .su {
+    margin-top: var(--space-4);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--rule);
+  }
+  .fr-band-rest {
+    display: flex;
+    flex-direction: column;
+    row-gap: var(--space-4);
+    margin-top: var(--space-3);
+  }
+  .fr-band-feature + .fr-band-rest {
+    margin-top: var(--space-4);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--rule);
+  }
+  .fr-band-rest .su + .su {
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--rule);
+  }
+  @media (min-width: 768px) {
+    /* The feature: a wide plate on the left, the story on the right, bars to the edge. */
+    .fr-band-feature .su-row {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      grid-template-rows: auto auto auto 1fr;
+      column-gap: var(--space-5);
+    }
+    .fr-band-feature .su-row > * {
+      grid-column: 2;
+    }
+    .fr-band-feature .su-row > .su-meta {
+      grid-column: 2;
+      grid-row: 1;
+    }
+    .fr-band-feature .su-row > .su-head {
+      grid-column: 2;
+      grid-row: 2;
+    }
+    .fr-band-feature .su-row > .su-plate {
+      grid-column: 1;
+      grid-row: 1 / span 6;
+      align-self: stretch;
+      min-height: 148px;
+      row-gap: 6px;
+    }
+    .fr-band-feature .su-row .su-req,
+    .fr-band-feature .su-row .su-noroll {
+      font-size: var(--text-meta);
+      line-height: 18px;
+    }
+    .fr-band-feature .su-row > .su-head {
+      font-size: 30px;
+      line-height: 1.1;
+    }
+    .fr-band-feature .su-row .su-tally {
+      font-size: 64px;
+      letter-spacing: -0.035em;
+    }
+    .fr-band-feature .su-row .su-outcome .ui-outcome {
+      gap: 6px;
+      font-size: 16px;
+      line-height: 20px;
+    }
+    .fr-band-feature .su-row .su-outcome .ui-outcome-shape {
+      width: 12px;
+      height: 12px;
+    }
+    .fr-band-feature .su-row .su-caption {
+      font-size: var(--text-meta);
+      line-height: 18px;
+    }
+    .fr-band-feature .su-req {
+      font-size: 15px;
+      line-height: 20px;
+    }
+    .fr-band-feature .su-bar {
+      grid-template-columns: 34px minmax(0, 1fr) 76px;
+      font-size: 15px;
+      line-height: 20px;
+    }
+    .fr-band-feature .su-bar-track {
+      height: 12px;
+    }
+    /* Up to four across; fewer stories share the row evenly, and one keeps to half. */
+    .fr-band-rest {
+      flex-direction: row;
+      column-gap: 0;
+    }
+    .fr-band-rest .su {
+      flex: 1 1 0;
+      max-width: 50%;
+      padding-inline: var(--space-4);
+      border-left: 1px solid var(--rule);
+    }
+    .fr-band-rest .su + .su {
+      padding-top: 0;
+      border-top: 0;
+    }
+    .fr-band-rest .su:first-child {
+      padding-left: 0;
+      border-left: 0;
+    }
+    .fr-band-rest .su:last-child {
+      padding-right: 0;
+    }
+  }
+  @media (min-width: 1024px) {
+    /* A band of two: each is a feature, side by side. Under 1024 px they stack. */
+    .fr-band-pair {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--space-6);
+    }
+    .fr-band-pair .su-row {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    }
+    .fr-band-pair .su-row > .su-head {
+      font-size: 24px;
+    }
+    .fr-band-pair .su-row .su-tally {
+      font-size: 48px;
+    }
+    .fr-band-pair .su + .su {
+      margin-top: 0;
+      padding-top: 0;
+      border-top: 0;
+    }
+  }
+  @media (min-width: 768px) and (max-width: 1023.98px) {
+    /* Two across on a tablet. */
+    .fr-band-rest {
+      flex-wrap: wrap;
+      row-gap: var(--space-5);
+    }
+    .fr-band-rest .su {
+      flex: 0 0 50%;
+    }
+    .fr-band-rest .su:nth-child(odd) {
+      padding-left: 0;
+      border-left: 0;
+    }
+    .fr-band-rest .su:nth-child(even) {
+      padding-right: 0;
+    }
+    .fr-band-rest .su:nth-child(odd):last-child {
+      padding-right: var(--space-4);
+    }
+  }
+
+  /* ---- closing line: everything else on the record ---- */
+  .fr-rest {
+    margin: var(--space-6) 0 0;
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--rule);
+  }
+  .fr-rest a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font: 600 15px / 20px var(--font-sans);
+    color: var(--ink-2);
+    text-decoration: underline;
+    text-decoration-color: var(--rule-strong);
+    text-underline-offset: 4px;
+  }
+  .fr-rest a:hover {
+    color: var(--ink);
+    text-decoration-color: var(--ink);
+  }
+}

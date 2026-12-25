@@ -17,6 +17,15 @@ the homepage (§6). Everything else here stands. The build spec for the
 redesign is `IMPLEMENTATIONv4.md`; the earlier wording of both passages is in
 git history at `b7c0f8755`.
 
+**Amended 2026-12-24 (owner direction, in chat with the copilot).** The
+homepage is a news front page, and the site carries no mission statement. One
+passage below changed on that date and is marked: the homepage (§6). The guide
+for the reader-facing layout and look is
+`docs/design/2026-12-24-news-layout-direction.md`; where it conflicts with the
+2026-12-17 redesign prompt it wins. The build spec is `IMPLEMENTATIONv5.md`.
+The guide marks which of its lines are the owner's own words and which are
+copilot calls he has not reviewed. Everything else here stands.
+
 ---
 
 ## 1. What the site is
@@ -184,6 +193,17 @@ what is coming next, the reader's own representatives and the accountability
 record below it. It does not open with a mission statement, an introduction,
 dataset statistics or jargon, and it does not repeat explanations of the
 site's purpose.
+
+**Amended 2026-12-24 (owner direction).** The homepage is a news front page,
+laid out the way a news site lays out its own: a lead story, top stories and
+sections, with the data drawn so the reader sees the story. The owner's words:
+"I don't want a cringe mission statement. I wanted a modern news like layout.
+I want data visualized so they can see a story and not have to think about
+what they read." and "Landing page should look like a Fox News or CNN. Keep
+away from too many words or AI slop design." The site carries no mission
+statement. The 2026-12-17 paragraph above stands where it says what the
+homepage does not open with. Guide:
+`docs/design/2026-12-24-news-layout-direction.md`.
 
 ---
 

@@ -4,6 +4,7 @@ Read, in this order, before any work:
 1. `MISSION.md` — what the site is and why (amended 2026-12-17: audience and homepage). Before any action ask: does this serve the mission? If not, it does not happen.
 2. The spec for your work. There are two, and they do not overlap:
    - **Redesign of the site's user experience** (branch `redesign-v4` and every `v4-wp*` branch): `IMPLEMENTATIONv4.md`, with its guide `docs/design/2026-12-17-redesign-prompt.md`. §1 who decided what, §2 what changed in v3, §7 your work package, §8 the gates.
+     - **On branch `redesign-v5` (V5, news layout):** `IMPLEMENTATIONv5.md`, with its guide `docs/design/2026-12-24-news-layout-direction.md`, governs all reader-facing work. Where they conflict with the v4 pair above they win (owner direction 2026-12-24; the guide marks which lines are the owner's and which are copilot calls); where they are silent, v4 stands.
    - **Data work of Phases 3-9** (statements, grading, bill text, outreach, accounts, the nightly): `IMPLEMENTATIONv3.md`. §1 ground rules, §2 ratified decisions, §5 phases.
    The ground rules in `IMPLEMENTATIONv3.md` §1 bind both, except where `IMPLEMENTATIONv4.md` §2 lists a rule as superseded or amended.
 3. `STATUS.md` — live state: current phase, whether a local data pull is running, what a human owes.
@@ -17,6 +18,7 @@ Rules (full text in `IMPLEMENTATIONv3.md` §1; changes in `IMPLEMENTATIONv4.md` 
 - Commit at every passing acceptance: `P<N>: <what>` for phases, `V4-WP<n>: <what>` for redesign work packages.
 - Update `STATUS.md` before ending any session. Under 50 lines; replace, never append. A redesign work-package session writes `docs/design/v4/status/WP-<n>.md` instead and leaves `STATUS.md` to WP-14.
 - The redesign merges into `redesign-v4`, and `redesign-v4` merges to master only after the full gate passes (owner, 2026-12-17). Nothing else merges to master on that permission.
+- **V5 (`redesign-v5`): one session at a time, in the main checkout, no worktrees. Nothing from `redesign-v5` merges to master without the owner's yes** (copilot call, 2026-12-24; the 2026-12-17 merge permission does not cover it). Commits `V5-WP<n>: <what>`; status notes `docs/design/v5/status/WP-<n>.md`; questions in `owner-questions-2026-12-24.md`.
 - Secrets come from `.env`. Never hardcode, never commit.
 
 Do not read `docs/archive/` or `docs/decisions.md` unless a task sends you there.

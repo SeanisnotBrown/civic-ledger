@@ -18,7 +18,7 @@ Rules (full text in `IMPLEMENTATIONv3.md` §1; changes in `IMPLEMENTATIONv4.md` 
 - Commit at every passing acceptance: `P<N>: <what>` for phases, `V4-WP<n>: <what>` for redesign work packages.
 - Update `STATUS.md` before ending any session. Under 50 lines; replace, never append. A redesign work-package session writes `docs/design/v4/status/WP-<n>.md` instead and leaves `STATUS.md` to WP-14.
 - The redesign merges into `redesign-v4`, and `redesign-v4` merges to master only after the full gate passes (owner, 2026-12-17). Nothing else merges to master on that permission.
-- **V5 (`redesign-v5`): one session at a time, in the main checkout, no worktrees. Nothing from `redesign-v5` merges to master without the owner's yes** (copilot call, 2026-12-24; the 2026-12-17 merge permission does not cover it). Commits `V5-WP<n>: <what>`; status notes `docs/design/v5/status/WP-<n>.md`; questions in `owner-questions-2026-12-24.md`.
+- **V5 (`redesign-v5`): one session at a time, in the main checkout, no worktrees** (copilot call, 2026-12-24). **`redesign-v5` merges to master after the full gate passes** (owner, 2026-12-24), in its last work package and not before. Commits `V5-WP<n>: <what>`; status notes `docs/design/v5/status/WP-<n>.md`; questions in `owner-questions-2026-12-24.md`.
 - Secrets come from `.env`. Never hardcode, never commit.
 
 Do not read `docs/archive/` or `docs/decisions.md` unless a task sends you there.

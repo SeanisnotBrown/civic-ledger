@@ -9,8 +9,12 @@ Guide for the site's reader-facing layout and look. Where it conflicts with docs
 3. "Think like how ground news or other news websites layout looks."
 4. Shown the phone sketch in section 3, he said: "Yes this is good." Then: "Make all the decisions but implement these changes. Landing page should look like a Fox News or CNN. Keep away from too many words or AI slop design."
 5. 2026-12-21: he rejects the published V4 homepage (STATUS.md FIRST ACTION 1 lists the specifics).
+6. 2026-12-24 19:42 CT, answering two questions from the copilot in one message: "Yes merge and push. And yes spend the money." The first question was: when the full test gate passes, merge to master and publish to civicledger.net, or hold it on the branch until he has seen screenshots. His answer to it: "Yes merge and push."
+7. The same message, 2026-12-24 19:42 CT. The second question was: spend about 3 dollars of paid API use (the repo's estimate, not measured) on AI-written plain headlines for the recent bills. His answer to it: "And yes spend the money."
 
 Not decided by Sean: every detail in sections 4 to 8. Those are copilot calls (copilot-authored, not reviewed by Sean). He has not seen a built page.
+
+Added 2026-12-24 after items 6 and 7: two points in sections 4 to 8 are now his and are marked where they sit: AI plain titles are produced in this run (S-6, P-4), and redesign-v5 merges to master and publishes after the full gate passes (section 8). Everything else in sections 4 to 8 is still a copilot call.
 
 ## 2. What was wrong (copilot's review of the live site, 2026-12-24)
 
@@ -54,7 +58,8 @@ S-2. Party bar. One row per party. Value = that party's yea / (yea + nay) on tha
 S-3. Tag. "Both parties" when the majority of Democrats and the majority of Republicans voted the same way; "Parties split" when their majorities voted opposite ways; no tag on a tie or when a party cast no yea or nay. Majority is the existing party-majority rule (K-06). The tag is a fact, with no adjective.
 S-4. Visual slot, in this order: (a) a tally plate: large tabular numerals ("242-177") with the outcome mark and label, and the two-thirds or three-fifths marker only where the record carries the requirement; (b) on a became-law, veto or override lead: the bill's stage track under the tally; (c) on desktop the lead may use the existing chamber diagram as its large visual if it reads well at that size. Portraits are a small inset only (64 px at most) with the name, never the main visual. No stock, no AI image, no landscape photo (none is licensed; CC-1 stands).
 S-5. Outcome marks keep the v4 section 4.4 shapes, labels and the resolvesMeasure rule.
-S-6. Headlines are template text in this run: the official short title plus the event phrase (T-1), and the threshold sentence (T-3) where the requirement is recorded. A headline never drops who a measure covers (v4 section 9 item 6). The headlines in the copilot's sketch were illustrations and do not ship. AI plain titles are not produced in this run: paid API spend waits for Sean.
+S-6. Headlines are template text in this run: the official short title plus the event phrase (T-1), and the threshold sentence (T-3) where the requirement is recorded. A headline never drops who a measure covers (v4 section 9 item 6). The headlines in the copilot's sketch were illustrations and do not ship. [Superseded 2026-12-24 19:42 CT by section 1 item 7; left for the record:] AI plain titles are not produced in this run: paid API spend waits for Sean.
+    OWNER, 2026-12-24 (section 1 item 7): AI plain titles are produced in this run. Where one exists for a measure the headline uses it, labeled "AI-written. Not yet reviewed by a person." (IMPLEMENTATIONv4.md section 6); where none exists the headline is the template text above. He approved about 3 dollars for one run; how it is run is in IMPLEMENTATIONv5.md (copilot call).
 S-7. "Your reps" line, when the reader has picked a state: up to three short "Last name: Yes" marks, from the existing device storage. Nothing new is stored.
 
 ## 6. Look (COPILOT CALLS)
@@ -70,11 +75,12 @@ K-5. Never: gradients, glass, a grid of identical rounded boxes, emoji, decorati
 P-1. /congress: the same story rows; it keeps its filters. Routine items are compact one-line rows grouped by day. Nominations are batched ("Senate confirmed N nominations", expandable); a raw list of PN numbers is never body text.
 P-2. Member page top: portrait, name, party, state and district; the attendance grade block unchanged in meaning; then the measured facts the page already carries, shown as large figures with plain labels and their existing methods; then "Key votes": the member's position on the newest 10 measure-resolving roll calls, as story rows with party bars, and the factual mark "Voted against most of their party" where the position differs from their party's majority (K-06). The paged timeline, committees, bills and priorities stay below with unchanged URLs.
 P-3. Directory, bill and vote pages inherit the type and the story rows where they list votes. No restructure in this run.
-P-4. Out of scope in this run: plain-language issue groupings (the topics page promises the official vocabulary unrenamed; that is Sean's call), AI text, the accountability spotlight, search, statements, grades, any data pipeline change, any new dependency.
+P-4. Out of scope in this run: plain-language issue groupings (the topics page promises the official vocabulary unrenamed; that is Sean's call), AI text [superseded 2026-12-24 19:42 CT by section 1 item 7 for AI text about measures, which is now in this run; left for the record], the accountability spotlight, search, statements, grades, any data pipeline change, any new dependency.
 
 ## 8. Process (COPILOT CALLS)
 
 - Branch redesign-v5 from origin/master, in the main checkout, one session at a time. Reasons: this PC had about 3 GB of free memory on 2026-12-24, and Sean wants one folder per project in 00active (2026-12-23). No worktrees.
 - Commits "V5-WP<n>: <what>". Status notes in docs/design/v5/status/WP-<n>.md. Screenshots in docs/design/v5/wp-<n>/.
-- Nothing merges to master until Sean says so.
+- [Superseded 2026-12-24 19:42 CT by section 1 item 6; left for the record:] Nothing merges to master until Sean says so.
+- OWNER, 2026-12-24 (section 1 item 6): redesign-v5 merges to master and publishes after the full gate passes.
 - Owner questions go to owner-questions-2026-12-24.md, each with the default taken and its consequence in one plain line.

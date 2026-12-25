@@ -9,16 +9,21 @@ sees the story, no mission statement, the phone sketch you approved, "make all t
 decisions". Everything below is a copilot call or an architect default. You have not
 seen a built page yet.
 
+**Answered so far (2026-12-24 19:42 CT, "Yes merge and push. And yes spend the
+money."): A and B.** Still open: H, I, C, D, J, E, F, K, G.
+
 ---
 
 ## Needs your eye first
 
-### A. Publish when it is built, or hold it for you to look at?
-- **A1 (default taken). Hold.** The new look is built on its own branch and nothing
-  goes live until you say so. *The live site keeps the look you rejected until you
-  look at screenshots.*
-- A2. Publish as soon as every check passes. *The new look goes live without you
-  seeing it first.*
+### A. Publish when it is built, or hold it for you to look at? — ANSWERED
+**Your answer, 2026-12-24 19:42 CT: "Yes merge and push."** (A2.) The new look merges
+and goes live once every check passes, at the end of the last work package. You will
+first see it on civicledger.net, not in screenshots.
+- A1 (the default before you answered). Hold. *The live site keeps the look you
+  rejected until you look at screenshots.*
+- **A2 (your answer).** Publish as soon as every check passes. *The new look goes
+  live without you seeing it first.*
 
 ### H. A mistake on the live site today, found while checking the data
 For some months the official record has worded "passed" three different ways, and the
@@ -26,23 +31,34 @@ site only recognises one of them. So today the page for the Epstein Files
 Transparency Act II shows the House step as "Not on record", although the House
 passed it 419 to 4, and the "passed" counts on the homepage run low. In Dec 10 to
 Dec 23, 117 passage lines are not being read.
-- **H1 (default taken).** The fix is built first on the new branch and waits with
-  the rest. *The mistake stays live until the new look is published.*
+- **H1 (default taken).** The fix is built first on the new branch and goes live with
+  the rest, when the new look is published (your answer to A). *The mistake stays
+  live until then.*
 - H2. Publish that one fix on its own as soon as it is built and checked.
   *The live site is corrected in a day or so; nothing about the look changes.*
 
 Recommended: H2. It is the one item here where waiting keeps something wrong in public.
 
-### B. About 3 dollars for plain titles on recent bills
+### B. About 3 dollars for plain titles on recent bills — ANSWERED
+**Your answer, 2026-12-24 19:42 CT: "And yes spend the money."** (B2.) One run, about
+3 dollars by the site's own estimate, which was never measured. What that does and
+does not cover (copilot calls, yours to change):
+- The run first prints how many bills and the estimated cost. If the estimate is
+  over 5 dollars it does not start, and the number comes back to you.
+- It covers bills with a floor result in the last 30 days that have a page here.
+  A bill with no official summary to write from gets no AI title and keeps its number.
+- Nothing after this one run is approved: no second run, no nightly AI.
+
 Many bills have no short name, only a sentence-long official title. Of the 32
 measures with a deciding vote or a new law in the last two weeks, 14 are like that,
 so their headline is a number: "H.Con.Res. 126 agreed to in House vote". That one is
 the Iran war-powers vote from your sketch. A paid AI run could write a short plain
 title for each, labeled as AI-written.
-- **B1 (default taken). Not spent.** *Those stories show the bill number, and the
-  page keeps them out of the top slots when a named bill is available.*
-- B2. Spend about 3 dollars on the recent bills. *The front page reads like news;
-  the titles carry the "AI-written. Not yet reviewed by a person." label.*
+- B1 (the default before you answered). Not spent. *Those stories show the bill
+  number, and the page keeps them out of the top slots when a named bill is available.*
+- **B2 (your answer).** Spend about 3 dollars on the recent bills. *The front page
+  reads like news; the titles carry the "AI-written. Not yet reviewed by a person."
+  label.*
 
 ### I. "It needed two thirds"
 Your sketch showed "two thirds needed" on the stock-trading vote (242 yes, 177 no,
@@ -129,6 +145,8 @@ The topics page uses the official vocabulary and promises not to rename it.
   keeps it on every row.
 - **No photos on stories.** The numbers are the picture. Portraits stay in "Your
   representatives" and on politicians' pages.
+- **The AI summary sentence shows on the lead story only.** Other stories get the AI
+  title and its label, not the summary.
 - **A story appears once as a card.** The "Latest" list is by date and can repeat one.
 - **"Became law" on the lead** comes from the bill's status. The Senate's own word
   for that vote was "Veto Overridden".

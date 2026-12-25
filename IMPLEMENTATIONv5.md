@@ -16,6 +16,12 @@ code, it says "survey figure".
 
 No site code was changed by the commit that adds this file.
 
+**Amended 2026-12-24, later the same day** (owner rulings O-6 and O-7, §1.1): the
+merge to master is no longer held, and AI plain titles are produced in this run.
+Changed for that: §1, VA-1, VA-2, G-13, G-14, X-05, §4.2 step 5, §4.4, §5, §6
+(work package WP-1A is new; WP-4 ends with the merge), §7 A and B. The same commit
+adds the push rule for this branch (§6.1 rule 12, a copilot call).
+
 ---
 
 ## §1 Authority
@@ -29,14 +35,21 @@ No site code was changed by the commit that adds this file.
 | O-3 | Laid out like Ground News or other news sites | direction §1 item 3 |
 | O-4 | The phone sketch is approved ("Yes this is good"). "Make all the decisions but implement these changes. Landing page should look like a Fox News or CNN. Keep away from too many words or AI slop design." | direction §1 item 4, §3 |
 | O-5 | The published V4 homepage is rejected (2026-12-21) | `STATUS.md` as of 2026-12-22 |
+| O-6 | **`redesign-v5` merges to master and publishes after the full gate passes.** 2026-12-24 19:42 CT, asked whether to merge and publish when the full test gate passes or hold the branch until he has seen screenshots: "Yes merge and push." | direction §1 item 6 |
+| O-7 | **AI plain titles are produced in this run.** Same message, asked whether to spend about 3 dollars of paid API use (the repo's estimate, not measured) on AI-written plain headlines for the recent bills: "And yes spend the money." | direction §1 item 7 |
 
-He has not seen a built page. He approved a sketch, not a specification.
+He has not seen a built page. He approved a sketch, not a specification. O-6 means
+he will first see the new look live, not in screenshots. O-7 approves about 3 dollars
+for one run; it approves nothing beyond that run, and how the run is done (§6.3) is
+a copilot call.
 
 ### 1.2 Copilot calls (copilot-authored, not reviewed by Sean; his to confirm or change)
 
 Every line of the direction's §4 to §8: L-1 to L-7 (layout), S-1 to S-7 (the story
 unit), K-1 to K-5 (look), P-1 to P-4 (other pages) and the process list. This file
-cites them by those ids and does not restate them.
+cites them by those ids and does not restate them. Two of those lines are superseded
+by O-6 and O-7 and are marked so in the direction: S-6's last sentence (with P-4's
+"AI text") and the process line "Nothing merges to master until Sean says so".
 
 ### 1.3 Architect defaults (this file's; neither owner rulings nor copilot calls)
 
@@ -46,7 +59,7 @@ in §7 and, in plain language, in `owner-questions-2026-12-24.md`.
 
 ### 1.4 Order of authority, reader-facing work on `redesign-v5`
 
-O-1..O-5 and the approved sketch → the direction's copilot calls → the 2026-12-17
+O-1..O-7 and the approved sketch → the direction's copilot calls → the 2026-12-17
 prompt and v4, where the direction is silent → v3, where v4 §2 says it stands →
 `MISSION.md` as amended 2026-12-24. Architect defaults rank below all of these.
 Rule 0 (nothing false or falsely framed) is not ranked: it binds every line.
@@ -76,9 +89,9 @@ Phases 3-9 data work: v3, unchanged.
 
 | # | v4 | Amendment |
 |---|---|---|
-| VA-1 | §7.1 rules 1, 10, 11: a worktree and branch per package, parallel sessions, PRs into `redesign-v4` | One branch, `redesign-v5`, in the main checkout, one session at a time, no worktrees (direction §8). No PR until WP-4, which opens one draft PR so CI runs (`ci.yml` runs on pull requests and on pushes to master only) |
-| VA-2 | OD-3: merge to master after the full gate | Does not cover `redesign-v5`. Nothing merges to master until Sean says so (direction §8; question A) |
-| VA-3 | A-03: package status notes under `docs/design/v4/status/` | `docs/design/v5/status/WP-<n>.md`. Only WP-4 edits `STATUS.md` |
+| VA-1 | §7.1 rules 1, 10, 11: a worktree and branch per package, parallel sessions, PRs into `redesign-v4` | One branch, `redesign-v5`, in the main checkout, one session at a time, no worktrees (direction §8). No PR until WP-4, which opens the one PR to master (`ci.yml` runs on pull requests and on pushes to master only) |
+| VA-2 | OD-3: merge to master after the full gate | The same for `redesign-v5`, by O-6: it merges to master and publishes after the full gate passes, in WP-4 and not before. (Until 19:42 CT on 2026-12-24 this row held the merge for Sean: a copilot call, superseded) |
+| VA-3 | A-03: package status notes under `docs/design/v4/status/` | `docs/design/v5/status/WP-<n>.md`. WP-4 edits `STATUS.md`; WP-1A replaces only its AI-spend line |
 | VA-4 | §8.8: "every hero slide and feed story carries an official source link" | Every story unit links to the site's page for that record, and that page carries the official link (`test:links`, unchanged). A unit with no built page links to the official source itself. Rows on `/congress` keep "Official record" (AD-9) |
 | VA-5 | A-01: gate widths and six screenshot widths | Gate widths unchanged. V5 screenshots: 375, 768, 1440 |
 
@@ -89,8 +102,9 @@ K-03 no route, feed, query parameter, data contract or calculation lost; K-06 th
 party-majority rule; K-07 the motion table and `resolvesMeasure()`; K-08 the member
 URL scheme; K-12 no values lists or trust banners; K-13 no third-party request.
 Also standing: v4 §4.2 dark palette, §4.3 party and grade colors, §4.4 outcome
-marks, §4.6 except what K-2 and K-5 tighten, CC-1 photography, OD-2 (no AI text is
-produced in this run: S-6, P-4), A-02 truthful empty states.
+marks, §4.6 except what K-2 and K-5 tighten, CC-1 photography, A-02 truthful empty
+states, and v4 §6 in full (OD-2: AI-written text publishes labeled; CC-3; K-14),
+which WP-1A builds as written (§6.3).
 
 ### 2.4 Gates, tests and checks that pin the changed content
 
@@ -112,9 +126,10 @@ package that makes the change, in the same commit as the page change (v4 §8.8).
 | G-08 | `test:ms-date` | Footer strings "Data last updated", "Federal data last updated" | Unchanged. A footer restyle keeps both strings | 1 |
 | G-09 | `test:flag-off` (lines 47-49) | `/accountability` is built and public | Unchanged | — |
 | G-10 | `test:metrics-sections` | `data-metric` and `data-ranking` sections on `/methods` equal the data | Unchanged. The four new `/methods` sections carry neither attribute | 1 |
-| G-11 | `test:contract` (alias `test:p10-contract`), `docs/design/v4/contract-baseline.json` | Routes, feeds, query parameters, script names, anchors. On `/` only `main` is live. Member page: `activity`, `cmte-h`, `dist-h`, `f-kind`, `f-topic`, `grades`, `main`, `prio-h`, `sides-h`, `work` | Nothing removed. WP-4 adds by hand: `/` `top`, `whats-next`, `your-representatives`; `/methods` `lead-stories`, `routine-items`, `party-bars`, `party-tag`; `/congress` `feed`, `months`; member page `key-votes`. The retired entry `week-h` gets `replacement` `/#top`, `replacement_owner` `V5-WP1` and the reason extended with "V5 direction L-3". Band ids are not added: a band with no story is not rendered | 4 |
+| G-11 | `test:contract` (alias `test:p10-contract`), `docs/design/v4/contract-baseline.json` | Routes, feeds, query parameters, script names, anchors. On `/` only `main` is live. Member page: `activity`, `cmte-h`, `dist-h`, `f-kind`, `f-topic`, `grades`, `main`, `prio-h`, `sides-h`, `work` | Nothing removed. WP-4 adds by hand: `/` `top`, `whats-next`, `your-representatives`; `/methods` `lead-stories`, `routine-items`, `party-bars`, `party-tag`, `ai-text`; `/congress` `feed`, `months`; member page `key-votes`. The retired entry `week-h` gets `replacement` `/#top`, `replacement_owner` `V5-WP1` and the reason extended with "V5 direction L-3". Band ids are not added: a band with no story is not rendered | 4 |
 | G-12 | `test:file-count` | 20,000 limit, warning at 18,000; 18,195 files on 2026-12-21 | Unchanged. V5 adds no route | 4 |
-| G-13 | `test:links`, `test:feed-ids`, `test:action-rows`, `test:motions`, `test:search`, `test:ai-labels` | Not homepage content (`search` and `ai-labels` print PENDING) | Unchanged | — |
+| G-13 | `test:links`, `test:feed-ids`, `test:action-rows`, `test:motions`, `test:search` | Not homepage content (`search` prints PENDING) | Unchanged | — |
+| G-14 | `test:ai-labels` (v4 §8.7) | Prints PENDING: `scripts/check-ai-labels.mjs` does not exist, so nothing is checked | Built as v4 §8.7 wrote it: every `data-ai-text` element has the label; every string from `data/ai-text/` in the build sits inside one; AI text present ⇔ `/methods#ai-text` present and the old "nothing is written ... by an automated process" sentence absent. The npm script name is unchanged | 1A |
 
 **Playwright (`site/e2e/`; one project, Pixel 5)**
 
@@ -159,7 +174,7 @@ package that makes the change, in the same commit as the page change (v4 §8.8).
 | X-02 | Banned words (`uv run checks`; `tests/test_bootstrap.py`): `data/`, `site/src/`, `site/dist/` | Unchanged. New copy and code comments avoid the list. Root `.md` files and `docs/**` are not scanned | all |
 | X-03 | `tests/test_privacy_accuracy.py:412-447` | Unchanged. S-7 reads `REPS_STORAGE_KEY`; no new key, cookie or session storage. `storageDisclosure.ts:98` names "Remember on this device" in "Your representatives" on the front page: both names stay | 1 |
 | X-04 | Other pytest copy tests (`test_public_repo_claims.py`, `test_bootstrap.py`) | None pins homepage, navigation or `/congress` content. No change expected; if one is needed, same commit, assertion replaced | 4 |
-| X-05 | `.github/workflows/ci.yml` | No step changes: every script name stays. v4's unfinished wiring (`test:schedule`, `test:media`, the flag-on suite) is still v4 WP-14's, and V5 keeps those checks green so it can be done | 4 |
+| X-05 | `.github/workflows/ci.yml` | Two additions, both required by v4 once AI text publishes: a `npm run test:ai-labels` step, and the new pure ingest modules of WP-1A in the pytest coverage list (v4 §8.9), with the same line in `STATUS.md`. Nothing else changes. v4's other unfinished wiring (`test:schedule`, `test:media`, the flag-on suite) is still v4 WP-14's, and V5 keeps those checks green so it can be done | 4 |
 | X-06 | Full gate (`STATUS.md` "Before any data commit or push") | Unchanged sequence; WP-4 only | 4 |
 
 ---
@@ -181,7 +196,7 @@ package that makes the change, in the same commit as the page change (v4 §8.8).
 | Vote requirement (S-4 a, S-6) | `RollCall.requirement`; `thresholdSentence()`, `site/src/lib/v4/requirements.ts:100` | **Not available: 0 of 3,672 roll calls carry a value** (58 carry `null`, the rest no key). The backfill has never run (`owner-questions-2026-12-17.md` Part 3 Q1). The marker and T-3 are absent on every story |
 | Schedule (L-2) | `getSchedule()`, `site/src/lib/v4/schedule.ts`, reads `data/schedule/latest.json` | Present but frozen: read 2026-12-17T21:34Z, 77 items, none starting after 2026-12-24. The band shows its stale line and its empty states. Not a V5 defect |
 | Reps storage (S-7) | `site/src/lib/v4/myreps.ts`: key `civic-ledger:my-reps`, value `{state, district}`; positions reach the page only through `repsData(rollIds)` in `site/src/components/reps/build.ts`; mounts `[data-reps-vote="<roll>"]` filled by `reps/island.ts` | Present. Nothing new is stored. WP-1 passes the roll ids of the story units on the page |
-| Official short title (S-6) | `Bill.title_official` only (congress.gov `title`: the short title when one exists, else the long title). `HEADLINE_TITLE_MAX = 90`: a longer title is replaced by the measure number | **Partly available.** Survey figure: 14 of the 32 measures with a deciding vote or a new law in Dec 10-23 have no short title. No plain title exists (`aiTextFor()` returns null) |
+| Official short title (S-6) | `Bill.title_official` only (congress.gov `title`: the short title when one exists, else the long title). `HEADLINE_TITLE_MAX = 90`: a longer title is replaced by the measure number | **Partly available.** Survey figure: 14 of the 32 measures with a deciding vote or a new law in Dec 10-23 have no short title. No plain title exists today (`aiTextFor()` returns null); WP-1A produces them for its first-run scope (O-7) |
 | Nominee names | `vote_title`, `document_text` | **Not available** (null everywhere). A nomination headline is a PN number |
 | Chamber diagram (S-4 c) | `components/vote/ChamberDiagram.astro` | Present. Not used on the front page in this run: the tally plate is the visual; the diagram stays on the vote page |
 | Member's position on a roll call (P-2) | `getMemberVotes(memberId)`, `data.ts` | Present |
@@ -316,8 +331,8 @@ Pure function over `feedDays()` output, tested in `e2e/unit/front.spec.ts`.
    tier, then the newest date.
 4. **Order.** Tier, then date newest first, then key (L-5).
 5. **Titled** means the bill has a `title_official` of at most `HEADLINE_TITLE_MAX`
-   characters. A headline built from a bill number, a PN number or a question alone is
-   untitled (AD-12).
+   characters, or a published `plain_title` (`aiTextFor(bill_id)`, O-7). A headline
+   built from a bill number, a PN number or a question alone is untitled (AD-12).
 6. **Slots.** Lead: the first titled candidate, else the first. Secondary: the next
    three, titled ones first; an untitled story fills a slot only when no titled one is
    left (AD-5). Latest: every candidate, newest first, the first eight; it may name a
@@ -370,6 +385,16 @@ article[data-story][data-story-kind][data-date][data-chamber][data-roll?]
   nomination question naming more than one PN number reads "{Chamber} confirms {n}
   nominations". An untitled story prints its headline alone: the long official title
   is one tap away on the bill page (S-1; AD-25).
+- **AI text (O-7; v4 §6).** When `aiTextFor(story.bill_id)` returns a record, the
+  headline is its `plain_title` joined to the same T-1 event phrase (v4 §6.2), and
+  the `lead` size also prints its `summary` under the headline (AD-28). Both render
+  only through `components/ai/AiText.astro`, which stamps `data-ai-text` and prints
+  the label "AI-written. Not yet reviewed by a person." with its `/methods#ai-text`
+  and "Report a problem" links (v4 §6.3). No record, a stale one or a withdrawn field:
+  the template text above, with no label. The official title stays one tap away on
+  the bill page behind "View official wording" (AD-29). `why_it_matters` is not shown
+  in a story unit. WP-1 builds this path against the stub (`aiTextFor()` returns
+  null); WP-1A makes it return records.
 - **Plate.** For a roll-call story, that roll: `data-outcome-source="roll"`, label
   `rollOutcome(rc).label` (the chamber's own word, S-5). For a became-law or vetoed
   story: `data-outcome-source="bill"`, label and mark from `billStages(bill).status`
@@ -385,6 +410,7 @@ article[data-story][data-story-kind][data-date][data-chamber][data-roll?]
 - **Record link.** `a[data-record]` to `story.href` when it is a built `/v/` or `/b/`
   page; otherwise `a[data-official-source]` to `story.source_url` (AD-9).
 - **Words.** At most 30 per unit, numbers not counted (S-1); the unit spec counts them.
+  The AI label with its two links, and the lead's AI `summary`, are not counted (AD-28).
 - **No image** (AD-27).
 
 ### 4.5 Coming up and Your representatives
@@ -458,6 +484,8 @@ sketch). None is evaluative. `{n}` is a number; dates print as "Dec 17".
 | Footer and phone menu, secondary | How these stories are chosen → `/methods#lead-stories` | moved from the hero |
 | `/congress` | {Chamber} confirmed {n} nominations | direction P-1 |
 | Member page | Key votes · Voted against most of their party | direction P-2; question K |
+| AI text label | AI-written. Not yet reviewed by a person. · Report a problem · View official wording | existing, v4 §6.3; the label is the owner's wording (2026-12-17) and changes only by his decision |
+| `/methods#ai-text` and the replaced lead sentence | written by WP-1A to v4 §6.5's list (what is AI-written, the source, the model and prompt version, the guards, the label, how to report a problem) | not written here; WP-1A lists the final text in its status note |
 
 `/methods`, four new sections under one group heading "The front page", rendered from
 constants exported by `lib/v5/` (never retyped in the page):
@@ -493,8 +521,8 @@ constants exported by `lib/v5/` (never retyped in the page):
 
 ## §6 Work packages
 
-Built in this order, one session at a time: WP-1 → WP-2 → WP-3 → WP-4. A package
-starts only after the previous status note says done.
+Built in this order, one session at a time: WP-1 → WP-1A → WP-2 → WP-3 → WP-4. A
+package starts only after the previous status note says done.
 
 ### 6.1 Rules for every package
 
@@ -502,7 +530,8 @@ starts only after the previous status note says done.
    read `STATUS.md` "Live facts"; `git status` must show nothing but
    `PREVIEW-HOW-TO.txt` (untracked on purpose); `git fetch`, fast-forward only.
    Do not merge master into the branch; WP-4 does that once.
-2. **Paths.** Edit only the paths your package lists. Frozen for every package:
+2. **Paths.** Edit only the paths your package lists. Frozen for every package
+   (WP-1A's own list in §6.3 and WP-4's two `ci.yml` additions excepted):
    `data/**`, `ingest/**`, `.github/**`, `site/package.json`, `site/astro.config.mjs`,
    `site/src/pages/ms/**`, every feed and events endpoint, `site/src/lib/flags.ts`,
    `motions.ts`, `lib/v4/outcome.ts`, `MISSION.md`, `CLAUDE.md`, `AGENTS.md`, the
@@ -511,9 +540,9 @@ starts only after the previous status note says done.
    `site/src/components/front/`, `site/src/components/profile/`,
    `site/src/styles/pages/front.css` and `story.css`. A component that leaves a page
    stays on disk.
-4. **Not in this run** (P-4, guardrails): data changes, ingest runs, paid API calls,
-   AI text, a new dependency, a new npm script name, a new route, search, statements,
-   grades, the accountability spotlight, topic renaming.
+4. **Not in this run** (P-4, guardrails): data changes, ingest runs and paid API
+   calls outside WP-1A; a new dependency, a new npm script name, a new route, search,
+   statements, grades, the accountability spotlight, topic renaming.
 5. **Copy.** Only the strings in §5. A further string must be non-evaluative and is
    listed in the status note as copilot-authored, not reviewed by Sean. Anything
    evaluative stops and goes to `owner-questions-2026-12-24.md`.
@@ -533,6 +562,8 @@ starts only after the previous status note says done.
    5. The package's one Lighthouse URL, where named:
       `npx lhci autorun --collect.url=<url>`. If the override is not honoured, say so
       and leave Lighthouse to WP-4.
+   A package that changes Python adds `uv run ruff check .` and the pytest files that
+   cover the modules it changed.
    Not in the fast set, WP-4 only: `uv run checks`, `verify-recompute`, the full
    pytest line, the whole Playwright suite, the flag-on suite, Lighthouse on all 14 URLs.
 9. **Screenshots.** The existing script, no new one:
@@ -550,7 +581,15 @@ starts only after the previous status note says done.
 11. **Finish.** Status note `docs/design/v5/status/WP-<n>.md`: what shipped; each done
     criterion with its evidence; each check with the tail of its output; strings added;
     every place the build departs from this file and why; what is not done. Commit
-    `V5-WP<n>: <what>`, push `redesign-v5`. No merge. No PR before WP-4.
+    `V5-WP<n>: <what>`, push `redesign-v5`. No merge and no PR before WP-4.
+12. **Push rule for `redesign-v5`** (copilot call, 2026-12-24; on this branch it
+    replaces "run both gates before every push"). A documents-only commit: `uv run
+    ruff check .` and the pytest files that open or pin the documents it changed
+    (search `tests/` for their names). A package commit: the fast check set (rule 8).
+    The full gate runs once, in WP-4, before the merge to master; CI runs on the PR.
+    Reason: on this machine the full pytest line ran 40 minutes without finishing on
+    2026-12-24 and holds every build turn behind it. Check free memory before pytest,
+    the build and Playwright; if a step fails for lack of memory, report it and stop.
 
 ### 6.2 WP-1 — Foundation, story components and the homepage
 
@@ -576,7 +615,10 @@ tests moved in by E-03, E-06, E-08, E-09, E-11); `site/scripts/check-media.mjs`,
    `h-119-2-0345`, `h-119-2-0364`, `s-119-2-0333`, one roll where a share would round
    to 100 with a nay, one party tie, one roll with null `party_totals`.
 3. `lib/v5/front.ts` `selectFront()` (§4.2) and its unit tests (E-18).
-4. The story unit (§4.4) in its three sizes.
+4. The story unit (§4.4) in its three sizes, with the AI text path built against the
+   stub: `aiTextFor()` and `components/ai/AiText.astro` are read, not edited. A unit
+   test gives the headline function a record, a record with the title withdrawn, and
+   none.
 5. The homepage (§4.1), with the outage notice, section links, empty state and closing line.
 6. Look (§4.7): tokens, type, navigation (V-07), footer links, contrast table.
 7. Mount `StatusStrip`, `Scoreboard`, `RecentHistory` on `/congress`, unchanged.
@@ -597,6 +639,8 @@ tests moved in by E-03, E-06, E-08, E-09, E-11); `site/scripts/check-media.mjs`,
 - Navigation: five destinations; `/accountability` answers 200 and is in the footer.
 - Light and dark pass axe on every page (E-27); the contrast table has no failing pair.
 - The four `/methods` sections exist with their ids.
+- No `data-ai-text` element in the build (no AI file exists yet); the headline unit
+  test covers the three AI cases.
 - Lighthouse on `/`: performance and accessibility at or above 0.90, CLS at most 0.1,
   LCP at most 2,500 ms.
 
@@ -606,7 +650,91 @@ tests moved in by E-03, E-06, E-08, E-09, E-11); `site/scripts/check-media.mjs`,
 call, `/federal` (the type and canvas change reach every page). Also `/` with a state
 chosen, and `/` in the empty state if the record gives one.
 
-### 6.3 WP-2 — `/congress`
+### 6.3 WP-1A — AI text (O-7)
+
+v4 §6 and v4 WP-12, as written. Read v4 §6 in full first. This section adds only the
+money rules for this one run and what V5's pages need. Commits `V5-WP1A: <what>`;
+status note `docs/design/v5/status/WP-1A.md`.
+
+**Owns** (v4 WP-12's list): `ingest/bill_summaries.py`, `ingest/ai_text.py`;
+`ingest/prompts/summarize_measure/**`, `check_measure_text/**`; `data/config/ai.yaml`
+(the two new tasks only); `data/ai-text/**` and its schema under `data/schema/`;
+`tests/test_ai_text*.py`; `site/src/lib/v4/aitext.ts`, `disclosure.ts`;
+`site/src/components/ai/**`; `site/scripts/check-ai-labels.mjs`.
+**Edits:** `site/src/pages/methods.astro` (the `#ai-text` section, and its lead
+sentence, which today is typed into the page at line 187 and must come from
+`disclosure.ts`); `site/e2e/reference.spec.ts`, `front.spec.ts` and `e2e/unit/` for
+the label; the AI-spend line of `STATUS.md` "Live facts" (the one exception to
+rule 2). **Not edited:** `ingest/ai.py`, `ingest/cli.py` (run the modules as
+`uv run python -m ingest.<module>`), `.github/**`.
+
+**Money: hard rules**
+1. Sean approved "about 3 dollars" for one run (O-7). Nothing beyond it is approved.
+2. **Count before spend** (v4 §6.4 step 6). The run first prints how many measures
+   and the estimated cost, and stops. **If the printed estimate is over 5.00 dollars**
+   (`per_run_cost_cap_usd` in `data/config/ai.yaml`), **the run does not start.** Write
+   the count and the estimate in `owner-questions-2026-12-24.md` for Sean, finish the
+   package without AI text (template headlines, no label, `/methods` unchanged) and
+   say so in the status note.
+3. Everything this package spends counts against the same 5.00, a sample included.
+   A second full run, a wider scope, or a rerun after a prompt change is not approved:
+   stop and ask (AD-31).
+4. The cap in `ai.yaml` is not raised. Every call goes through `ingest/ai.py`: input
+   hash, raw response cached, one audit line per call in `data/quality/ai-calls/`,
+   no `temperature`, `max_retries=0`.
+5. Model ids and prices are confirmed against the current model documentation before
+   the first call (v4 §6.4 step 3), and the status note says what was found.
+6. The nightly gets no API key and no AI step. v4 OQ-5 stays at its default.
+
+**Scope of the run.** v4 OQ-4 option A: measures with a floor outcome in the last 30
+days of the record that have a bill page (53 on 2026-12-17; v4's estimate of about
+6 cents a measure was never measured). A measure with no CRS summary gets no AI text
+at all (v4 §6.2) and keeps its template headline, so some stories will still be
+headed by a number: the status note says how many.
+
+**Steps**
+1. CRS summaries: confirm the congress.gov endpoint with one cached call (v4 §6.2),
+   then `ingest/bill_summaries.py`, cached first, one request a second. No AI, no cost.
+2. Prompt files and the two `ai.yaml` tasks (`summarize_measure`, `check_measure_text`),
+   each pinned by `prompt_sha256`. `ingest/ai_text.py` with every guard of v4 §6.4
+   step 4: schema and length; the banned-words list; every number in the output
+   appears in the source; the checker returns every sentence as supported. A
+   `plain_title` never drops who a measure covers (v4 §9 item 6): the prompt says so
+   and the checker is asked it. Any failure: nothing is published for that measure.
+3. Tests for the new modules, 100% branch on their pure parts, from fixtures: no
+   network, no API call.
+4. Count before spend (money rule 2). Paste the printed lines into the status note.
+5. The run. One file per measure, `data/ai-text/bills/<bill_id>.json`, as v4 §6.4
+   step 5, `status: "ai_unreviewed"`.
+6. The CRS text the site quotes and hashes is committed with it (AD-30). v4 caches
+   CRS summaries under `data/raw/`, which is gitignored and absent in CI and in the
+   nightly build, so the stale check and "View official wording" could not work
+   there. Keep the source text and its version date inside the `data/ai-text/` tree,
+   attributed to CRS.
+7. Site: `aiTextFor()` returns the current, valid, non-withdrawn record;
+   `AiText.astro` prints the label and its two links; `/methods#ai-text` and
+   `disclosure.ts`; `data/ai-text/withdrawn.json`. **The `/methods` lead sentence
+   flips in the same commit that adds the first `data/ai-text/` file** (rule 0, v4 §6.5).
+8. `scripts/check-ai-labels.mjs` (G-14).
+9. Screenshots and review (rules 9, 10).
+
+**Done, with the evidence to report**
+- The count-before-spend lines, and the amount actually spent, from the audit lines.
+- Measures with AI text; with none because there is no CRS summary; refused by a guard.
+- `test:ai-labels` output, no longer PENDING.
+- A withdrawn field falls back to the template (shown in a test, not in published data).
+- The front page list again, marking which headlines are now AI-written, and that
+  each carries the label.
+- `/methods` has `#ai-text` and no longer says nothing is written by an automated
+  process.
+- The banned-words test passes over `data/ai-text/`.
+
+**Checks:** the fast set; `uv run ruff check .`; `uv run pytest -q tests/test_ai_text*.py`
+with `--cov` on the new modules, `--cov-branch --cov-fail-under=100`.
+**Playwright specs:** `front`, `home`, `reference`, `congress`, `unit/`.
+**Screenshots:** `/`, `/methods`, a bill page with AI text, one without.
+
+### 6.4 WP-2 — `/congress`
 
 **Owns:** `site/src/pages/congress/index.astro`, `[month].astro`;
 `site/src/components/feed/**`; `components/home/StatusStrip.astro`, `Scoreboard.astro`,
@@ -644,7 +772,7 @@ build and the file count has not risen.
 **Playwright specs:** `congress`, `activity`, `home`, `front`, `feeds`.
 **Screenshots:** `/congress`, the latest month page, `/congress/upcoming`.
 
-### 6.4 WP-3 — Member page top and key votes
+### 6.5 WP-3 — Member page top and key votes
 
 **Owns:** `site/src/pages/m/[member]/[page].astro`;
 `site/src/components/MemberStats.astro`; `components/profile/**`;
@@ -670,9 +798,10 @@ Lighthouse on `/m/A000055/1` at or above 0.90 with CLS at most 0.1.
 **Playwright specs:** `members`, `drilldown`, `serving-note`, `lighthouse-fixes`, `compare`.
 **Screenshots:** a House member, a senator, a delegate, a departed member, page 2.
 
-### 6.5 WP-4 — Integration
+### 6.6 WP-4 — Integration and the merge
 
-**Owns:** `docs/design/v4/contract-baseline.json`; `site/lighthouserc.cjs` and
+**Owns:** `docs/design/v4/contract-baseline.json`; `.github/workflows/ci.yml` (the two
+additions of X-05 only); `site/lighthouserc.cjs` and
 `site/e2e/fixtures.ts`, `a11y.spec.ts`, `mobile.spec.ts`, `e2e-flag-on/**` if a fix
 is needed; `docs/design/v5/release/**`; `STATUS.md`.
 
@@ -680,21 +809,35 @@ is needed; `docs/design/v5/release/**`; `STATUS.md`.
 1. Merge `origin/master` into `redesign-v5` (the nightly's data).
 2. Walk §2.4 row by row and write, for each, the test or check that now carries the
    statement. A row with no carrier is fixed before going on.
-3. Contract baseline (G-11). Directory, bill and vote pages (P-3): confirm in the
-   screenshots that they took the type and the white canvas; no restructure.
+3. Contract baseline (G-11). The two `ci.yml` additions (X-05). Directory, bill and
+   vote pages (P-3): confirm in the screenshots that they took the type and the white
+   canvas; no restructure.
 4. The full gate, as one script in one background task, every step with
    `CI=true GITHUB_ACTIONS=true`: `STATUS.md` "Before any data commit or push", plus
    the flag-on suite.
 5. Whole-site screenshots into `docs/design/v5/release/`: every named page of
    `v4:shoot`, widths 375, 768, 1440, light and dark; the rule 10 review once more
    across pages.
-6. `STATUS.md`: V5 state, what Sean owes, under 50 lines, replace not append.
-7. Push. A push to this branch does not start CI, so open one **draft** PR from
-   `redesign-v5` to master, titled "V5 news layout (do not merge: waits for Sean)",
-   and wait for its run to finish green. **No merge to master** (question A).
+6. Push `redesign-v5`. **Only if the full gate is green**, open the PR from
+   `redesign-v5` to master, the way this repo has merged before (PR #24), and wait
+   for its CI to finish green. If the gate or the PR's CI is not green: no merge;
+   report what failed.
+7. **Merge (O-6).** `gh pr merge --merge`: a merge commit, no squash, no rebase, no
+   force. If master gained anything but the nightly's `data:` commits since the gate
+   ran, merge master into the branch and run the gate again first.
+8. After the merge: wait for CI on master's merge commit to finish green (do not push
+   to master while it runs: `ci.yml` cancels an in-progress run on the same ref);
+   confirm the Cloudflare build for master succeeded; confirm the live site serves
+   the new homepage (`https://civicledger.net/` has `data-section-links` and
+   `data-home-section="lead"` and no `section class="hero"`) and that `/congress`,
+   one member page, one bill, one roll call and `/methods` answer 200.
+9. Then `STATUS.md`, on master, as its own `V5-WP4: STATUS` commit: V5 live, what was
+   and was not built, the AI-spend ledger, what Sean owes. Under 50 lines, replace
+   not append.
 
-**Done:** the gate's log; CI run id; the row-by-row table from step 2; the baseline
-diff; the screenshot folder; the list of open questions with their defaults still
+**Done:** the gate's log; the row-by-row table from step 2; the baseline diff; the
+screenshot folder; the PR number and merge commit; the master CI run id; the live
+checks with the time they were made; the open questions with their defaults still
 standing.
 
 ---
@@ -706,18 +849,18 @@ taken. None blocks a package.
 
 | # | Question | Default taken |
 |---|---|---|
-| A | Merge to master and publish, or hold for his look | Hold |
-| B | About 3 dollars of paid API use for AI plain titles on recent bills | Not spent; untitled stories show the bill number |
+| A | Merge to master and publish, or hold for his look | **Answered by Sean, 2026-12-24 19:42 CT: "Yes merge and push."** Merge after the full gate (O-6; WP-4). The earlier default was Hold |
+| B | About 3 dollars of paid API use for AI plain titles on recent bills | **Answered by Sean, 2026-12-24 19:42 CT: "And yes spend the money."** One run, WP-1A (O-7). The earlier default was Not spent |
 | C | The lead order L-5, with AD-2, AD-5, AD-12 | As §4.2 |
 | D | The routine rule L-4, with AD-3, AD-7 | As §4.2 |
 | E | Accountability out of the primary navigation | Out; route and footer link kept |
 | F | Sans headlines, and the white page (AD-18) | Source Sans 3 at 700; white canvas site-wide |
 | G | Plain-language issue groupings | Not built |
-| H | FIX-1: publish the passage-line fix alone | Built first on `redesign-v5`; waits with the rest |
+| H | FIX-1: publish the passage-line fix alone | Built first on `redesign-v5`; goes live with the rest at the WP-4 merge |
 | I | The "needed two thirds" note: run the fill-in | Not run; no note |
 | J | Where the strip, scoreboard and calendar went (AD-8) | `/congress` |
 | K | The label "Key votes" for a rule that is "the newest ten" | "Key votes", as the direction says |
-| L | Smaller defaults, listed for a look | AD-4, 6, 9, 10, 11, 13, 14, 16, 17, 19, 20, 21, 24, 25, 26, 27 |
+| L | Smaller defaults, listed for a look | AD-4, 6, 9, 10, 11, 13, 14, 16, 17, 19, 20, 21, 24, 25, 26, 27, 28, 29, 30, 31 |
 
 | AD | Default | Where |
 |---|---|---|
@@ -745,5 +888,9 @@ taken. None blocks a package.
 | 25 | An untitled story prints no official title under its headline | §4.4 |
 | 26 | A representative's card lists their votes on the stories above, at most eight | §4.5 |
 | 27 | No image in a story unit | §2.1 V-10 |
+| 28 | The AI `summary` shows on the lead only; the AI label and the lead's summary are outside S-1's 30 words | §4.4 |
+| 29 | With an AI title, the official title is one tap away on the bill page, not in the unit | §4.4 |
+| 30 | The CRS summary text the site quotes is committed inside `data/ai-text/` | §6.3 step 6 |
+| 31 | All WP-1A spending, a sample included, stays under the 5.00 cap; any second run stops and asks | §6.3 |
 
 (AD-15, AD-22 and AD-23 were folded into V-07, rule 9 and FIX-1.)

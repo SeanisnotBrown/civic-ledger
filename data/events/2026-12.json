@@ -1,6 +1,1512 @@
 {
-  "count": 5355,
+  "count": 5422,
   "events": [
+    {
+      "action_code": "1000",
+      "bill_id": "hr11624-119",
+      "committees": null,
+      "date": "2026-12-28",
+      "has_page": false,
+      "id": "hr11624-119--2026-12-28--07bd9746178b",
+      "policy_area": null,
+      "rollcall_id": null,
+      "source_system": "Library of Congress",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/11624",
+      "subjects": [],
+      "text": "Introduced in House",
+      "type": "IntroReferral"
+    },
+    {
+      "action_code": "H11100",
+      "bill_id": "hr11624-119",
+      "committees": [
+        "Transportation and Infrastructure Committee"
+      ],
+      "date": "2026-12-28",
+      "has_page": false,
+      "id": "hr11624-119--2026-12-28--2351a699abb9",
+      "policy_area": null,
+      "rollcall_id": null,
+      "source_system": "House floor actions",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/11624",
+      "subjects": [],
+      "text": "Referred to the House Committee on Transportation and Infrastructure.",
+      "type": "IntroReferral"
+    },
+    {
+      "action_code": "Intro-H",
+      "bill_id": "hr11624-119",
+      "committees": null,
+      "date": "2026-12-28",
+      "has_page": false,
+      "id": "hr11624-119--2026-12-28--329c020a1be5",
+      "policy_area": null,
+      "rollcall_id": null,
+      "source_system": "Library of Congress",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/11624",
+      "subjects": [],
+      "text": "Introduced in House",
+      "type": "IntroReferral"
+    },
+    {
+      "action_code": "H12200",
+      "bill_id": "hr1555-119",
+      "committees": [
+        "Natural Resources Committee"
+      ],
+      "date": "2026-12-28",
+      "has_page": false,
+      "id": "hr1555-119--2026-12-28--424bdf71bf84",
+      "policy_area": "Energy",
+      "rollcall_id": null,
+      "source_system": "House floor actions",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/1555",
+      "subjects": [
+        "Energy revenues and royalties",
+        "Indian lands and resources rights",
+        "Mining",
+        "Oil and gas"
+      ],
+      "text": "Reported (Amended) by the Committee on Natural Resources. H. Rept. 119-957.",
+      "type": "Committee"
+    },
+    {
+      "action_code": "H12410",
+      "bill_id": "hr1555-119",
+      "committees": null,
+      "date": "2026-12-28",
+      "has_page": false,
+      "id": "hr1555-119--2026-12-28--5381b497c1ae",
+      "policy_area": "Energy",
+      "rollcall_id": null,
+      "source_system": "House floor actions",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/1555",
+      "subjects": [
+        "Energy revenues and royalties",
+        "Indian lands and resources rights",
+        "Mining",
+        "Oil and gas"
+      ],
+      "text": "Placed on the Union Calendar, Calendar No. 832.",
+      "type": "Calendars"
+    },
+    {
+      "action_code": "5000",
+      "bill_id": "hr1555-119",
+      "committees": [
+        "Natural Resources Committee"
+      ],
+      "date": "2026-12-28",
+      "has_page": false,
+      "id": "hr1555-119--2026-12-28--e6b92ce5ba57",
+      "policy_area": "Energy",
+      "rollcall_id": null,
+      "source_system": "Library of Congress",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/1555",
+      "subjects": [
+        "Energy revenues and royalties",
+        "Indian lands and resources rights",
+        "Mining",
+        "Oil and gas"
+      ],
+      "text": "Reported (Amended) by the Committee on Natural Resources. H. Rept. 119-957.",
+      "type": "Committee"
+    },
+    {
+      "action_code": "H12410",
+      "bill_id": "hr181-119",
+      "committees": null,
+      "date": "2026-12-28",
+      "has_page": false,
+      "id": "hr181-119--2026-12-28--034509a1aa57",
+      "policy_area": "Environmental Protection",
+      "rollcall_id": null,
+      "source_system": "House floor actions",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/181",
+      "subjects": [
+        "Animal protection and human-animal relationships",
+        "Endangered and threatened species"
+      ],
+      "text": "Placed on the Union Calendar, Calendar No. 830.",
+      "type": "Calendars"
+    },
+    {
+      "action_code": "H12200",
+      "bill_id": "hr181-119",
+      "committees": [
+        "Natural Resources Committee"
+      ],
+      "date": "2026-12-28",
+      "has_page": false,
+      "id": "hr181-119--2026-12-28--14a484591f3f",
+      "policy_area": "Environmental Protection",
+      "rollcall_id": null,
+      "source_system": "House floor actions",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/181",
+      "subjects": [
+        "Animal protection and human-animal relationships",
+        "Endangered and threatened species"
+      ],
+      "text": "Reported (Amended) by the Committee on Natural Resources. H. Rept. 119-955.",
+      "type": "Committee"
+    },
+    {
+      "action_code": "5000",
+      "bill_id": "hr181-119",
+      "committees": [
+        "Natural Resources Committee"
+      ],
+      "date": "2026-12-28",
+      "has_page": false,
+      "id": "hr181-119--2026-12-28--af47bdd71f98",
+      "policy_area": "Environmental Protection",
+      "rollcall_id": null,
+      "source_system": "Library of Congress",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/181",
+      "subjects": [
+        "Animal protection and human-animal relationships",
+        "Endangered and threatened species"
+      ],
+      "text": "Reported (Amended) by the Committee on Natural Resources. H. Rept. 119-955.",
+      "type": "Committee"
+    },
+    {
+      "action_code": "H12200",
+      "bill_id": "hr231-119",
+      "committees": [
+        "Natural Resources Committee"
+      ],
+      "date": "2026-12-28",
+      "has_page": false,
+      "id": "hr231-119--2026-12-28--b7b5f8a69c44",
+      "policy_area": "Water Resources Development",
+      "rollcall_id": null,
+      "source_system": "House floor actions",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/231",
+      "subjects": [
+        "Arizona",
+        "California",
+        "Colorado",
+        "Congressional oversight",
+        "Nevada",
+        "New Mexico",
+        "Utah",
+        "Water resources funding",
+        "Wyoming"
+      ],
+      "text": "Reported (Amended) by the Committee on Natural Resources. H. Rept. 119-956.",
+      "type": "Committee"
+    },
+    {
+      "action_code": "H12410",
+      "bill_id": "hr231-119",
+      "committees": null,
+      "date": "2026-12-28",
+      "has_page": false,
+      "id": "hr231-119--2026-12-28--e63642392cfa",
+      "policy_area": "Water Resources Development",
+      "rollcall_id": null,
+      "source_system": "House floor actions",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/231",
+      "subjects": [
+        "Arizona",
+        "California",
+        "Colorado",
+        "Congressional oversight",
+        "Nevada",
+        "New Mexico",
+        "Utah",
+        "Water resources funding",
+        "Wyoming"
+      ],
+      "text": "Placed on the Union Calendar, Calendar No. 831.",
+      "type": "Calendars"
+    },
+    {
+      "action_code": "5000",
+      "bill_id": "hr231-119",
+      "committees": [
+        "Natural Resources Committee"
+      ],
+      "date": "2026-12-28",
+      "has_page": false,
+      "id": "hr231-119--2026-12-28--f64969d07ca4",
+      "policy_area": "Water Resources Development",
+      "rollcall_id": null,
+      "source_system": "Library of Congress",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/231",
+      "subjects": [
+        "Arizona",
+        "California",
+        "Colorado",
+        "Congressional oversight",
+        "Nevada",
+        "New Mexico",
+        "Utah",
+        "Water resources funding",
+        "Wyoming"
+      ],
+      "text": "Reported (Amended) by the Committee on Natural Resources. H. Rept. 119-956.",
+      "type": "Committee"
+    },
+    {
+      "action_code": "H12200",
+      "bill_id": "hr3553-119",
+      "committees": [
+        "Natural Resources Committee"
+      ],
+      "date": "2026-12-28",
+      "has_page": false,
+      "id": "hr3553-119--2026-12-28--17398ccde3e1",
+      "policy_area": "Public Lands and Natural Resources",
+      "rollcall_id": null,
+      "source_system": "House floor actions",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/3553",
+      "subjects": [
+        "Congressional oversight",
+        "Ecology",
+        "Fires",
+        "Forests, forestry, trees",
+        "Government studies and investigations",
+        "Hazardous wastes and toxic substances"
+      ],
+      "text": "Reported (Amended) by the Committee on Natural Resources. H. Rept. 119-958, Part I.",
+      "type": "Committee"
+    },
+    {
+      "action_code": "5000",
+      "bill_id": "hr3553-119",
+      "committees": [
+        "Natural Resources Committee"
+      ],
+      "date": "2026-12-28",
+      "has_page": false,
+      "id": "hr3553-119--2026-12-28--89139ff96044",
+      "policy_area": "Public Lands and Natural Resources",
+      "rollcall_id": null,
+      "source_system": "Library of Congress",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/3553",
+      "subjects": [
+        "Congressional oversight",
+        "Ecology",
+        "Fires",
+        "Forests, forestry, trees",
+        "Government studies and investigations",
+        "Hazardous wastes and toxic substances"
+      ],
+      "text": "Reported (Amended) by the Committee on Natural Resources. H. Rept. 119-958, Part I.",
+      "type": "Committee"
+    },
+    {
+      "action_code": "5000",
+      "bill_id": "hr4255-119",
+      "committees": [
+        "Natural Resources Committee"
+      ],
+      "date": "2026-12-28",
+      "has_page": false,
+      "id": "hr4255-119--2026-12-28--7632ec46a6bd",
+      "policy_area": "Animals",
+      "rollcall_id": null,
+      "source_system": "Library of Congress",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/4255",
+      "subjects": [
+        "Animal protection and human-animal relationships",
+        "Endangered and threatened species",
+        "Wildlife conservation and habitat protection"
+      ],
+      "text": "Reported (Amended) by the Committee on Natural Resources. H. Rept. 119-959.",
+      "type": "Committee"
+    },
+    {
+      "action_code": "H12200",
+      "bill_id": "hr4255-119",
+      "committees": [
+        "Natural Resources Committee"
+      ],
+      "date": "2026-12-28",
+      "has_page": false,
+      "id": "hr4255-119--2026-12-28--cb33c3cc424a",
+      "policy_area": "Animals",
+      "rollcall_id": null,
+      "source_system": "House floor actions",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/4255",
+      "subjects": [
+        "Animal protection and human-animal relationships",
+        "Endangered and threatened species",
+        "Wildlife conservation and habitat protection"
+      ],
+      "text": "Reported (Amended) by the Committee on Natural Resources. H. Rept. 119-959.",
+      "type": "Committee"
+    },
+    {
+      "action_code": "H12410",
+      "bill_id": "hr4255-119",
+      "committees": null,
+      "date": "2026-12-28",
+      "has_page": false,
+      "id": "hr4255-119--2026-12-28--f7e6dbd1e9f9",
+      "policy_area": "Animals",
+      "rollcall_id": null,
+      "source_system": "House floor actions",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/4255",
+      "subjects": [
+        "Animal protection and human-animal relationships",
+        "Endangered and threatened species",
+        "Wildlife conservation and habitat protection"
+      ],
+      "text": "Placed on the Union Calendar, Calendar No. 833.",
+      "type": "Calendars"
+    },
+    {
+      "action_code": "5000",
+      "bill_id": "hr4290-119",
+      "committees": [
+        "Natural Resources Committee"
+      ],
+      "date": "2026-12-28",
+      "has_page": false,
+      "id": "hr4290-119--2026-12-28--1f8a03797650",
+      "policy_area": "Armed Forces and National Security",
+      "rollcall_id": null,
+      "source_system": "Library of Congress",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/4290",
+      "subjects": [
+        "Congressional tributes",
+        "New Mexico",
+        "Nuclear weapons",
+        "Radiation"
+      ],
+      "text": "Reported (Amended) by the Committee on Natural Resources. H. Rept. 119-960, Part I.",
+      "type": "Committee"
+    },
+    {
+      "action_code": "H12200",
+      "bill_id": "hr4290-119",
+      "committees": [
+        "Natural Resources Committee"
+      ],
+      "date": "2026-12-28",
+      "has_page": false,
+      "id": "hr4290-119--2026-12-28--a6df518f88d0",
+      "policy_area": "Armed Forces and National Security",
+      "rollcall_id": null,
+      "source_system": "House floor actions",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/4290",
+      "subjects": [
+        "Congressional tributes",
+        "New Mexico",
+        "Nuclear weapons",
+        "Radiation"
+      ],
+      "text": "Reported (Amended) by the Committee on Natural Resources. H. Rept. 119-960, Part I.",
+      "type": "Committee"
+    },
+    {
+      "action_code": "5000",
+      "bill_id": "hr4671-119",
+      "committees": [
+        "Natural Resources Committee"
+      ],
+      "date": "2026-12-28",
+      "has_page": false,
+      "id": "hr4671-119--2026-12-28--6795a7cb7116",
+      "policy_area": "Emergency Management",
+      "rollcall_id": null,
+      "source_system": "Library of Congress",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/4671",
+      "subjects": [
+        "Disaster relief and insurance",
+        "Employee benefits and pensions",
+        "Family relationships",
+        "Fires",
+        "First responders and emergency personnel"
+      ],
+      "text": "Reported by the Committee on Natural Resources. H. Rept. 119-961.",
+      "type": "Committee"
+    },
+    {
+      "action_code": "H12200",
+      "bill_id": "hr4671-119",
+      "committees": [
+        "Natural Resources Committee"
+      ],
+      "date": "2026-12-28",
+      "has_page": false,
+      "id": "hr4671-119--2026-12-28--7b498812fd10",
+      "policy_area": "Emergency Management",
+      "rollcall_id": null,
+      "source_system": "House floor actions",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/4671",
+      "subjects": [
+        "Disaster relief and insurance",
+        "Employee benefits and pensions",
+        "Family relationships",
+        "Fires",
+        "First responders and emergency personnel"
+      ],
+      "text": "Reported by the Committee on Natural Resources. H. Rept. 119-961.",
+      "type": "Committee"
+    },
+    {
+      "action_code": "H12410",
+      "bill_id": "hr4671-119",
+      "committees": null,
+      "date": "2026-12-28",
+      "has_page": false,
+      "id": "hr4671-119--2026-12-28--84d8ecffe367",
+      "policy_area": "Emergency Management",
+      "rollcall_id": null,
+      "source_system": "House floor actions",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/4671",
+      "subjects": [
+        "Disaster relief and insurance",
+        "Employee benefits and pensions",
+        "Family relationships",
+        "Fires",
+        "First responders and emergency personnel"
+      ],
+      "text": "Placed on the Union Calendar, Calendar No. 834.",
+      "type": "Calendars"
+    },
+    {
+      "action_code": "H12410",
+      "bill_id": "hr5497-119",
+      "committees": null,
+      "date": "2026-12-28",
+      "has_page": false,
+      "id": "hr5497-119--2026-12-28--51bb20df2d95",
+      "policy_area": "Public Lands and Natural Resources",
+      "rollcall_id": null,
+      "source_system": "House floor actions",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/5497",
+      "subjects": [
+        "Geography and mapping",
+        "Historic sites and heritage areas",
+        "Hunting and fishing",
+        "Land use and conservation",
+        "Parks, recreation areas, trails",
+        "Wisconsin"
+      ],
+      "text": "Placed on the Union Calendar, Calendar No. 835.",
+      "type": "Calendars"
+    },
+    {
+      "action_code": "5000",
+      "bill_id": "hr5497-119",
+      "committees": [
+        "Natural Resources Committee"
+      ],
+      "date": "2026-12-28",
+      "has_page": false,
+      "id": "hr5497-119--2026-12-28--6e4442178e10",
+      "policy_area": "Public Lands and Natural Resources",
+      "rollcall_id": null,
+      "source_system": "Library of Congress",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/5497",
+      "subjects": [
+        "Geography and mapping",
+        "Historic sites and heritage areas",
+        "Hunting and fishing",
+        "Land use and conservation",
+        "Parks, recreation areas, trails",
+        "Wisconsin"
+      ],
+      "text": "Reported (Amended) by the Committee on Natural Resources. H. Rept. 119-962.",
+      "type": "Committee"
+    },
+    {
+      "action_code": "H12200",
+      "bill_id": "hr5497-119",
+      "committees": [
+        "Natural Resources Committee"
+      ],
+      "date": "2026-12-28",
+      "has_page": false,
+      "id": "hr5497-119--2026-12-28--b0bb47901fa4",
+      "policy_area": "Public Lands and Natural Resources",
+      "rollcall_id": null,
+      "source_system": "House floor actions",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/5497",
+      "subjects": [
+        "Geography and mapping",
+        "Historic sites and heritage areas",
+        "Hunting and fishing",
+        "Land use and conservation",
+        "Parks, recreation areas, trails",
+        "Wisconsin"
+      ],
+      "text": "Reported (Amended) by the Committee on Natural Resources. H. Rept. 119-962.",
+      "type": "Committee"
+    },
+    {
+      "action_code": "H12200",
+      "bill_id": "hr5745-119",
+      "committees": [
+        "Natural Resources Committee"
+      ],
+      "date": "2026-12-28",
+      "has_page": false,
+      "id": "hr5745-119--2026-12-28--120d671853fc",
+      "policy_area": "Public Lands and Natural Resources",
+      "rollcall_id": null,
+      "source_system": "House floor actions",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/5745",
+      "subjects": [
+        "Aquatic ecology",
+        "Congressional oversight",
+        "Environmental assessment, monitoring, research",
+        "Marine and coastal resources, fisheries",
+        "Oil and gas",
+        "Pipelines"
+      ],
+      "text": "Reported (Amended) by the Committee on Natural Resources. H. Rept. 119-963.",
+      "type": "Committee"
+    },
+    {
+      "action_code": "H12410",
+      "bill_id": "hr5745-119",
+      "committees": null,
+      "date": "2026-12-28",
+      "has_page": false,
+      "id": "hr5745-119--2026-12-28--5335318afff0",
+      "policy_area": "Public Lands and Natural Resources",
+      "rollcall_id": null,
+      "source_system": "House floor actions",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/5745",
+      "subjects": [
+        "Aquatic ecology",
+        "Congressional oversight",
+        "Environmental assessment, monitoring, research",
+        "Marine and coastal resources, fisheries",
+        "Oil and gas",
+        "Pipelines"
+      ],
+      "text": "Placed on the Union Calendar, Calendar No. 836.",
+      "type": "Calendars"
+    },
+    {
+      "action_code": "5000",
+      "bill_id": "hr5745-119",
+      "committees": [
+        "Natural Resources Committee"
+      ],
+      "date": "2026-12-28",
+      "has_page": false,
+      "id": "hr5745-119--2026-12-28--d31163dab7b1",
+      "policy_area": "Public Lands and Natural Resources",
+      "rollcall_id": null,
+      "source_system": "Library of Congress",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/5745",
+      "subjects": [
+        "Aquatic ecology",
+        "Congressional oversight",
+        "Environmental assessment, monitoring, research",
+        "Marine and coastal resources, fisheries",
+        "Oil and gas",
+        "Pipelines"
+      ],
+      "text": "Reported (Amended) by the Committee on Natural Resources. H. Rept. 119-963.",
+      "type": "Committee"
+    },
+    {
+      "action_code": "H12200",
+      "bill_id": "hr6251-119",
+      "committees": [
+        "Natural Resources Committee"
+      ],
+      "date": "2026-12-28",
+      "has_page": false,
+      "id": "hr6251-119--2026-12-28--4871fb2d11a8",
+      "policy_area": "Animals",
+      "rollcall_id": null,
+      "source_system": "House floor actions",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/6251",
+      "subjects": [
+        "Animal protection and human-animal relationships",
+        "Canada",
+        "Endangered and threatened species",
+        "Hunting and fishing",
+        "Licensing and registrations",
+        "North America",
+        "Trade restrictions"
+      ],
+      "text": "Reported (Amended) by the Committee on Natural Resources. H. Rept. 119-964.",
+      "type": "Committee"
+    },
+    {
+      "action_code": "H12410",
+      "bill_id": "hr6251-119",
+      "committees": null,
+      "date": "2026-12-28",
+      "has_page": false,
+      "id": "hr6251-119--2026-12-28--dbcf5e6e067b",
+      "policy_area": "Animals",
+      "rollcall_id": null,
+      "source_system": "House floor actions",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/6251",
+      "subjects": [
+        "Animal protection and human-animal relationships",
+        "Canada",
+        "Endangered and threatened species",
+        "Hunting and fishing",
+        "Licensing and registrations",
+        "North America",
+        "Trade restrictions"
+      ],
+      "text": "Placed on the Union Calendar, Calendar No. 837.",
+      "type": "Calendars"
+    },
+    {
+      "action_code": "5000",
+      "bill_id": "hr6251-119",
+      "committees": [
+        "Natural Resources Committee"
+      ],
+      "date": "2026-12-28",
+      "has_page": false,
+      "id": "hr6251-119--2026-12-28--fa534a181e0f",
+      "policy_area": "Animals",
+      "rollcall_id": null,
+      "source_system": "Library of Congress",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/6251",
+      "subjects": [
+        "Animal protection and human-animal relationships",
+        "Canada",
+        "Endangered and threatened species",
+        "Hunting and fishing",
+        "Licensing and registrations",
+        "North America",
+        "Trade restrictions"
+      ],
+      "text": "Reported (Amended) by the Committee on Natural Resources. H. Rept. 119-964.",
+      "type": "Committee"
+    },
+    {
+      "action_code": "5000",
+      "bill_id": "hr7269-119",
+      "committees": [
+        "Natural Resources Committee"
+      ],
+      "date": "2026-12-28",
+      "has_page": false,
+      "id": "hr7269-119--2026-12-28--2eaad1445a95",
+      "policy_area": "Native Americans",
+      "rollcall_id": null,
+      "source_system": "Library of Congress",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/7269",
+      "subjects": [],
+      "text": "Reported (Amended) by the Committee on Natural Resources. H. Rept. 119-965.",
+      "type": "Committee"
+    },
+    {
+      "action_code": "H12200",
+      "bill_id": "hr7269-119",
+      "committees": [
+        "Natural Resources Committee"
+      ],
+      "date": "2026-12-28",
+      "has_page": false,
+      "id": "hr7269-119--2026-12-28--5f0d98a46444",
+      "policy_area": "Native Americans",
+      "rollcall_id": null,
+      "source_system": "House floor actions",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/7269",
+      "subjects": [],
+      "text": "Reported (Amended) by the Committee on Natural Resources. H. Rept. 119-965.",
+      "type": "Committee"
+    },
+    {
+      "action_code": "H12410",
+      "bill_id": "hr7269-119",
+      "committees": null,
+      "date": "2026-12-28",
+      "has_page": false,
+      "id": "hr7269-119--2026-12-28--7c4668aba520",
+      "policy_area": "Native Americans",
+      "rollcall_id": null,
+      "source_system": "House floor actions",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/7269",
+      "subjects": [],
+      "text": "Placed on the Union Calendar, Calendar No. 838.",
+      "type": "Calendars"
+    },
+    {
+      "action_code": "5500",
+      "bill_id": "hr7466-119",
+      "committees": [
+        "Agriculture Committee"
+      ],
+      "date": "2026-12-28",
+      "has_page": false,
+      "id": "hr7466-119--2026-12-28--48b1be8f3ce7",
+      "policy_area": "Agriculture and Food",
+      "rollcall_id": null,
+      "source_system": "Library of Congress",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/7466",
+      "subjects": [
+        "Animal and plant health",
+        "Congressional oversight",
+        "Food supply, safety, and labeling",
+        "Infectious and parasitic diseases",
+        "Livestock",
+        "Mammals",
+        "Pest management"
+      ],
+      "text": "Committee on Agriculture discharged.",
+      "type": "Committee"
+    },
+    {
+      "action_code": "H12410",
+      "bill_id": "hr7466-119",
+      "committees": null,
+      "date": "2026-12-28",
+      "has_page": false,
+      "id": "hr7466-119--2026-12-28--5c5501de0f4a",
+      "policy_area": "Agriculture and Food",
+      "rollcall_id": null,
+      "source_system": "House floor actions",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/7466",
+      "subjects": [
+        "Animal and plant health",
+        "Congressional oversight",
+        "Food supply, safety, and labeling",
+        "Infectious and parasitic diseases",
+        "Livestock",
+        "Mammals",
+        "Pest management"
+      ],
+      "text": "Placed on the Union Calendar, Calendar No. 839.",
+      "type": "Calendars"
+    },
+    {
+      "action_code": "5000",
+      "bill_id": "hr7466-119",
+      "committees": [
+        "Natural Resources Committee"
+      ],
+      "date": "2026-12-28",
+      "has_page": false,
+      "id": "hr7466-119--2026-12-28--71b3b42f9da1",
+      "policy_area": "Agriculture and Food",
+      "rollcall_id": null,
+      "source_system": "Library of Congress",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/7466",
+      "subjects": [
+        "Animal and plant health",
+        "Congressional oversight",
+        "Food supply, safety, and labeling",
+        "Infectious and parasitic diseases",
+        "Livestock",
+        "Mammals",
+        "Pest management"
+      ],
+      "text": "Reported by the Committee on Natural Resources. H. Rept. 119-966, Part I.",
+      "type": "Committee"
+    },
+    {
+      "action_code": "H12300",
+      "bill_id": "hr7466-119",
+      "committees": [
+        "Agriculture Committee"
+      ],
+      "date": "2026-12-28",
+      "has_page": false,
+      "id": "hr7466-119--2026-12-28--899e55ec2b77",
+      "policy_area": "Agriculture and Food",
+      "rollcall_id": null,
+      "source_system": "House floor actions",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/7466",
+      "subjects": [
+        "Animal and plant health",
+        "Congressional oversight",
+        "Food supply, safety, and labeling",
+        "Infectious and parasitic diseases",
+        "Livestock",
+        "Mammals",
+        "Pest management"
+      ],
+      "text": "Committee on Agriculture discharged.",
+      "type": "Discharge"
+    },
+    {
+      "action_code": "H12200",
+      "bill_id": "hr7466-119",
+      "committees": [
+        "Natural Resources Committee"
+      ],
+      "date": "2026-12-28",
+      "has_page": false,
+      "id": "hr7466-119--2026-12-28--cf00ad281c9e",
+      "policy_area": "Agriculture and Food",
+      "rollcall_id": null,
+      "source_system": "House floor actions",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/7466",
+      "subjects": [
+        "Animal and plant health",
+        "Congressional oversight",
+        "Food supply, safety, and labeling",
+        "Infectious and parasitic diseases",
+        "Livestock",
+        "Mammals",
+        "Pest management"
+      ],
+      "text": "Reported by the Committee on Natural Resources. H. Rept. 119-966, Part I.",
+      "type": "Committee"
+    },
+    {
+      "action_code": "36000",
+      "bill_id": "hr8481-119",
+      "committees": null,
+      "date": "2026-12-28",
+      "has_page": false,
+      "id": "hr8481-119--2026-12-28--5c23e91ba1d1",
+      "policy_area": "Crime and Law Enforcement",
+      "rollcall_id": null,
+      "source_system": "Library of Congress",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/8481",
+      "subjects": [
+        "Crime victims",
+        "Criminal procedure and sentencing",
+        "Violent crime"
+      ],
+      "text": "Signed by President.",
+      "type": "BecameLaw"
+    },
+    {
+      "action_code": "E30000",
+      "bill_id": "hr8481-119",
+      "committees": null,
+      "date": "2026-12-28",
+      "has_page": false,
+      "id": "hr8481-119--2026-12-28--f0153e77988b",
+      "policy_area": "Crime and Law Enforcement",
+      "rollcall_id": null,
+      "source_system": "Library of Congress",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/8481",
+      "subjects": [
+        "Crime victims",
+        "Criminal procedure and sentencing",
+        "Violent crime"
+      ],
+      "text": "Signed by President.",
+      "type": "President"
+    },
+    {
+      "action_code": "H12200",
+      "bill_id": "hr8871-119",
+      "committees": [
+        "Ways and Means Committee"
+      ],
+      "date": "2026-12-28",
+      "has_page": false,
+      "id": "hr8871-119--2026-12-28--2742fa564c87",
+      "policy_area": "Health",
+      "rollcall_id": null,
+      "source_system": "House floor actions",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/8871",
+      "subjects": [
+        "Computers and information technology",
+        "Congressional oversight",
+        "Fraud offenses and financial crimes",
+        "Health technology, devices, supplies",
+        "Medicare",
+        "Public contracts and procurement"
+      ],
+      "text": "Reported (Amended) by the Committee on Ways and Means. H. Rept. 119-953, Part I.",
+      "type": "Committee"
+    },
+    {
+      "action_code": "5000",
+      "bill_id": "hr8871-119",
+      "committees": [
+        "Ways and Means Committee"
+      ],
+      "date": "2026-12-28",
+      "has_page": false,
+      "id": "hr8871-119--2026-12-28--a4cabc51b836",
+      "policy_area": "Health",
+      "rollcall_id": null,
+      "source_system": "Library of Congress",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/8871",
+      "subjects": [
+        "Computers and information technology",
+        "Congressional oversight",
+        "Fraud offenses and financial crimes",
+        "Health technology, devices, supplies",
+        "Medicare",
+        "Public contracts and procurement"
+      ],
+      "text": "Reported (Amended) by the Committee on Ways and Means. H. Rept. 119-953, Part I.",
+      "type": "Committee"
+    },
+    {
+      "action_code": "H12200",
+      "bill_id": "hr8954-119",
+      "committees": [
+        "Natural Resources Committee"
+      ],
+      "date": "2026-12-28",
+      "has_page": false,
+      "id": "hr8954-119--2026-12-28--75ec8bbb9a9d",
+      "policy_area": "Native Americans",
+      "rollcall_id": null,
+      "source_system": "House floor actions",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/8954",
+      "subjects": [
+        "Indian social and development programs"
+      ],
+      "text": "Reported by the Committee on Natural Resources. H. Rept. 119-967.",
+      "type": "Committee"
+    },
+    {
+      "action_code": "5000",
+      "bill_id": "hr8954-119",
+      "committees": [
+        "Natural Resources Committee"
+      ],
+      "date": "2026-12-28",
+      "has_page": false,
+      "id": "hr8954-119--2026-12-28--8c43485eda57",
+      "policy_area": "Native Americans",
+      "rollcall_id": null,
+      "source_system": "Library of Congress",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/8954",
+      "subjects": [
+        "Indian social and development programs"
+      ],
+      "text": "Reported by the Committee on Natural Resources. H. Rept. 119-967.",
+      "type": "Committee"
+    },
+    {
+      "action_code": "H12410",
+      "bill_id": "hr8954-119",
+      "committees": null,
+      "date": "2026-12-28",
+      "has_page": false,
+      "id": "hr8954-119--2026-12-28--92c94dc75e1f",
+      "policy_area": "Native Americans",
+      "rollcall_id": null,
+      "source_system": "House floor actions",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/8954",
+      "subjects": [
+        "Indian social and development programs"
+      ],
+      "text": "Placed on the Union Calendar, Calendar No. 840.",
+      "type": "Calendars"
+    },
+    {
+      "action_code": "36000",
+      "bill_id": "hr9237-119",
+      "committees": null,
+      "date": "2026-12-28",
+      "has_page": true,
+      "id": "hr9237-119--2026-12-28--5c23e91ba1d1",
+      "policy_area": "Armed Forces and National Security",
+      "rollcall_id": null,
+      "source_system": "Library of Congress",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/9237",
+      "subjects": [
+        "Administrative remedies",
+        "Advisory bodies",
+        "Computers and information technology",
+        "Congressional oversight",
+        "Data collection, sharing, protection",
+        "Department of Veterans Affairs",
+        "Drug, alcohol, tobacco use",
+        "Employment and training programs",
+        "Federal officials",
+        "Government information and archives",
+        "Government studies and investigations",
+        "Health care coverage and access",
+        "Health information and medical records",
+        "Health promotion and preventive care",
+        "Health technology, devices, supplies",
+        "Internet, web applications, social media",
+        "Jurisdiction and venue",
+        "Long-term, rehabilitative, and terminal care",
+        "Mental health",
+        "Performance measurement",
+        "Public contracts and procurement",
+        "Research administration and funding",
+        "Transportation costs",
+        "Veterans' medical care",
+        "Veterans' organizations and recognition",
+        "Veterans' pensions and compensation"
+      ],
+      "text": "Signed by President.",
+      "type": "BecameLaw"
+    },
+    {
+      "action_code": "E30000",
+      "bill_id": "hr9237-119",
+      "committees": null,
+      "date": "2026-12-28",
+      "has_page": true,
+      "id": "hr9237-119--2026-12-28--f0153e77988b",
+      "policy_area": "Armed Forces and National Security",
+      "rollcall_id": null,
+      "source_system": "Library of Congress",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/9237",
+      "subjects": [
+        "Administrative remedies",
+        "Advisory bodies",
+        "Computers and information technology",
+        "Congressional oversight",
+        "Data collection, sharing, protection",
+        "Department of Veterans Affairs",
+        "Drug, alcohol, tobacco use",
+        "Employment and training programs",
+        "Federal officials",
+        "Government information and archives",
+        "Government studies and investigations",
+        "Health care coverage and access",
+        "Health information and medical records",
+        "Health promotion and preventive care",
+        "Health technology, devices, supplies",
+        "Internet, web applications, social media",
+        "Jurisdiction and venue",
+        "Long-term, rehabilitative, and terminal care",
+        "Mental health",
+        "Performance measurement",
+        "Public contracts and procurement",
+        "Research administration and funding",
+        "Transportation costs",
+        "Veterans' medical care",
+        "Veterans' organizations and recognition",
+        "Veterans' pensions and compensation"
+      ],
+      "text": "Signed by President.",
+      "type": "President"
+    },
+    {
+      "action_code": "5000",
+      "bill_id": "hr9468-119",
+      "committees": [
+        "Ways and Means Committee"
+      ],
+      "date": "2026-12-28",
+      "has_page": false,
+      "id": "hr9468-119--2026-12-28--3dbad8b9f1e0",
+      "policy_area": "Health",
+      "rollcall_id": null,
+      "source_system": "Library of Congress",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/9468",
+      "subjects": [
+        "Health care costs and insurance",
+        "Hospital care",
+        "Long-term, rehabilitative, and terminal care",
+        "Medicare"
+      ],
+      "text": "Reported (Amended) by the Committee on Ways and Means. H. Rept. 119-971.",
+      "type": "Committee"
+    },
+    {
+      "action_code": "H12410",
+      "bill_id": "hr9468-119",
+      "committees": null,
+      "date": "2026-12-28",
+      "has_page": false,
+      "id": "hr9468-119--2026-12-28--c3b3e7cda03d",
+      "policy_area": "Health",
+      "rollcall_id": null,
+      "source_system": "House floor actions",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/9468",
+      "subjects": [
+        "Health care costs and insurance",
+        "Hospital care",
+        "Long-term, rehabilitative, and terminal care",
+        "Medicare"
+      ],
+      "text": "Placed on the Union Calendar, Calendar No. 844.",
+      "type": "Calendars"
+    },
+    {
+      "action_code": "H12200",
+      "bill_id": "hr9468-119",
+      "committees": [
+        "Ways and Means Committee"
+      ],
+      "date": "2026-12-28",
+      "has_page": false,
+      "id": "hr9468-119--2026-12-28--ede7e8a57705",
+      "policy_area": "Health",
+      "rollcall_id": null,
+      "source_system": "House floor actions",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/9468",
+      "subjects": [
+        "Health care costs and insurance",
+        "Hospital care",
+        "Long-term, rehabilitative, and terminal care",
+        "Medicare"
+      ],
+      "text": "Reported (Amended) by the Committee on Ways and Means. H. Rept. 119-971.",
+      "type": "Committee"
+    },
+    {
+      "action_code": "H12200",
+      "bill_id": "hr9504-119",
+      "committees": [
+        "Ways and Means Committee"
+      ],
+      "date": "2026-12-28",
+      "has_page": false,
+      "id": "hr9504-119--2026-12-28--1adfaf73582e",
+      "policy_area": "Taxation",
+      "rollcall_id": null,
+      "source_system": "House floor actions",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/9504",
+      "subjects": [],
+      "text": "Reported (Amended) by the Committee on Ways and Means. H. Rept. 119-954.",
+      "type": "Committee"
+    },
+    {
+      "action_code": "H12410",
+      "bill_id": "hr9504-119",
+      "committees": null,
+      "date": "2026-12-28",
+      "has_page": false,
+      "id": "hr9504-119--2026-12-28--31c93e3c674d",
+      "policy_area": "Taxation",
+      "rollcall_id": null,
+      "source_system": "House floor actions",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/9504",
+      "subjects": [],
+      "text": "Placed on the Union Calendar, Calendar No. 829.",
+      "type": "Calendars"
+    },
+    {
+      "action_code": "5000",
+      "bill_id": "hr9504-119",
+      "committees": [
+        "Ways and Means Committee"
+      ],
+      "date": "2026-12-28",
+      "has_page": false,
+      "id": "hr9504-119--2026-12-28--c7cf282b4270",
+      "policy_area": "Taxation",
+      "rollcall_id": null,
+      "source_system": "Library of Congress",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/9504",
+      "subjects": [],
+      "text": "Reported (Amended) by the Committee on Ways and Means. H. Rept. 119-954.",
+      "type": "Committee"
+    },
+    {
+      "action_code": "H12200",
+      "bill_id": "hr9590-119",
+      "committees": [
+        "Natural Resources Committee"
+      ],
+      "date": "2026-12-28",
+      "has_page": false,
+      "id": "hr9590-119--2026-12-28--2b13ab6804f1",
+      "policy_area": "Environmental Protection",
+      "rollcall_id": null,
+      "source_system": "House floor actions",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/9590",
+      "subjects": [],
+      "text": "Reported (Amended) by the Committee on Natural Resources. H. Rept. 119-968.",
+      "type": "Committee"
+    },
+    {
+      "action_code": "5000",
+      "bill_id": "hr9590-119",
+      "committees": [
+        "Natural Resources Committee"
+      ],
+      "date": "2026-12-28",
+      "has_page": false,
+      "id": "hr9590-119--2026-12-28--94573dc860ba",
+      "policy_area": "Environmental Protection",
+      "rollcall_id": null,
+      "source_system": "Library of Congress",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/9590",
+      "subjects": [],
+      "text": "Reported (Amended) by the Committee on Natural Resources. H. Rept. 119-968.",
+      "type": "Committee"
+    },
+    {
+      "action_code": "H12410",
+      "bill_id": "hr9590-119",
+      "committees": null,
+      "date": "2026-12-28",
+      "has_page": false,
+      "id": "hr9590-119--2026-12-28--e91f69d9f624",
+      "policy_area": "Environmental Protection",
+      "rollcall_id": null,
+      "source_system": "House floor actions",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/9590",
+      "subjects": [],
+      "text": "Placed on the Union Calendar, Calendar No. 841.",
+      "type": "Calendars"
+    },
+    {
+      "action_code": "H12200",
+      "bill_id": "hr9621-119",
+      "committees": [
+        "Natural Resources Committee"
+      ],
+      "date": "2026-12-28",
+      "has_page": false,
+      "id": "hr9621-119--2026-12-28--2ccbff9537eb",
+      "policy_area": "Environmental Protection",
+      "rollcall_id": null,
+      "source_system": "House floor actions",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/9621",
+      "subjects": [
+        "Congressional oversight",
+        "Endangered and threatened species",
+        "Fishes",
+        "Government studies and investigations",
+        "Idaho",
+        "Indian lands and resources rights",
+        "Licensing and registrations",
+        "Mammals",
+        "Marine and coastal resources, fisheries",
+        "Oregon",
+        "Seashores and lakeshores",
+        "Washington State",
+        "Wetlands"
+      ],
+      "text": "Reported (Amended) by the Committee on Natural Resources. H. Rept. 119-969.",
+      "type": "Committee"
+    },
+    {
+      "action_code": "H12410",
+      "bill_id": "hr9621-119",
+      "committees": null,
+      "date": "2026-12-28",
+      "has_page": false,
+      "id": "hr9621-119--2026-12-28--54b76188fef7",
+      "policy_area": "Environmental Protection",
+      "rollcall_id": null,
+      "source_system": "House floor actions",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/9621",
+      "subjects": [
+        "Congressional oversight",
+        "Endangered and threatened species",
+        "Fishes",
+        "Government studies and investigations",
+        "Idaho",
+        "Indian lands and resources rights",
+        "Licensing and registrations",
+        "Mammals",
+        "Marine and coastal resources, fisheries",
+        "Oregon",
+        "Seashores and lakeshores",
+        "Washington State",
+        "Wetlands"
+      ],
+      "text": "Placed on the Union Calendar, Calendar No. 842.",
+      "type": "Calendars"
+    },
+    {
+      "action_code": "5000",
+      "bill_id": "hr9621-119",
+      "committees": [
+        "Natural Resources Committee"
+      ],
+      "date": "2026-12-28",
+      "has_page": false,
+      "id": "hr9621-119--2026-12-28--964346ab0db4",
+      "policy_area": "Environmental Protection",
+      "rollcall_id": null,
+      "source_system": "Library of Congress",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/9621",
+      "subjects": [
+        "Congressional oversight",
+        "Endangered and threatened species",
+        "Fishes",
+        "Government studies and investigations",
+        "Idaho",
+        "Indian lands and resources rights",
+        "Licensing and registrations",
+        "Mammals",
+        "Marine and coastal resources, fisheries",
+        "Oregon",
+        "Seashores and lakeshores",
+        "Washington State",
+        "Wetlands"
+      ],
+      "text": "Reported (Amended) by the Committee on Natural Resources. H. Rept. 119-969.",
+      "type": "Committee"
+    },
+    {
+      "action_code": "H12200",
+      "bill_id": "hr9779-119",
+      "committees": [
+        "Natural Resources Committee"
+      ],
+      "date": "2026-12-28",
+      "has_page": false,
+      "id": "hr9779-119--2026-12-28--18615b050d0f",
+      "policy_area": "Public Lands and Natural Resources",
+      "rollcall_id": null,
+      "source_system": "House floor actions",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/9779",
+      "subjects": [
+        "Advisory bodies",
+        "Congressional oversight",
+        "Geography and mapping",
+        "Seashores and lakeshores",
+        "Texas"
+      ],
+      "text": "Reported (Amended) by the Committee on Natural Resources. H. Rept. 119-970.",
+      "type": "Committee"
+    },
+    {
+      "action_code": "5000",
+      "bill_id": "hr9779-119",
+      "committees": [
+        "Natural Resources Committee"
+      ],
+      "date": "2026-12-28",
+      "has_page": false,
+      "id": "hr9779-119--2026-12-28--a5a29c38ba57",
+      "policy_area": "Public Lands and Natural Resources",
+      "rollcall_id": null,
+      "source_system": "Library of Congress",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/9779",
+      "subjects": [
+        "Advisory bodies",
+        "Congressional oversight",
+        "Geography and mapping",
+        "Seashores and lakeshores",
+        "Texas"
+      ],
+      "text": "Reported (Amended) by the Committee on Natural Resources. H. Rept. 119-970.",
+      "type": "Committee"
+    },
+    {
+      "action_code": "H12410",
+      "bill_id": "hr9779-119",
+      "committees": null,
+      "date": "2026-12-28",
+      "has_page": false,
+      "id": "hr9779-119--2026-12-28--fcbbb85ba136",
+      "policy_area": "Public Lands and Natural Resources",
+      "rollcall_id": null,
+      "source_system": "House floor actions",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/9779",
+      "subjects": [
+        "Advisory bodies",
+        "Congressional oversight",
+        "Geography and mapping",
+        "Seashores and lakeshores",
+        "Texas"
+      ],
+      "text": "Placed on the Union Calendar, Calendar No. 843.",
+      "type": "Calendars"
+    },
+    {
+      "action_code": "E20000",
+      "bill_id": "s3923-119",
+      "committees": null,
+      "date": "2026-12-28",
+      "has_page": false,
+      "id": "s3923-119--2026-12-28--aa44f118030c",
+      "policy_area": "Public Lands and Natural Resources",
+      "rollcall_id": null,
+      "source_system": "House floor actions",
+      "source_url": "https://www.congress.gov/bill/119th-congress/senate-bill/3923",
+      "subjects": [
+        "Advanced technology and technological innovations",
+        "Aquatic ecology",
+        "Atmospheric science and weather",
+        "Computer security and identity theft",
+        "Computers and information technology",
+        "Congressional oversight",
+        "Earth sciences",
+        "Emergency communications systems",
+        "Emergency planning and evacuation",
+        "Environmental assessment, monitoring, research",
+        "Environmental health",
+        "Environmental technology",
+        "Fires",
+        "First responders and emergency personnel",
+        "Floods and storm protection",
+        "Food supply, safety, and labeling",
+        "Forests, forestry, trees",
+        "Geography and mapping",
+        "Government information and archives",
+        "Government studies and investigations",
+        "Great Lakes",
+        "Hazardous wastes and toxic substances",
+        "Higher education",
+        "Intergovernmental relations",
+        "Internet, web applications, social media",
+        "Lakes and rivers",
+        "Marine and coastal resources, fisheries",
+        "Marine pollution",
+        "National Science Foundation",
+        "Performance measurement",
+        "Public-private cooperation",
+        "Research administration and funding",
+        "Research and development",
+        "State and local government operations",
+        "Technology assessment",
+        "Telephone and wireless communication",
+        "Water quality",
+        "Wetlands"
+      ],
+      "text": "Presented to President.",
+      "type": "Floor"
+    },
+    {
+      "action_code": "28000",
+      "bill_id": "s3923-119",
+      "committees": null,
+      "date": "2026-12-28",
+      "has_page": false,
+      "id": "s3923-119--2026-12-28--eccfd572fb94",
+      "policy_area": "Public Lands and Natural Resources",
+      "rollcall_id": null,
+      "source_system": "Library of Congress",
+      "source_url": "https://www.congress.gov/bill/119th-congress/senate-bill/3923",
+      "subjects": [
+        "Advanced technology and technological innovations",
+        "Aquatic ecology",
+        "Atmospheric science and weather",
+        "Computer security and identity theft",
+        "Computers and information technology",
+        "Congressional oversight",
+        "Earth sciences",
+        "Emergency communications systems",
+        "Emergency planning and evacuation",
+        "Environmental assessment, monitoring, research",
+        "Environmental health",
+        "Environmental technology",
+        "Fires",
+        "First responders and emergency personnel",
+        "Floods and storm protection",
+        "Food supply, safety, and labeling",
+        "Forests, forestry, trees",
+        "Geography and mapping",
+        "Government information and archives",
+        "Government studies and investigations",
+        "Great Lakes",
+        "Hazardous wastes and toxic substances",
+        "Higher education",
+        "Intergovernmental relations",
+        "Internet, web applications, social media",
+        "Lakes and rivers",
+        "Marine and coastal resources, fisheries",
+        "Marine pollution",
+        "National Science Foundation",
+        "Performance measurement",
+        "Public-private cooperation",
+        "Research administration and funding",
+        "Research and development",
+        "State and local government operations",
+        "Technology assessment",
+        "Telephone and wireless communication",
+        "Water quality",
+        "Wetlands"
+      ],
+      "text": "Presented to President.",
+      "type": "President"
+    },
     {
       "action_code": "H12410",
       "bill_id": "hr10334-119",
@@ -787,6 +2293,278 @@
       "subjects": [],
       "text": "Submitted in House",
       "type": "IntroReferral"
+    },
+    {
+      "action_code": "E30000",
+      "bill_id": "hr11270-119",
+      "committees": null,
+      "date": "2026-12-23",
+      "has_page": true,
+      "id": "hr11270-119--2026-12-23--89c7c46e13d9",
+      "policy_area": "Agriculture and Food",
+      "rollcall_id": null,
+      "source_system": "Library of Congress",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/11270",
+      "subjects": [
+        "Advisory bodies",
+        "Agricultural conservation and pollution",
+        "Agricultural education",
+        "Agricultural insurance",
+        "Agricultural marketing and promotion",
+        "Agricultural practices and innovations",
+        "Agricultural prices, subsidies, credit",
+        "Agricultural research",
+        "Agricultural trade",
+        "Alaska",
+        "Alaska Natives and Hawaiians",
+        "Alternative and renewable resources",
+        "Animal and plant health",
+        "Aquaculture",
+        "Atmospheric science and weather",
+        "Aviation and airports",
+        "Birds",
+        "Business investment and capital",
+        "Business records",
+        "Buy American requirements",
+        "Child care and development",
+        "Civil actions and liability",
+        "Commodity Credit Corporation",
+        "Community life and organization",
+        "Computer security and identity theft",
+        "Computers and information technology",
+        "Congressional oversight",
+        "Cultural exchanges and relations",
+        "Data collection, sharing, protection",
+        "Delaware",
+        "Disability assistance",
+        "Disaster relief and insurance",
+        "District of Columbia",
+        "Economic development",
+        "Education of the disadvantaged",
+        "Educational facilities and institutions",
+        "Educational technology and distance education",
+        "Electric power generation and transmission",
+        "Emergency communications systems",
+        "Emergency planning and evacuation",
+        "Employment discrimination and employee rights",
+        "Energy efficiency and conservation",
+        "Farmland",
+        "Fires",
+        "First responders and emergency personnel",
+        "Food assistance and relief",
+        "Food industry and services",
+        "Food supply, safety, and labeling",
+        "Foreign aid and international relief",
+        "Forests, forestry, trees",
+        "Fruit and vegetables",
+        "Geography and mapping",
+        "Georgia",
+        "Government information and archives",
+        "Government lending and loan guarantees",
+        "Grain",
+        "Health care coverage and access",
+        "Health facilities and institutions",
+        "Health personnel",
+        "Health promotion and preventive care",
+        "Health technology, devices, supplies",
+        "Higher education",
+        "Horticulture and plants",
+        "Hospital care",
+        "Indian claims",
+        "Indian lands and resources rights",
+        "Indian social and development programs",
+        "Industrial facilities",
+        "Inflation and prices",
+        "Insects",
+        "International organizations and cooperation",
+        "Internet, web applications, social media",
+        "Lakes and rivers",
+        "Land transfers",
+        "Licensing and registrations",
+        "Livestock",
+        "Long-term, rehabilitative, and terminal care",
+        "Low- and moderate-income housing",
+        "Mammals",
+        "Maryland",
+        "Meat",
+        "Mental health",
+        "Minority and disadvantaged businesses",
+        "Minority education",
+        "Motor fuels",
+        "National and community service",
+        "Natural disasters",
+        "Outdoor recreation",
+        "Parks, recreation areas, trails",
+        "Pest management",
+        "Poverty and welfare assistance",
+        "Preschool education",
+        "Public participation and lobbying",
+        "Public-private cooperation",
+        "Research and development",
+        "Residential rehabilitation and home repair",
+        "Retail and wholesale trades",
+        "Roads and highways",
+        "Rural conditions and development",
+        "Seafood",
+        "Small business",
+        "Social security and elderly assistance",
+        "Social work, volunteer service, charitable organizations",
+        "Soil pollution",
+        "Solid waste and recycling",
+        "Supply chain",
+        "Technology transfer and commercialization",
+        "Telephone and wireless communication",
+        "Travel and tourism",
+        "Urban and suburban affairs and development",
+        "Veterans' education, employment, rehabilitation",
+        "Veterinary medicine and animal diseases",
+        "Virginia",
+        "Vocational and technical education",
+        "Water quality",
+        "Water use and supply",
+        "West Virginia",
+        "Wetlands",
+        "Wilderness and natural areas, wildlife refuges, wild rivers, habitats",
+        "Wildlife conservation and habitat protection"
+      ],
+      "text": "Signed by President.",
+      "type": "President"
+    },
+    {
+      "action_code": "36000",
+      "bill_id": "hr11270-119",
+      "committees": null,
+      "date": "2026-12-23",
+      "has_page": true,
+      "id": "hr11270-119--2026-12-23--d8b5b1c50989",
+      "policy_area": "Agriculture and Food",
+      "rollcall_id": null,
+      "source_system": "Library of Congress",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/11270",
+      "subjects": [
+        "Advisory bodies",
+        "Agricultural conservation and pollution",
+        "Agricultural education",
+        "Agricultural insurance",
+        "Agricultural marketing and promotion",
+        "Agricultural practices and innovations",
+        "Agricultural prices, subsidies, credit",
+        "Agricultural research",
+        "Agricultural trade",
+        "Alaska",
+        "Alaska Natives and Hawaiians",
+        "Alternative and renewable resources",
+        "Animal and plant health",
+        "Aquaculture",
+        "Atmospheric science and weather",
+        "Aviation and airports",
+        "Birds",
+        "Business investment and capital",
+        "Business records",
+        "Buy American requirements",
+        "Child care and development",
+        "Civil actions and liability",
+        "Commodity Credit Corporation",
+        "Community life and organization",
+        "Computer security and identity theft",
+        "Computers and information technology",
+        "Congressional oversight",
+        "Cultural exchanges and relations",
+        "Data collection, sharing, protection",
+        "Delaware",
+        "Disability assistance",
+        "Disaster relief and insurance",
+        "District of Columbia",
+        "Economic development",
+        "Education of the disadvantaged",
+        "Educational facilities and institutions",
+        "Educational technology and distance education",
+        "Electric power generation and transmission",
+        "Emergency communications systems",
+        "Emergency planning and evacuation",
+        "Employment discrimination and employee rights",
+        "Energy efficiency and conservation",
+        "Farmland",
+        "Fires",
+        "First responders and emergency personnel",
+        "Food assistance and relief",
+        "Food industry and services",
+        "Food supply, safety, and labeling",
+        "Foreign aid and international relief",
+        "Forests, forestry, trees",
+        "Fruit and vegetables",
+        "Geography and mapping",
+        "Georgia",
+        "Government information and archives",
+        "Government lending and loan guarantees",
+        "Grain",
+        "Health care coverage and access",
+        "Health facilities and institutions",
+        "Health personnel",
+        "Health promotion and preventive care",
+        "Health technology, devices, supplies",
+        "Higher education",
+        "Horticulture and plants",
+        "Hospital care",
+        "Indian claims",
+        "Indian lands and resources rights",
+        "Indian social and development programs",
+        "Industrial facilities",
+        "Inflation and prices",
+        "Insects",
+        "International organizations and cooperation",
+        "Internet, web applications, social media",
+        "Lakes and rivers",
+        "Land transfers",
+        "Licensing and registrations",
+        "Livestock",
+        "Long-term, rehabilitative, and terminal care",
+        "Low- and moderate-income housing",
+        "Mammals",
+        "Maryland",
+        "Meat",
+        "Mental health",
+        "Minority and disadvantaged businesses",
+        "Minority education",
+        "Motor fuels",
+        "National and community service",
+        "Natural disasters",
+        "Outdoor recreation",
+        "Parks, recreation areas, trails",
+        "Pest management",
+        "Poverty and welfare assistance",
+        "Preschool education",
+        "Public participation and lobbying",
+        "Public-private cooperation",
+        "Research and development",
+        "Residential rehabilitation and home repair",
+        "Retail and wholesale trades",
+        "Roads and highways",
+        "Rural conditions and development",
+        "Seafood",
+        "Small business",
+        "Social security and elderly assistance",
+        "Social work, volunteer service, charitable organizations",
+        "Soil pollution",
+        "Solid waste and recycling",
+        "Supply chain",
+        "Technology transfer and commercialization",
+        "Telephone and wireless communication",
+        "Travel and tourism",
+        "Urban and suburban affairs and development",
+        "Veterans' education, employment, rehabilitation",
+        "Veterinary medicine and animal diseases",
+        "Virginia",
+        "Vocational and technical education",
+        "Water quality",
+        "Water use and supply",
+        "West Virginia",
+        "Wetlands",
+        "Wilderness and natural areas, wildlife refuges, wild rivers, habitats",
+        "Wildlife conservation and habitat protection"
+      ],
+      "text": "Signed by President.",
+      "type": "BecameLaw"
     },
     {
       "action_code": "28000",
@@ -4339,7 +6117,7 @@
       "committees": null,
       "date": "2026-12-22",
       "has_page": false,
-      "id": "s282-119--2026-12-22--50d08d1d44d4",
+      "id": "s282-119--2026-12-22--932f2176ffcd",
       "policy_area": "Public Lands and Natural Resources",
       "rollcall_id": null,
       "source_system": "Library of Congress",
@@ -4357,7 +6135,7 @@
         "Outdoor recreation",
         "Parks, recreation areas, trails"
       ],
-      "text": "Resolving differences -- Senate actions: Senate agreed to the House amendment to S. 282, under the order of 12/19/26, by Unanimous Consent.",
+      "text": "Resolving differences -- Senate actions: Senate agreed to the House amendment to S. 282, under the order of 12/20/26, by Unanimous Consent.",
       "type": "NotUsed"
     },
     {
@@ -4366,7 +6144,7 @@
       "committees": null,
       "date": "2026-12-22",
       "has_page": false,
-      "id": "s282-119--2026-12-22--cb0e6b123e37",
+      "id": "s282-119--2026-12-22--d22ae4d38010",
       "policy_area": "Public Lands and Natural Resources",
       "rollcall_id": null,
       "source_system": "Senate",
@@ -4384,7 +6162,7 @@
         "Outdoor recreation",
         "Parks, recreation areas, trails"
       ],
-      "text": "Senate agreed to the House amendment to S. 282, under the order of 12/19/26, by Unanimous Consent.",
+      "text": "Senate agreed to the House amendment to S. 282, under the order of 12/20/26, by Unanimous Consent.",
       "type": "ResolvingDifferences"
     },
     {
@@ -11139,21 +12917,6 @@
       "type": "Floor"
     },
     {
-      "action_code": null,
-      "bill_id": "hjres223-119",
-      "committees": null,
-      "date": "2026-12-20",
-      "has_page": false,
-      "id": "hjres223-119--2026-12-20--4baa064d2b13",
-      "policy_area": "Arts, Culture, Religion",
-      "rollcall_id": null,
-      "source_system": "Senate",
-      "source_url": "https://www.congress.gov/bill/119th-congress/house-joint-resolution/223",
-      "subjects": [],
-      "text": "Passed Senate without amendment by Unanimous Consent.",
-      "type": "Floor"
-    },
-    {
       "action_code": "17000",
       "bill_id": "hjres223-119",
       "committees": null,
@@ -11170,17 +12933,17 @@
     },
     {
       "action_code": null,
-      "bill_id": "hjres224-119",
+      "bill_id": "hjres223-119",
       "committees": null,
       "date": "2026-12-20",
       "has_page": false,
-      "id": "hjres224-119--2026-12-20--4baa064d2b13",
+      "id": "hjres223-119--2026-12-20--b3e1495e18d3",
       "policy_area": "Arts, Culture, Religion",
       "rollcall_id": null,
       "source_system": "Senate",
-      "source_url": "https://www.congress.gov/bill/119th-congress/house-joint-resolution/224",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-joint-resolution/223",
       "subjects": [],
-      "text": "Passed Senate without amendment by Unanimous Consent.",
+      "text": "Passed Senate without amendment by Unanimous Consent. (consideration: CR S6841)",
       "type": "Floor"
     },
     {
@@ -11200,17 +12963,17 @@
     },
     {
       "action_code": null,
-      "bill_id": "hjres225-119",
+      "bill_id": "hjres224-119",
       "committees": null,
       "date": "2026-12-20",
       "has_page": false,
-      "id": "hjres225-119--2026-12-20--4baa064d2b13",
+      "id": "hjres224-119--2026-12-20--b3e1495e18d3",
       "policy_area": "Arts, Culture, Religion",
       "rollcall_id": null,
       "source_system": "Senate",
-      "source_url": "https://www.congress.gov/bill/119th-congress/house-joint-resolution/225",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-joint-resolution/224",
       "subjects": [],
-      "text": "Passed Senate without amendment by Unanimous Consent.",
+      "text": "Passed Senate without amendment by Unanimous Consent. (consideration: CR S6841)",
       "type": "Floor"
     },
     {
@@ -11230,17 +12993,17 @@
     },
     {
       "action_code": null,
-      "bill_id": "hjres226-119",
+      "bill_id": "hjres225-119",
       "committees": null,
       "date": "2026-12-20",
       "has_page": false,
-      "id": "hjres226-119--2026-12-20--4baa064d2b13",
+      "id": "hjres225-119--2026-12-20--b3e1495e18d3",
       "policy_area": "Arts, Culture, Religion",
       "rollcall_id": null,
       "source_system": "Senate",
-      "source_url": "https://www.congress.gov/bill/119th-congress/house-joint-resolution/226",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-joint-resolution/225",
       "subjects": [],
-      "text": "Passed Senate without amendment by Unanimous Consent.",
+      "text": "Passed Senate without amendment by Unanimous Consent. (consideration: CR S6841)",
       "type": "Floor"
     },
     {
@@ -11260,17 +13023,17 @@
     },
     {
       "action_code": null,
-      "bill_id": "hjres227-119",
+      "bill_id": "hjres226-119",
       "committees": null,
       "date": "2026-12-20",
       "has_page": false,
-      "id": "hjres227-119--2026-12-20--4baa064d2b13",
+      "id": "hjres226-119--2026-12-20--b3e1495e18d3",
       "policy_area": "Arts, Culture, Religion",
       "rollcall_id": null,
       "source_system": "Senate",
-      "source_url": "https://www.congress.gov/bill/119th-congress/house-joint-resolution/227",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-joint-resolution/226",
       "subjects": [],
-      "text": "Passed Senate without amendment by Unanimous Consent.",
+      "text": "Passed Senate without amendment by Unanimous Consent. (consideration: CR S6841)",
       "type": "Floor"
     },
     {
@@ -11290,17 +13053,17 @@
     },
     {
       "action_code": null,
-      "bill_id": "hjres228-119",
+      "bill_id": "hjres227-119",
       "committees": null,
       "date": "2026-12-20",
       "has_page": false,
-      "id": "hjres228-119--2026-12-20--4baa064d2b13",
+      "id": "hjres227-119--2026-12-20--b3e1495e18d3",
       "policy_area": "Arts, Culture, Religion",
       "rollcall_id": null,
       "source_system": "Senate",
-      "source_url": "https://www.congress.gov/bill/119th-congress/house-joint-resolution/228",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-joint-resolution/227",
       "subjects": [],
-      "text": "Passed Senate without amendment by Unanimous Consent.",
+      "text": "Passed Senate without amendment by Unanimous Consent. (consideration: CR S6841)",
       "type": "Floor"
     },
     {
@@ -11316,6 +13079,21 @@
       "source_url": "https://www.congress.gov/bill/119th-congress/house-joint-resolution/228",
       "subjects": [],
       "text": "Passed Senate: Passed Senate without amendment by Unanimous Consent.",
+      "type": "Floor"
+    },
+    {
+      "action_code": null,
+      "bill_id": "hjres228-119",
+      "committees": null,
+      "date": "2026-12-20",
+      "has_page": false,
+      "id": "hjres228-119--2026-12-20--b3e1495e18d3",
+      "policy_area": "Arts, Culture, Religion",
+      "rollcall_id": null,
+      "source_system": "Senate",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-joint-resolution/228",
+      "subjects": [],
+      "text": "Passed Senate without amendment by Unanimous Consent. (consideration: CR S6841)",
       "type": "Floor"
     },
     {
@@ -11445,7 +13223,7 @@
       "committees": null,
       "date": "2026-12-20",
       "has_page": false,
-      "id": "hr255-119--2026-12-20--4baa064d2b13",
+      "id": "hr255-119--2026-12-20--1916cbff17d7",
       "policy_area": "Armed Forces and National Security",
       "rollcall_id": null,
       "source_system": "Senate",
@@ -11458,7 +13236,7 @@
         "Veterans' medical care",
         "Veterans' organizations and recognition"
       ],
-      "text": "Passed Senate without amendment by Unanimous Consent.",
+      "text": "Passed Senate without amendment by Unanimous Consent. (consideration: CR S6840)",
       "type": "Floor"
     },
     {
@@ -11508,42 +13286,6 @@
       "type": "Discharge"
     },
     {
-      "action_code": null,
-      "bill_id": "hr3307-119",
-      "committees": null,
-      "date": "2026-12-20",
-      "has_page": false,
-      "id": "hr3307-119--2026-12-20--99f1aa3a28d5",
-      "policy_area": "International Affairs",
-      "rollcall_id": null,
-      "source_system": "Senate",
-      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/3307",
-      "subjects": [
-        "Congressional oversight",
-        "Cyprus",
-        "Diplomacy, foreign officials, Americans abroad",
-        "Egypt",
-        "Energy storage, supplies, demand",
-        "Europe",
-        "European Union",
-        "France",
-        "Germany",
-        "Government studies and investigations",
-        "Greece",
-        "India",
-        "International organizations and cooperation",
-        "International scientific cooperation",
-        "Israel",
-        "Italy",
-        "Middle East",
-        "Multilateral development programs",
-        "Saudi Arabia",
-        "United Arab Emirates"
-      ],
-      "text": "Passed Senate without amendment by Voice Vote.",
-      "type": "Floor"
-    },
-    {
       "action_code": "17000",
       "bill_id": "hr3307-119",
       "committees": null,
@@ -11577,6 +13319,42 @@
         "United Arab Emirates"
       ],
       "text": "Passed Senate: Passed Senate without amendment by Voice Vote.",
+      "type": "Floor"
+    },
+    {
+      "action_code": null,
+      "bill_id": "hr3307-119",
+      "committees": null,
+      "date": "2026-12-20",
+      "has_page": false,
+      "id": "hr3307-119--2026-12-20--f409117c7de4",
+      "policy_area": "International Affairs",
+      "rollcall_id": null,
+      "source_system": "Senate",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/3307",
+      "subjects": [
+        "Congressional oversight",
+        "Cyprus",
+        "Diplomacy, foreign officials, Americans abroad",
+        "Egypt",
+        "Energy storage, supplies, demand",
+        "Europe",
+        "European Union",
+        "France",
+        "Germany",
+        "Government studies and investigations",
+        "Greece",
+        "India",
+        "International organizations and cooperation",
+        "International scientific cooperation",
+        "Israel",
+        "Italy",
+        "Middle East",
+        "Multilateral development programs",
+        "Saudi Arabia",
+        "United Arab Emirates"
+      ],
+      "text": "Passed Senate without amendment by Voice Vote. (consideration: CR S6840)",
       "type": "Floor"
     },
     {
@@ -11680,54 +13458,6 @@
       "type": "Committee"
     },
     {
-      "action_code": null,
-      "bill_id": "hr4465-119",
-      "committees": null,
-      "date": "2026-12-20",
-      "has_page": false,
-      "id": "hr4465-119--2026-12-20--4baa064d2b13",
-      "policy_area": "Government Operations and Politics",
-      "rollcall_id": null,
-      "source_system": "Senate",
-      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/4465",
-      "subjects": [
-        "Accounting and auditing",
-        "Administrative remedies",
-        "Architect of the Capitol",
-        "Census and government statistics",
-        "Congressional agencies",
-        "Congressional oversight",
-        "Correctional facilities and imprisonment",
-        "Criminal investigation, prosecution, interrogation",
-        "Department of Agriculture",
-        "Department of Defense",
-        "Department of Energy",
-        "Department of Homeland Security",
-        "Department of Justice",
-        "Detention of persons",
-        "Due process and equal protection",
-        "Employment and training programs",
-        "Employment discrimination and employee rights",
-        "Federal officials",
-        "Government employee pay, benefits, personnel management",
-        "Government ethics and transparency, public corruption",
-        "Government information and archives",
-        "Government studies and investigations",
-        "Intelligence activities, surveillance, classified information",
-        "Internet, web applications, social media",
-        "Judges",
-        "Library of Congress",
-        "Personnel records",
-        "Postal Regulatory Commission",
-        "Postal service",
-        "Presidents and presidential powers, Vice Presidents",
-        "Telephone and wireless communication",
-        "U.S. Postal Service"
-      ],
-      "text": "Passed Senate without amendment by Unanimous Consent.",
-      "type": "Floor"
-    },
-    {
       "action_code": "17000",
       "bill_id": "hr4465-119",
       "committees": null,
@@ -11777,6 +13507,54 @@
     },
     {
       "action_code": null,
+      "bill_id": "hr4465-119",
+      "committees": null,
+      "date": "2026-12-20",
+      "has_page": false,
+      "id": "hr4465-119--2026-12-20--d2a459b06ec8",
+      "policy_area": "Government Operations and Politics",
+      "rollcall_id": null,
+      "source_system": "Senate",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/4465",
+      "subjects": [
+        "Accounting and auditing",
+        "Administrative remedies",
+        "Architect of the Capitol",
+        "Census and government statistics",
+        "Congressional agencies",
+        "Congressional oversight",
+        "Correctional facilities and imprisonment",
+        "Criminal investigation, prosecution, interrogation",
+        "Department of Agriculture",
+        "Department of Defense",
+        "Department of Energy",
+        "Department of Homeland Security",
+        "Department of Justice",
+        "Detention of persons",
+        "Due process and equal protection",
+        "Employment and training programs",
+        "Employment discrimination and employee rights",
+        "Federal officials",
+        "Government employee pay, benefits, personnel management",
+        "Government ethics and transparency, public corruption",
+        "Government information and archives",
+        "Government studies and investigations",
+        "Intelligence activities, surveillance, classified information",
+        "Internet, web applications, social media",
+        "Judges",
+        "Library of Congress",
+        "Personnel records",
+        "Postal Regulatory Commission",
+        "Postal service",
+        "Presidents and presidential powers, Vice Presidents",
+        "Telephone and wireless communication",
+        "U.S. Postal Service"
+      ],
+      "text": "Passed Senate without amendment by Unanimous Consent. (consideration: CR S6840-6841)",
+      "type": "Floor"
+    },
+    {
+      "action_code": null,
       "bill_id": "hr4499-119",
       "committees": [
         "Judiciary Committee"
@@ -11814,23 +13592,6 @@
       "type": "Committee"
     },
     {
-      "action_code": null,
-      "bill_id": "hr4499-119",
-      "committees": null,
-      "date": "2026-12-20",
-      "has_page": false,
-      "id": "hr4499-119--2026-12-20--4baa064d2b13",
-      "policy_area": "Crime and Law Enforcement",
-      "rollcall_id": null,
-      "source_system": "Senate",
-      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/4499",
-      "subjects": [
-        "Congressional operations and organization"
-      ],
-      "text": "Passed Senate without amendment by Unanimous Consent.",
-      "type": "Floor"
-    },
-    {
       "action_code": "17000",
       "bill_id": "hr4499-119",
       "committees": null,
@@ -11845,6 +13606,23 @@
         "Congressional operations and organization"
       ],
       "text": "Passed Senate: Passed Senate without amendment by Unanimous Consent.",
+      "type": "Floor"
+    },
+    {
+      "action_code": null,
+      "bill_id": "hr4499-119",
+      "committees": null,
+      "date": "2026-12-20",
+      "has_page": false,
+      "id": "hr4499-119--2026-12-20--d2a459b06ec8",
+      "policy_area": "Crime and Law Enforcement",
+      "rollcall_id": null,
+      "source_system": "Senate",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/4499",
+      "subjects": [
+        "Congressional operations and organization"
+      ],
+      "text": "Passed Senate without amendment by Unanimous Consent. (consideration: CR S6840-6841)",
       "type": "Floor"
     },
     {
@@ -11892,26 +13670,6 @@
       "type": "Committee"
     },
     {
-      "action_code": null,
-      "bill_id": "hr4523-119",
-      "committees": null,
-      "date": "2026-12-20",
-      "has_page": false,
-      "id": "hr4523-119--2026-12-20--4baa064d2b13",
-      "policy_area": "Transportation and Public Works",
-      "rollcall_id": null,
-      "source_system": "Senate",
-      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/4523",
-      "subjects": [
-        "Government lending and loan guarantees",
-        "Infrastructure development",
-        "Railroads",
-        "Transportation programs funding"
-      ],
-      "text": "Passed Senate without amendment by Unanimous Consent.",
-      "type": "Floor"
-    },
-    {
       "action_code": "17000",
       "bill_id": "hr4523-119",
       "committees": null,
@@ -11929,6 +13687,26 @@
         "Transportation programs funding"
       ],
       "text": "Passed Senate: Passed Senate without amendment by Unanimous Consent.",
+      "type": "Floor"
+    },
+    {
+      "action_code": null,
+      "bill_id": "hr4523-119",
+      "committees": null,
+      "date": "2026-12-20",
+      "has_page": false,
+      "id": "hr4523-119--2026-12-20--d2a459b06ec8",
+      "policy_area": "Transportation and Public Works",
+      "rollcall_id": null,
+      "source_system": "Senate",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/4523",
+      "subjects": [
+        "Government lending and loan guarantees",
+        "Infrastructure development",
+        "Railroads",
+        "Transportation programs funding"
+      ],
+      "text": "Passed Senate without amendment by Unanimous Consent. (consideration: CR S6840-6841)",
       "type": "Floor"
     },
     {
@@ -11970,23 +13748,6 @@
       "type": "Committee"
     },
     {
-      "action_code": null,
-      "bill_id": "hr4584-119",
-      "committees": null,
-      "date": "2026-12-20",
-      "has_page": false,
-      "id": "hr4584-119--2026-12-20--4baa064d2b13",
-      "policy_area": "Native Americans",
-      "rollcall_id": null,
-      "source_system": "Senate",
-      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/4584",
-      "subjects": [
-        "Indian social and development programs"
-      ],
-      "text": "Passed Senate without amendment by Unanimous Consent.",
-      "type": "Floor"
-    },
-    {
       "action_code": "17000",
       "bill_id": "hr4584-119",
       "committees": null,
@@ -12001,6 +13762,23 @@
         "Indian social and development programs"
       ],
       "text": "Passed Senate: Passed Senate without amendment by Unanimous Consent.",
+      "type": "Floor"
+    },
+    {
+      "action_code": null,
+      "bill_id": "hr4584-119",
+      "committees": null,
+      "date": "2026-12-20",
+      "has_page": false,
+      "id": "hr4584-119--2026-12-20--d2a459b06ec8",
+      "policy_area": "Native Americans",
+      "rollcall_id": null,
+      "source_system": "Senate",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/4584",
+      "subjects": [
+        "Indian social and development programs"
+      ],
+      "text": "Passed Senate without amendment by Unanimous Consent. (consideration: CR S6840-6841)",
       "type": "Floor"
     },
     {
@@ -12046,25 +13824,6 @@
       "type": "Committee"
     },
     {
-      "action_code": null,
-      "bill_id": "hr5174-119",
-      "committees": null,
-      "date": "2026-12-20",
-      "has_page": false,
-      "id": "hr5174-119--2026-12-20--4baa064d2b13",
-      "policy_area": "Science, Technology, Communications",
-      "rollcall_id": null,
-      "source_system": "Senate",
-      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/5174",
-      "subjects": [
-        "Congressional operations and organization",
-        "Space flight and exploration",
-        "Spacecraft and satellites"
-      ],
-      "text": "Passed Senate without amendment by Unanimous Consent.",
-      "type": "Floor"
-    },
-    {
       "action_code": "17000",
       "bill_id": "hr5174-119",
       "committees": null,
@@ -12081,6 +13840,25 @@
         "Spacecraft and satellites"
       ],
       "text": "Passed Senate: Passed Senate without amendment by Unanimous Consent.",
+      "type": "Floor"
+    },
+    {
+      "action_code": null,
+      "bill_id": "hr5174-119",
+      "committees": null,
+      "date": "2026-12-20",
+      "has_page": false,
+      "id": "hr5174-119--2026-12-20--d2a459b06ec8",
+      "policy_area": "Science, Technology, Communications",
+      "rollcall_id": null,
+      "source_system": "Senate",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/5174",
+      "subjects": [
+        "Congressional operations and organization",
+        "Space flight and exploration",
+        "Spacecraft and satellites"
+      ],
+      "text": "Passed Senate without amendment by Unanimous Consent. (consideration: CR S6840-6841)",
       "type": "Floor"
     },
     {
@@ -12142,33 +13920,6 @@
       "type": "Committee"
     },
     {
-      "action_code": null,
-      "bill_id": "hr5182-119",
-      "committees": null,
-      "date": "2026-12-20",
-      "has_page": false,
-      "id": "hr5182-119--2026-12-20--4baa064d2b13",
-      "policy_area": "Public Lands and Natural Resources",
-      "rollcall_id": null,
-      "source_system": "Senate",
-      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/5182",
-      "subjects": [
-        "Advisory bodies",
-        "Crime prevention",
-        "Government employee pay, benefits, personnel management",
-        "Housing and community development funding",
-        "Juvenile crime and gang violence",
-        "Outdoor recreation",
-        "Parks, recreation areas, trails",
-        "Racial and ethnic relations",
-        "Sports and recreation facilities",
-        "U.S. history",
-        "Urban and suburban affairs and development"
-      ],
-      "text": "Passed Senate without amendment by Unanimous Consent.",
-      "type": "Floor"
-    },
-    {
       "action_code": "17000",
       "bill_id": "hr5182-119",
       "committees": null,
@@ -12193,6 +13944,33 @@
         "Urban and suburban affairs and development"
       ],
       "text": "Passed Senate: Passed Senate without amendment by Unanimous Consent.",
+      "type": "Floor"
+    },
+    {
+      "action_code": null,
+      "bill_id": "hr5182-119",
+      "committees": null,
+      "date": "2026-12-20",
+      "has_page": false,
+      "id": "hr5182-119--2026-12-20--d2a459b06ec8",
+      "policy_area": "Public Lands and Natural Resources",
+      "rollcall_id": null,
+      "source_system": "Senate",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/5182",
+      "subjects": [
+        "Advisory bodies",
+        "Crime prevention",
+        "Government employee pay, benefits, personnel management",
+        "Housing and community development funding",
+        "Juvenile crime and gang violence",
+        "Outdoor recreation",
+        "Parks, recreation areas, trails",
+        "Racial and ethnic relations",
+        "Sports and recreation facilities",
+        "U.S. history",
+        "Urban and suburban affairs and development"
+      ],
+      "text": "Passed Senate without amendment by Unanimous Consent. (consideration: CR S6840-6841)",
       "type": "Floor"
     },
     {
@@ -12246,29 +14024,6 @@
       "type": "Committee"
     },
     {
-      "action_code": null,
-      "bill_id": "hr5210-119",
-      "committees": null,
-      "date": "2026-12-20",
-      "has_page": false,
-      "id": "hr5210-119--2026-12-20--4baa064d2b13",
-      "policy_area": "Congress",
-      "rollcall_id": null,
-      "source_system": "Senate",
-      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/5210",
-      "subjects": [
-        "Appropriations",
-        "Central Intelligence Agency (CIA)",
-        "Congressional operations and organization",
-        "Elections, voting, political campaign regulation",
-        "Homeland security",
-        "Intelligence activities, surveillance, classified information",
-        "Voting rights"
-      ],
-      "text": "Passed Senate without amendment by Unanimous Consent.",
-      "type": "Floor"
-    },
-    {
       "action_code": "17000",
       "bill_id": "hr5210-119",
       "committees": null,
@@ -12293,6 +14048,47 @@
     },
     {
       "action_code": null,
+      "bill_id": "hr5210-119",
+      "committees": null,
+      "date": "2026-12-20",
+      "has_page": false,
+      "id": "hr5210-119--2026-12-20--d2a459b06ec8",
+      "policy_area": "Congress",
+      "rollcall_id": null,
+      "source_system": "Senate",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/5210",
+      "subjects": [
+        "Appropriations",
+        "Central Intelligence Agency (CIA)",
+        "Congressional operations and organization",
+        "Elections, voting, political campaign regulation",
+        "Homeland security",
+        "Intelligence activities, surveillance, classified information",
+        "Voting rights"
+      ],
+      "text": "Passed Senate without amendment by Unanimous Consent. (consideration: CR S6840-6841)",
+      "type": "Floor"
+    },
+    {
+      "action_code": null,
+      "bill_id": "hr9600-119",
+      "committees": null,
+      "date": "2026-12-20",
+      "has_page": true,
+      "id": "hr9600-119--2026-12-20--59b880323cc2",
+      "policy_area": "Public Lands and Natural Resources",
+      "rollcall_id": null,
+      "source_system": "Senate",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/9600",
+      "subjects": [
+        "District of Columbia",
+        "Monuments and memorials"
+      ],
+      "text": "Passed Senate with an amendment by Unanimous Consent. (consideration: CR S6853)",
+      "type": "Floor"
+    },
+    {
+      "action_code": null,
       "bill_id": "hr9600-119",
       "committees": null,
       "date": "2026-12-20",
@@ -12307,24 +14103,6 @@
         "Monuments and memorials"
       ],
       "text": "Measure laid before Senate by unanimous consent.",
-      "type": "Floor"
-    },
-    {
-      "action_code": null,
-      "bill_id": "hr9600-119",
-      "committees": null,
-      "date": "2026-12-20",
-      "has_page": true,
-      "id": "hr9600-119--2026-12-20--76dd082dec3d",
-      "policy_area": "Public Lands and Natural Resources",
-      "rollcall_id": null,
-      "source_system": "Senate",
-      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/9600",
-      "subjects": [
-        "District of Columbia",
-        "Monuments and memorials"
-      ],
-      "text": "Passed Senate with an amendment by Unanimous Consent.",
       "type": "Floor"
     },
     {
@@ -12557,13 +14335,13 @@
       "committees": null,
       "date": "2026-12-20",
       "has_page": false,
-      "id": "s2019-119--2026-12-20--65c20abf1054",
+      "id": "s2019-119--2026-12-20--10818666ad01",
       "policy_area": "Finance and Financial Sector",
       "rollcall_id": null,
       "source_system": "Senate",
       "source_url": "https://www.congress.gov/bill/119th-congress/senate-bill/2019",
       "subjects": [],
-      "text": "Measure laid before Senate by unanimous consent.",
+      "text": "Passed Senate with an amendment by Unanimous Consent. (consideration: CR S6842; text: CR S6842)",
       "type": "Floor"
     },
     {
@@ -12572,13 +14350,13 @@
       "committees": null,
       "date": "2026-12-20",
       "has_page": false,
-      "id": "s2019-119--2026-12-20--76dd082dec3d",
+      "id": "s2019-119--2026-12-20--65c20abf1054",
       "policy_area": "Finance and Financial Sector",
       "rollcall_id": null,
       "source_system": "Senate",
       "source_url": "https://www.congress.gov/bill/119th-congress/senate-bill/2019",
       "subjects": [],
-      "text": "Passed Senate with an amendment by Unanimous Consent.",
+      "text": "Measure laid before Senate by unanimous consent.",
       "type": "Floor"
     },
     {
@@ -12870,7 +14648,7 @@
       "committees": null,
       "date": "2026-12-20",
       "has_page": true,
-      "id": "s4784-119--2026-12-20--8a16760ed4be",
+      "id": "s4784-119--2026-12-20--b3b43d6a66fa",
       "policy_area": "Armed Forces and National Security",
       "rollcall_id": null,
       "source_system": "Senate",
@@ -12898,22 +14676,7 @@
         "Strategic materials and reserves",
         "Wages and earnings"
       ],
-      "text": "Motion by Senator Thune to reconsider the vote (Record Vote No. 195) by which cloture was not invoked on the motion to proceed to the measure agreed to in Senate by Voice Vote.",
-      "type": "Floor"
-    },
-    {
-      "action_code": null,
-      "bill_id": "s6088-119",
-      "committees": null,
-      "date": "2026-12-20",
-      "has_page": true,
-      "id": "s6088-119--2026-12-20--5b8313db566c",
-      "policy_area": "Foreign Trade and International Finance",
-      "rollcall_id": null,
-      "source_system": "Senate",
-      "source_url": "https://www.congress.gov/bill/119th-congress/senate-bill/6088",
-      "subjects": [],
-      "text": "Introduced in the Senate, read twice, considered, read the third time, and passed without amendment by Unanimous Consent.",
+      "text": "Motion by Senator Thune to reconsider the vote (Record Vote No. 195) by which cloture was not invoked on the motion to proceed to the measure agreed to in Senate by Voice Vote. (CR S6814)",
       "type": "Floor"
     },
     {
@@ -12929,6 +14692,21 @@
       "source_url": "https://www.congress.gov/bill/119th-congress/senate-bill/6088",
       "subjects": [],
       "text": "Passed Senate: Introduced in the Senate, read twice, considered, read the third time, and passed without amendment by Unanimous Consent.",
+      "type": "Floor"
+    },
+    {
+      "action_code": null,
+      "bill_id": "s6088-119",
+      "committees": null,
+      "date": "2026-12-20",
+      "has_page": true,
+      "id": "s6088-119--2026-12-20--b9d5dcd68f1f",
+      "policy_area": "Foreign Trade and International Finance",
+      "rollcall_id": null,
+      "source_system": "Senate",
+      "source_url": "https://www.congress.gov/bill/119th-congress/senate-bill/6088",
+      "subjects": [],
+      "text": "Introduced in the Senate, read twice, considered, read the third time, and passed without amendment by Unanimous Consent. (consideration: CR S6844-6853)",
       "type": "Floor"
     },
     {
@@ -12984,13 +14762,13 @@
       "committees": null,
       "date": "2026-12-20",
       "has_page": false,
-      "id": "s8-119--2026-12-20--5b8313db566c",
+      "id": "s8-119--2026-12-20--8707dd65fb49",
       "policy_area": null,
       "rollcall_id": null,
       "source_system": "Senate",
       "source_url": "https://www.congress.gov/bill/119th-congress/senate-bill/8",
       "subjects": [],
-      "text": "Introduced in the Senate, read twice, considered, read the third time, and passed without amendment by Unanimous Consent.",
+      "text": "Introduced in the Senate, read twice, considered, read the third time, and passed without amendment by Unanimous Consent. (consideration: CR S6839-6840; text: CR S6839-6840)",
       "type": "Floor"
     },
     {
@@ -13031,13 +14809,13 @@
       ],
       "date": "2026-12-20",
       "has_page": false,
-      "id": "sres1010-119--2026-12-20--1d8c6b6e411c",
+      "id": "sres1010-119--2026-12-20--090f36e4734e",
       "policy_area": null,
       "rollcall_id": null,
       "source_system": "Senate",
       "source_url": "https://www.congress.gov/bill/119th-congress/senate-resolution/1010",
       "subjects": [],
-      "text": "Referred to the Committee on the Judiciary.",
+      "text": "Referred to the Committee on the Judiciary. (text: CR S6823)",
       "type": "IntroReferral"
     },
     {
@@ -13063,13 +14841,13 @@
       "committees": null,
       "date": "2026-12-20",
       "has_page": false,
-      "id": "sres1011-119--2026-12-20--8d4c32db70c0",
+      "id": "sres1011-119--2026-12-20--b4561050e234",
       "policy_area": null,
       "rollcall_id": null,
       "source_system": "Senate",
       "source_url": "https://www.congress.gov/bill/119th-congress/senate-resolution/1011",
       "subjects": [],
-      "text": "Submitted in the Senate, considered, and agreed to without amendment by Unanimous Consent.",
+      "text": "Submitted in the Senate, considered, and agreed to without amendment by Unanimous Consent. (consideration: CR S6832; text: CR S6823)",
       "type": "Floor"
     },
     {
@@ -13093,13 +14871,13 @@
       "committees": null,
       "date": "2026-12-20",
       "has_page": false,
-      "id": "sres1012-119--2026-12-20--3b3d31b4461b",
+      "id": "sres1012-119--2026-12-20--42c9e8ed65b8",
       "policy_area": null,
       "rollcall_id": null,
       "source_system": "Senate",
       "source_url": "https://www.congress.gov/bill/119th-congress/senate-resolution/1012",
       "subjects": [],
-      "text": "Submitted in the Senate, considered, and agreed to without amendment and with a preamble by Unanimous Consent.",
+      "text": "Submitted in the Senate, considered, and agreed to without amendment and with a preamble by Unanimous Consent. (consideration: CR S6842-6843; text: CR S6823-6824)",
       "type": "Floor"
     },
     {
@@ -13125,13 +14903,13 @@
       ],
       "date": "2026-12-20",
       "has_page": false,
-      "id": "sres1013-119--2026-12-20--097e75f7b793",
+      "id": "sres1013-119--2026-12-20--2dbee7d2ec1d",
       "policy_area": null,
       "rollcall_id": null,
       "source_system": "Senate",
       "source_url": "https://www.congress.gov/bill/119th-congress/senate-resolution/1013",
       "subjects": [],
-      "text": "Referred to the Committee on Armed Services.",
+      "text": "Referred to the Committee on Armed Services. (text: CR S6824)",
       "type": "IntroReferral"
     },
     {
@@ -13150,21 +14928,6 @@
       "subjects": [],
       "text": "Submitted in Senate",
       "type": "IntroReferral"
-    },
-    {
-      "action_code": null,
-      "bill_id": "sres763-119",
-      "committees": null,
-      "date": "2026-12-20",
-      "has_page": false,
-      "id": "sres763-119--2026-12-20--484da0bcf3fa",
-      "policy_area": "International Affairs",
-      "rollcall_id": null,
-      "source_system": "Senate",
-      "source_url": "https://www.congress.gov/bill/119th-congress/senate-resolution/763",
-      "subjects": [],
-      "text": "Resolution agreed to in Senate with an amendment and an amended preamble by Unanimous Consent.",
-      "type": "Floor"
     },
     {
       "action_code": null,
@@ -13232,6 +14995,21 @@
     },
     {
       "action_code": null,
+      "bill_id": "sres763-119",
+      "committees": null,
+      "date": "2026-12-20",
+      "has_page": false,
+      "id": "sres763-119--2026-12-20--f15246cd8c8b",
+      "policy_area": "International Affairs",
+      "rollcall_id": null,
+      "source_system": "Senate",
+      "source_url": "https://www.congress.gov/bill/119th-congress/senate-resolution/763",
+      "subjects": [],
+      "text": "Resolution agreed to in Senate with an amendment and an amended preamble by Unanimous Consent. (consideration: CR S6843-6844)",
+      "type": "Floor"
+    },
+    {
+      "action_code": null,
       "bill_id": "sres977-119",
       "committees": [
         "Judiciary Committee"
@@ -13285,13 +15063,13 @@
       "committees": null,
       "date": "2026-12-20",
       "has_page": false,
-      "id": "sres977-119--2026-12-20--723d8637c229",
+      "id": "sres977-119--2026-12-20--6dc5063054f0",
       "policy_area": null,
       "rollcall_id": null,
       "source_system": "Senate",
       "source_url": "https://www.congress.gov/bill/119th-congress/senate-resolution/977",
       "subjects": [],
-      "text": "Resolution agreed to in Senate without amendment and with a preamble by Unanimous Consent.",
+      "text": "Resolution agreed to in Senate without amendment and with a preamble by Unanimous Consent. (consideration: CR S6843)",
       "type": "Floor"
     },
     {
@@ -13300,13 +15078,13 @@
       "committees": null,
       "date": "2026-12-19",
       "has_page": true,
-      "id": "hr11424-119--2026-12-19--3187aa5df555",
+      "id": "hr11424-119--2026-12-19--3250dbc39195",
       "policy_area": "Water Resources Development",
       "rollcall_id": null,
       "source_system": "Senate",
       "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/11424",
       "subjects": [],
-      "text": "Passed Senate without amendment by Unanimous Consent.",
+      "text": "Passed Senate without amendment by Unanimous Consent. (consideration: CR S6806)",
       "type": "Floor"
     },
     {
@@ -13322,27 +15100,6 @@
       "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/11424",
       "subjects": [],
       "text": "Passed Senate: Passed Senate without amendment by Unanimous Consent.",
-      "type": "Floor"
-    },
-    {
-      "action_code": null,
-      "bill_id": "s1316-119",
-      "committees": null,
-      "date": "2026-12-19",
-      "has_page": false,
-      "id": "s1316-119--2026-12-19--1158b3060c8f",
-      "policy_area": "Crime and Law Enforcement",
-      "rollcall_id": null,
-      "source_system": "Senate",
-      "source_url": "https://www.congress.gov/bill/119th-congress/senate-bill/1316",
-      "subjects": [
-        "Congressional oversight",
-        "Employment and training programs",
-        "Higher education",
-        "Law enforcement administration and funding",
-        "Law enforcement officers"
-      ],
-      "text": "Passed Senate with an amendment by Voice Vote.",
       "type": "Floor"
     },
     {
@@ -13368,11 +15125,32 @@
     },
     {
       "action_code": null,
+      "bill_id": "s1316-119",
+      "committees": null,
+      "date": "2026-12-19",
+      "has_page": false,
+      "id": "s1316-119--2026-12-19--928d38785803",
+      "policy_area": "Crime and Law Enforcement",
+      "rollcall_id": null,
+      "source_system": "Senate",
+      "source_url": "https://www.congress.gov/bill/119th-congress/senate-bill/1316",
+      "subjects": [
+        "Congressional oversight",
+        "Employment and training programs",
+        "Higher education",
+        "Law enforcement administration and funding",
+        "Law enforcement officers"
+      ],
+      "text": "Passed Senate with an amendment by Voice Vote. (consideration: CR S6793-6794; text: CR S6793-6794)",
+      "type": "Floor"
+    },
+    {
+      "action_code": null,
       "bill_id": "s1874-119",
       "committees": null,
       "date": "2026-12-19",
       "has_page": false,
-      "id": "s1874-119--2026-12-19--605aec7046db",
+      "id": "s1874-119--2026-12-19--6b1357a007af",
       "policy_area": "Health",
       "rollcall_id": null,
       "source_system": "Senate",
@@ -13384,7 +15162,7 @@
         "Medical education",
         "Nursing"
       ],
-      "text": "Passed Senate with an amendment by Unanimous Consent.",
+      "text": "Passed Senate with an amendment by Unanimous Consent. (consideration: CR S6776-6779; text of amendment in the nature of a substitute: CR S6778-6779)",
       "type": "Floor"
     },
     {
@@ -13522,13 +15300,13 @@
       ],
       "date": "2026-12-19",
       "has_page": false,
-      "id": "sres1007-119--2026-12-19--819f4094bfac",
+      "id": "sres1007-119--2026-12-19--6fbb628d472c",
       "policy_area": null,
       "rollcall_id": null,
       "source_system": "Senate",
       "source_url": "https://www.congress.gov/bill/119th-congress/senate-resolution/1007",
       "subjects": [],
-      "text": "Referred to the Committee on Rules and Administration.",
+      "text": "Referred to the Committee on Rules and Administration. (text: CR S6822)",
       "type": "IntroReferral"
     },
     {
@@ -13556,13 +15334,13 @@
       ],
       "date": "2026-12-19",
       "has_page": false,
-      "id": "sres1008-119--2026-12-19--819f4094bfac",
+      "id": "sres1008-119--2026-12-19--6fbb628d472c",
       "policy_area": null,
       "rollcall_id": null,
       "source_system": "Senate",
       "source_url": "https://www.congress.gov/bill/119th-congress/senate-resolution/1008",
       "subjects": [],
-      "text": "Referred to the Committee on Rules and Administration.",
+      "text": "Referred to the Committee on Rules and Administration. (text: CR S6822)",
       "type": "IntroReferral"
     },
     {
@@ -13590,13 +15368,13 @@
       ],
       "date": "2026-12-19",
       "has_page": false,
-      "id": "sres1009-119--2026-12-19--a0aec53c69e2",
+      "id": "sres1009-119--2026-12-19--69887a56ddf2",
       "policy_area": null,
       "rollcall_id": null,
       "source_system": "Senate",
       "source_url": "https://www.congress.gov/bill/119th-congress/senate-resolution/1009",
       "subjects": [],
-      "text": "Referred to the Committee on the Judiciary.",
+      "text": "Referred to the Committee on the Judiciary. (text: CR S6822)",
       "type": "IntroReferral"
     },
     {
@@ -13930,142 +15708,6 @@
         "Wildlife conservation and habitat protection"
       ],
       "text": "Passed Senate without amendment by Yea-Nay Vote. 88 - 9. Record Vote Number: 317.",
-      "type": "Floor"
-    },
-    {
-      "action_code": null,
-      "bill_id": "hr11270-119",
-      "committees": null,
-      "date": "2026-12-18",
-      "has_page": true,
-      "id": "hr11270-119--2026-12-18--4ff35f71f836",
-      "policy_area": "Agriculture and Food",
-      "rollcall_id": null,
-      "source_system": "Senate",
-      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/11270",
-      "subjects": [
-        "Advisory bodies",
-        "Agricultural conservation and pollution",
-        "Agricultural education",
-        "Agricultural insurance",
-        "Agricultural marketing and promotion",
-        "Agricultural practices and innovations",
-        "Agricultural prices, subsidies, credit",
-        "Agricultural research",
-        "Agricultural trade",
-        "Alaska",
-        "Alaska Natives and Hawaiians",
-        "Alternative and renewable resources",
-        "Animal and plant health",
-        "Aquaculture",
-        "Atmospheric science and weather",
-        "Aviation and airports",
-        "Birds",
-        "Business investment and capital",
-        "Business records",
-        "Buy American requirements",
-        "Child care and development",
-        "Civil actions and liability",
-        "Commodity Credit Corporation",
-        "Community life and organization",
-        "Computer security and identity theft",
-        "Computers and information technology",
-        "Congressional oversight",
-        "Cultural exchanges and relations",
-        "Data collection, sharing, protection",
-        "Delaware",
-        "Disability assistance",
-        "Disaster relief and insurance",
-        "District of Columbia",
-        "Economic development",
-        "Education of the disadvantaged",
-        "Educational facilities and institutions",
-        "Educational technology and distance education",
-        "Electric power generation and transmission",
-        "Emergency communications systems",
-        "Emergency planning and evacuation",
-        "Employment discrimination and employee rights",
-        "Energy efficiency and conservation",
-        "Farmland",
-        "Fires",
-        "First responders and emergency personnel",
-        "Food assistance and relief",
-        "Food industry and services",
-        "Food supply, safety, and labeling",
-        "Foreign aid and international relief",
-        "Forests, forestry, trees",
-        "Fruit and vegetables",
-        "Geography and mapping",
-        "Georgia",
-        "Government information and archives",
-        "Government lending and loan guarantees",
-        "Grain",
-        "Health care coverage and access",
-        "Health facilities and institutions",
-        "Health personnel",
-        "Health promotion and preventive care",
-        "Health technology, devices, supplies",
-        "Higher education",
-        "Horticulture and plants",
-        "Hospital care",
-        "Indian claims",
-        "Indian lands and resources rights",
-        "Indian social and development programs",
-        "Industrial facilities",
-        "Inflation and prices",
-        "Insects",
-        "International organizations and cooperation",
-        "Internet, web applications, social media",
-        "Lakes and rivers",
-        "Land transfers",
-        "Licensing and registrations",
-        "Livestock",
-        "Long-term, rehabilitative, and terminal care",
-        "Low- and moderate-income housing",
-        "Mammals",
-        "Maryland",
-        "Meat",
-        "Mental health",
-        "Minority and disadvantaged businesses",
-        "Minority education",
-        "Motor fuels",
-        "National and community service",
-        "Natural disasters",
-        "Outdoor recreation",
-        "Parks, recreation areas, trails",
-        "Pest management",
-        "Poverty and welfare assistance",
-        "Preschool education",
-        "Public participation and lobbying",
-        "Public-private cooperation",
-        "Research and development",
-        "Residential rehabilitation and home repair",
-        "Retail and wholesale trades",
-        "Roads and highways",
-        "Rural conditions and development",
-        "Seafood",
-        "Small business",
-        "Social security and elderly assistance",
-        "Social work, volunteer service, charitable organizations",
-        "Soil pollution",
-        "Solid waste and recycling",
-        "Supply chain",
-        "Technology transfer and commercialization",
-        "Telephone and wireless communication",
-        "Travel and tourism",
-        "Urban and suburban affairs and development",
-        "Veterans' education, employment, rehabilitation",
-        "Veterinary medicine and animal diseases",
-        "Virginia",
-        "Vocational and technical education",
-        "Water quality",
-        "Water use and supply",
-        "West Virginia",
-        "Wetlands",
-        "Wilderness and natural areas, wildlife refuges, wild rivers, habitats",
-        "Wildlife conservation and habitat protection"
-      ],
-      "text": "Considered by Senate.",
       "type": "Floor"
     },
     {
@@ -14613,6 +16255,142 @@
       "type": "Floor"
     },
     {
+      "action_code": null,
+      "bill_id": "hr11270-119",
+      "committees": null,
+      "date": "2026-12-18",
+      "has_page": true,
+      "id": "hr11270-119--2026-12-18--e11e53e52237",
+      "policy_area": "Agriculture and Food",
+      "rollcall_id": null,
+      "source_system": "Senate",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/11270",
+      "subjects": [
+        "Advisory bodies",
+        "Agricultural conservation and pollution",
+        "Agricultural education",
+        "Agricultural insurance",
+        "Agricultural marketing and promotion",
+        "Agricultural practices and innovations",
+        "Agricultural prices, subsidies, credit",
+        "Agricultural research",
+        "Agricultural trade",
+        "Alaska",
+        "Alaska Natives and Hawaiians",
+        "Alternative and renewable resources",
+        "Animal and plant health",
+        "Aquaculture",
+        "Atmospheric science and weather",
+        "Aviation and airports",
+        "Birds",
+        "Business investment and capital",
+        "Business records",
+        "Buy American requirements",
+        "Child care and development",
+        "Civil actions and liability",
+        "Commodity Credit Corporation",
+        "Community life and organization",
+        "Computer security and identity theft",
+        "Computers and information technology",
+        "Congressional oversight",
+        "Cultural exchanges and relations",
+        "Data collection, sharing, protection",
+        "Delaware",
+        "Disability assistance",
+        "Disaster relief and insurance",
+        "District of Columbia",
+        "Economic development",
+        "Education of the disadvantaged",
+        "Educational facilities and institutions",
+        "Educational technology and distance education",
+        "Electric power generation and transmission",
+        "Emergency communications systems",
+        "Emergency planning and evacuation",
+        "Employment discrimination and employee rights",
+        "Energy efficiency and conservation",
+        "Farmland",
+        "Fires",
+        "First responders and emergency personnel",
+        "Food assistance and relief",
+        "Food industry and services",
+        "Food supply, safety, and labeling",
+        "Foreign aid and international relief",
+        "Forests, forestry, trees",
+        "Fruit and vegetables",
+        "Geography and mapping",
+        "Georgia",
+        "Government information and archives",
+        "Government lending and loan guarantees",
+        "Grain",
+        "Health care coverage and access",
+        "Health facilities and institutions",
+        "Health personnel",
+        "Health promotion and preventive care",
+        "Health technology, devices, supplies",
+        "Higher education",
+        "Horticulture and plants",
+        "Hospital care",
+        "Indian claims",
+        "Indian lands and resources rights",
+        "Indian social and development programs",
+        "Industrial facilities",
+        "Inflation and prices",
+        "Insects",
+        "International organizations and cooperation",
+        "Internet, web applications, social media",
+        "Lakes and rivers",
+        "Land transfers",
+        "Licensing and registrations",
+        "Livestock",
+        "Long-term, rehabilitative, and terminal care",
+        "Low- and moderate-income housing",
+        "Mammals",
+        "Maryland",
+        "Meat",
+        "Mental health",
+        "Minority and disadvantaged businesses",
+        "Minority education",
+        "Motor fuels",
+        "National and community service",
+        "Natural disasters",
+        "Outdoor recreation",
+        "Parks, recreation areas, trails",
+        "Pest management",
+        "Poverty and welfare assistance",
+        "Preschool education",
+        "Public participation and lobbying",
+        "Public-private cooperation",
+        "Research and development",
+        "Residential rehabilitation and home repair",
+        "Retail and wholesale trades",
+        "Roads and highways",
+        "Rural conditions and development",
+        "Seafood",
+        "Small business",
+        "Social security and elderly assistance",
+        "Social work, volunteer service, charitable organizations",
+        "Soil pollution",
+        "Solid waste and recycling",
+        "Supply chain",
+        "Technology transfer and commercialization",
+        "Telephone and wireless communication",
+        "Travel and tourism",
+        "Urban and suburban affairs and development",
+        "Veterans' education, employment, rehabilitation",
+        "Veterinary medicine and animal diseases",
+        "Virginia",
+        "Vocational and technical education",
+        "Water quality",
+        "Water use and supply",
+        "West Virginia",
+        "Wetlands",
+        "Wilderness and natural areas, wildlife refuges, wild rivers, habitats",
+        "Wildlife conservation and habitat protection"
+      ],
+      "text": "Considered by Senate. (consideration: CR S6701-6702)",
+      "type": "Floor"
+    },
+    {
       "action_code": "28000",
       "bill_id": "hr1372-119",
       "committees": null,
@@ -14860,13 +16638,13 @@
       "committees": null,
       "date": "2026-12-18",
       "has_page": false,
-      "id": "hr1628-119--2026-12-18--9959a86ea2ba",
+      "id": "hr1628-119--2026-12-18--af1f366f2179",
       "policy_area": "Finance and Financial Sector",
       "rollcall_id": null,
       "source_system": "Senate",
       "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/1628",
       "subjects": [],
-      "text": "Passed Senate without amendment by Unanimous Consent.",
+      "text": "Passed Senate without amendment by Unanimous Consent. (consideration: CR S6758-6759)",
       "type": "Floor"
     },
     {
@@ -14978,7 +16756,7 @@
       "committees": null,
       "date": "2026-12-18",
       "has_page": false,
-      "id": "hr1829-119--2026-12-18--65d86269da94",
+      "id": "hr1829-119--2026-12-18--168c6d9a2330",
       "policy_area": "Public Lands and Natural Resources",
       "rollcall_id": null,
       "source_system": "Senate",
@@ -14989,7 +16767,7 @@
         "Geography and mapping",
         "Land transfers"
       ],
-      "text": "Passed Senate with an amendment by Unanimous Consent.",
+      "text": "Passed Senate with an amendment by Unanimous Consent. (consideration: CR S6757-6758)",
       "type": "Floor"
     },
     {
@@ -15096,13 +16874,13 @@
       "committees": null,
       "date": "2026-12-18",
       "has_page": false,
-      "id": "hr1964-119--2026-12-18--9959a86ea2ba",
+      "id": "hr1964-119--2026-12-18--7fd068849dfa",
       "policy_area": "Armed Forces and National Security",
       "rollcall_id": null,
       "source_system": "Senate",
       "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/1964",
       "subjects": [],
-      "text": "Passed Senate without amendment by Unanimous Consent.",
+      "text": "Passed Senate without amendment by Unanimous Consent. (consideration: CR S6761)",
       "type": "Floor"
     },
     {
@@ -15172,6 +16950,28 @@
       "type": "Discharge"
     },
     {
+      "action_code": null,
+      "bill_id": "hr2071-119",
+      "committees": null,
+      "date": "2026-12-18",
+      "has_page": true,
+      "id": "hr2071-119--2026-12-18--161c552c578a",
+      "policy_area": "Foreign Trade and International Finance",
+      "rollcall_id": null,
+      "source_system": "Senate",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/2071",
+      "subjects": [
+        "Agricultural trade",
+        "Congressional oversight",
+        "Government information and archives",
+        "Government studies and investigations",
+        "International monetary system and foreign exchange",
+        "Seafood"
+      ],
+      "text": "Passed Senate without amendment by Unanimous Consent. (consideration: CR S6730)",
+      "type": "Floor"
+    },
+    {
       "action_code": "17000",
       "bill_id": "hr2071-119",
       "committees": null,
@@ -15191,28 +16991,6 @@
         "Seafood"
       ],
       "text": "Passed Senate: Passed Senate without amendment by Unanimous Consent.",
-      "type": "Floor"
-    },
-    {
-      "action_code": null,
-      "bill_id": "hr2071-119",
-      "committees": null,
-      "date": "2026-12-18",
-      "has_page": true,
-      "id": "hr2071-119--2026-12-18--9959a86ea2ba",
-      "policy_area": "Foreign Trade and International Finance",
-      "rollcall_id": null,
-      "source_system": "Senate",
-      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/2071",
-      "subjects": [
-        "Agricultural trade",
-        "Congressional oversight",
-        "Government information and archives",
-        "Government studies and investigations",
-        "International monetary system and foreign exchange",
-        "Seafood"
-      ],
-      "text": "Passed Senate without amendment by Unanimous Consent.",
       "type": "Floor"
     },
     {
@@ -15264,7 +17042,7 @@
       "committees": null,
       "date": "2026-12-18",
       "has_page": false,
-      "id": "hr2159-119--2026-12-18--9959a86ea2ba",
+      "id": "hr2159-119--2026-12-18--fc7f80174f13",
       "policy_area": "Crime and Law Enforcement",
       "rollcall_id": null,
       "source_system": "Senate",
@@ -15274,7 +17052,7 @@
         "Criminal justice information and records",
         "Government information and archives"
       ],
-      "text": "Passed Senate without amendment by Unanimous Consent.",
+      "text": "Passed Senate without amendment by Unanimous Consent. (consideration: CR S6728)",
       "type": "Floor"
     },
     {
@@ -15400,26 +17178,6 @@
       "type": "Floor"
     },
     {
-      "action_code": null,
-      "bill_id": "hr2252-119",
-      "committees": null,
-      "date": "2026-12-18",
-      "has_page": false,
-      "id": "hr2252-119--2026-12-18--93450c4148f4",
-      "policy_area": "Public Lands and Natural Resources",
-      "rollcall_id": null,
-      "source_system": "Senate",
-      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/2252",
-      "subjects": [
-        "Indian lands and resources rights",
-        "Intergovernmental relations",
-        "Land transfers",
-        "North Dakota"
-      ],
-      "text": "Measure laid before Senate by unanimous consent.",
-      "type": "Floor"
-    },
-    {
       "action_code": "14500",
       "bill_id": "hr2252-119",
       "committees": [
@@ -15440,6 +17198,26 @@
       ],
       "text": "Senate Committee on Energy and Natural Resources discharged by Unanimous Consent.",
       "type": "Committee"
+    },
+    {
+      "action_code": null,
+      "bill_id": "hr2252-119",
+      "committees": null,
+      "date": "2026-12-18",
+      "has_page": false,
+      "id": "hr2252-119--2026-12-18--dbf877e95721",
+      "policy_area": "Public Lands and Natural Resources",
+      "rollcall_id": null,
+      "source_system": "Senate",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/2252",
+      "subjects": [
+        "Indian lands and resources rights",
+        "Intergovernmental relations",
+        "Land transfers",
+        "North Dakota"
+      ],
+      "text": "Measure laid before Senate by unanimous consent. (consideration: CR S6734)",
+      "type": "Floor"
     },
     {
       "action_code": "17000",
@@ -15559,7 +17337,7 @@
       "committees": null,
       "date": "2026-12-18",
       "has_page": false,
-      "id": "hr2317-119--2026-12-18--2e5484d4d4dc",
+      "id": "hr2317-119--2026-12-18--5d4bd8262c71",
       "policy_area": "Public Lands and Natural Resources",
       "rollcall_id": null,
       "source_system": "Senate",
@@ -15581,7 +17359,7 @@
         "Water resources funding",
         "Wilderness and natural areas, wildlife refuges, wild rivers, habitats"
       ],
-      "text": "Senate agreed to the House amendment to Senate amendment to H.R. 2317 by Unanimous Consent.",
+      "text": "Senate agreed to the House amendment to Senate amendment to H.R. 2317 by Unanimous Consent. (consideration: CR S6720)",
       "type": "ResolvingDifferences"
     },
     {
@@ -15702,6 +17480,26 @@
       "type": "Floor"
     },
     {
+      "action_code": null,
+      "bill_id": "hr2488-119",
+      "committees": null,
+      "date": "2026-12-18",
+      "has_page": false,
+      "id": "hr2488-119--2026-12-18--0ef27fef4550",
+      "policy_area": "Government Operations and Politics",
+      "rollcall_id": null,
+      "source_system": "Senate",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/2488",
+      "subjects": [
+        "California",
+        "Congressional tributes",
+        "Government buildings, facilities, and property",
+        "Postal service"
+      ],
+      "text": "Passed Senate without amendment by Unanimous Consent. (consideration: CR S6762)",
+      "type": "Floor"
+    },
+    {
       "action_code": "17000",
       "bill_id": "hr2488-119",
       "committees": null,
@@ -15719,26 +17517,6 @@
         "Postal service"
       ],
       "text": "Passed Senate: Passed Senate without amendment by Unanimous Consent.",
-      "type": "Floor"
-    },
-    {
-      "action_code": null,
-      "bill_id": "hr2488-119",
-      "committees": null,
-      "date": "2026-12-18",
-      "has_page": false,
-      "id": "hr2488-119--2026-12-18--9959a86ea2ba",
-      "policy_area": "Government Operations and Politics",
-      "rollcall_id": null,
-      "source_system": "Senate",
-      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/2488",
-      "subjects": [
-        "California",
-        "Congressional tributes",
-        "Government buildings, facilities, and property",
-        "Postal service"
-      ],
-      "text": "Passed Senate without amendment by Unanimous Consent.",
       "type": "Floor"
     },
     {
@@ -15876,6 +17654,27 @@
       "type": "Floor"
     },
     {
+      "action_code": null,
+      "bill_id": "hr3100-119",
+      "committees": null,
+      "date": "2026-12-18",
+      "has_page": true,
+      "id": "hr3100-119--2026-12-18--0be7bd87911c",
+      "policy_area": "Crime and Law Enforcement",
+      "rollcall_id": null,
+      "source_system": "Senate",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/3100",
+      "subjects": [
+        "Child safety and welfare",
+        "Contracts and agency",
+        "Criminal justice information and records",
+        "Employee hiring",
+        "Social work, volunteer service, charitable organizations"
+      ],
+      "text": "Passed Senate without amendment by Unanimous Consent. (consideration: CR S6759)",
+      "type": "Floor"
+    },
+    {
       "action_code": "14500",
       "bill_id": "hr3100-119",
       "committees": [
@@ -15941,27 +17740,6 @@
       ],
       "text": "Senate Committee on the Judiciary discharged by Unanimous Consent.",
       "type": "Discharge"
-    },
-    {
-      "action_code": null,
-      "bill_id": "hr3100-119",
-      "committees": null,
-      "date": "2026-12-18",
-      "has_page": true,
-      "id": "hr3100-119--2026-12-18--9959a86ea2ba",
-      "policy_area": "Crime and Law Enforcement",
-      "rollcall_id": null,
-      "source_system": "Senate",
-      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/3100",
-      "subjects": [
-        "Child safety and welfare",
-        "Contracts and agency",
-        "Criminal justice information and records",
-        "Employee hiring",
-        "Social work, volunteer service, charitable organizations"
-      ],
-      "text": "Passed Senate without amendment by Unanimous Consent.",
-      "type": "Floor"
     },
     {
       "action_code": "28000",
@@ -16204,7 +17982,7 @@
       "committees": null,
       "date": "2026-12-18",
       "has_page": true,
-      "id": "hr375-119--2026-12-18--9959a86ea2ba",
+      "id": "hr375-119--2026-12-18--e17d18e16434",
       "policy_area": "Environmental Protection",
       "rollcall_id": null,
       "source_system": "Senate",
@@ -16218,7 +17996,7 @@
         "Mammals",
         "Research administration and funding"
       ],
-      "text": "Passed Senate without amendment by Unanimous Consent.",
+      "text": "Passed Senate without amendment by Unanimous Consent. (consideration: CR S6727)",
       "type": "Floor"
     },
     {
@@ -16269,7 +18047,7 @@
       "committees": null,
       "date": "2026-12-18",
       "has_page": true,
-      "id": "hr3937-119--2026-12-18--cc93d0347d11",
+      "id": "hr3937-119--2026-12-18--e49c39037f70",
       "policy_area": "Public Lands and Natural Resources",
       "rollcall_id": null,
       "source_system": "Senate",
@@ -16281,7 +18059,27 @@
         "Land transfers",
         "Wisconsin"
       ],
-      "text": "Passed Senate with amendments by Unanimous Consent.",
+      "text": "Passed Senate with amendments by Unanimous Consent. (consideration: CR S6758)",
+      "type": "Floor"
+    },
+    {
+      "action_code": null,
+      "bill_id": "hr4283-119",
+      "committees": null,
+      "date": "2026-12-18",
+      "has_page": false,
+      "id": "hr4283-119--2026-12-18--0ef27fef4550",
+      "policy_area": "Government Operations and Politics",
+      "rollcall_id": null,
+      "source_system": "Senate",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/4283",
+      "subjects": [
+        "California",
+        "Congressional tributes",
+        "Government buildings, facilities, and property",
+        "Postal service"
+      ],
+      "text": "Passed Senate without amendment by Unanimous Consent. (consideration: CR S6762)",
       "type": "Floor"
     },
     {
@@ -16302,26 +18100,6 @@
         "Postal service"
       ],
       "text": "Passed Senate: Passed Senate without amendment by Unanimous Consent.",
-      "type": "Floor"
-    },
-    {
-      "action_code": null,
-      "bill_id": "hr4283-119",
-      "committees": null,
-      "date": "2026-12-18",
-      "has_page": false,
-      "id": "hr4283-119--2026-12-18--9959a86ea2ba",
-      "policy_area": "Government Operations and Politics",
-      "rollcall_id": null,
-      "source_system": "Senate",
-      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/4283",
-      "subjects": [
-        "California",
-        "Congressional tributes",
-        "Government buildings, facilities, and property",
-        "Postal service"
-      ],
-      "text": "Passed Senate without amendment by Unanimous Consent.",
       "type": "Floor"
     },
     {
@@ -16360,6 +18138,26 @@
         "Land use and conservation"
       ],
       "text": "Presented to President.",
+      "type": "Floor"
+    },
+    {
+      "action_code": null,
+      "bill_id": "hr4288-119",
+      "committees": null,
+      "date": "2026-12-18",
+      "has_page": false,
+      "id": "hr4288-119--2026-12-18--0be7bd87911c",
+      "policy_area": "Armed Forces and National Security",
+      "rollcall_id": null,
+      "source_system": "Senate",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/4288",
+      "subjects": [
+        "California",
+        "Congressional tributes",
+        "Government buildings, facilities, and property",
+        "Veterans' medical care"
+      ],
+      "text": "Passed Senate without amendment by Unanimous Consent. (consideration: CR S6759)",
       "type": "Floor"
     },
     {
@@ -16403,26 +18201,6 @@
       ],
       "text": "Senate Committee on Veterans' Affairs discharged by Unanimous Consent.",
       "type": "Discharge"
-    },
-    {
-      "action_code": null,
-      "bill_id": "hr4288-119",
-      "committees": null,
-      "date": "2026-12-18",
-      "has_page": false,
-      "id": "hr4288-119--2026-12-18--9959a86ea2ba",
-      "policy_area": "Armed Forces and National Security",
-      "rollcall_id": null,
-      "source_system": "Senate",
-      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/4288",
-      "subjects": [
-        "California",
-        "Congressional tributes",
-        "Government buildings, facilities, and property",
-        "Veterans' medical care"
-      ],
-      "text": "Passed Senate without amendment by Unanimous Consent.",
-      "type": "Floor"
     },
     {
       "action_code": "14500",
@@ -16759,6 +18537,32 @@
     {
       "action_code": null,
       "bill_id": "hr5645-119",
+      "committees": null,
+      "date": "2026-12-18",
+      "has_page": false,
+      "id": "hr5645-119--2026-12-18--0be7bd87911c",
+      "policy_area": "Emergency Management",
+      "rollcall_id": null,
+      "source_system": "Senate",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/5645",
+      "subjects": [
+        "Congressional oversight",
+        "Department of Homeland Security",
+        "Emergency planning and evacuation",
+        "Executive agency funding and structure",
+        "Government information and archives",
+        "Internet, web applications, social media",
+        "Natural disasters",
+        "Religion",
+        "Social work, volunteer service, charitable organizations",
+        "Terrorism"
+      ],
+      "text": "Passed Senate without amendment by Unanimous Consent. (consideration: CR S6759)",
+      "type": "Floor"
+    },
+    {
+      "action_code": null,
+      "bill_id": "hr5645-119",
       "committees": [
         "Homeland Security and Governmental Affairs Committee"
       ],
@@ -16808,32 +18612,6 @@
         "Terrorism"
       ],
       "text": "Passed Senate: Passed Senate without amendment by Unanimous Consent.",
-      "type": "Floor"
-    },
-    {
-      "action_code": null,
-      "bill_id": "hr5645-119",
-      "committees": null,
-      "date": "2026-12-18",
-      "has_page": false,
-      "id": "hr5645-119--2026-12-18--9959a86ea2ba",
-      "policy_area": "Emergency Management",
-      "rollcall_id": null,
-      "source_system": "Senate",
-      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/5645",
-      "subjects": [
-        "Congressional oversight",
-        "Department of Homeland Security",
-        "Emergency planning and evacuation",
-        "Executive agency funding and structure",
-        "Government information and archives",
-        "Internet, web applications, social media",
-        "Natural disasters",
-        "Religion",
-        "Social work, volunteer service, charitable organizations",
-        "Terrorism"
-      ],
-      "text": "Passed Senate without amendment by Unanimous Consent.",
       "type": "Floor"
     },
     {
@@ -16989,6 +18767,26 @@
     {
       "action_code": null,
       "bill_id": "hr6006-119",
+      "committees": null,
+      "date": "2026-12-18",
+      "has_page": false,
+      "id": "hr6006-119--2026-12-18--0ef27fef4550",
+      "policy_area": "Government Operations and Politics",
+      "rollcall_id": null,
+      "source_system": "Senate",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/6006",
+      "subjects": [
+        "Alabama",
+        "Congressional tributes",
+        "Government buildings, facilities, and property",
+        "Postal service"
+      ],
+      "text": "Passed Senate without amendment by Unanimous Consent. (consideration: CR S6762)",
+      "type": "Floor"
+    },
+    {
+      "action_code": null,
+      "bill_id": "hr6006-119",
       "committees": [
         "Homeland Security and Governmental Affairs Committee"
       ],
@@ -17026,26 +18824,6 @@
         "Postal service"
       ],
       "text": "Passed Senate: Passed Senate without amendment by Unanimous Consent.",
-      "type": "Floor"
-    },
-    {
-      "action_code": null,
-      "bill_id": "hr6006-119",
-      "committees": null,
-      "date": "2026-12-18",
-      "has_page": false,
-      "id": "hr6006-119--2026-12-18--9959a86ea2ba",
-      "policy_area": "Government Operations and Politics",
-      "rollcall_id": null,
-      "source_system": "Senate",
-      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/6006",
-      "subjects": [
-        "Alabama",
-        "Congressional tributes",
-        "Government buildings, facilities, and property",
-        "Postal service"
-      ],
-      "text": "Passed Senate without amendment by Unanimous Consent.",
       "type": "Floor"
     },
     {
@@ -17151,6 +18929,26 @@
       "type": "Floor"
     },
     {
+      "action_code": null,
+      "bill_id": "hr6099-119",
+      "committees": null,
+      "date": "2026-12-18",
+      "has_page": false,
+      "id": "hr6099-119--2026-12-18--0ef27fef4550",
+      "policy_area": "Government Operations and Politics",
+      "rollcall_id": null,
+      "source_system": "Senate",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/6099",
+      "subjects": [
+        "Congressional tributes",
+        "Government buildings, facilities, and property",
+        "New York State",
+        "Postal service"
+      ],
+      "text": "Passed Senate without amendment by Unanimous Consent. (consideration: CR S6762)",
+      "type": "Floor"
+    },
+    {
       "action_code": "17000",
       "bill_id": "hr6099-119",
       "committees": null,
@@ -17168,26 +18966,6 @@
         "Postal service"
       ],
       "text": "Passed Senate: Passed Senate without amendment by Unanimous Consent.",
-      "type": "Floor"
-    },
-    {
-      "action_code": null,
-      "bill_id": "hr6099-119",
-      "committees": null,
-      "date": "2026-12-18",
-      "has_page": false,
-      "id": "hr6099-119--2026-12-18--9959a86ea2ba",
-      "policy_area": "Government Operations and Politics",
-      "rollcall_id": null,
-      "source_system": "Senate",
-      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/6099",
-      "subjects": [
-        "Congressional tributes",
-        "Government buildings, facilities, and property",
-        "New York State",
-        "Postal service"
-      ],
-      "text": "Passed Senate without amendment by Unanimous Consent.",
       "type": "Floor"
     },
     {
@@ -17453,6 +19231,26 @@
       "type": "Floor"
     },
     {
+      "action_code": null,
+      "bill_id": "hr6963-119",
+      "committees": null,
+      "date": "2026-12-18",
+      "has_page": false,
+      "id": "hr6963-119--2026-12-18--0be7bd87911c",
+      "policy_area": "Armed Forces and National Security",
+      "rollcall_id": null,
+      "source_system": "Senate",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/6963",
+      "subjects": [
+        "Congressional tributes",
+        "Government buildings, facilities, and property",
+        "Louisiana",
+        "Veterans' medical care"
+      ],
+      "text": "Passed Senate without amendment by Unanimous Consent. (consideration: CR S6759)",
+      "type": "Floor"
+    },
+    {
       "action_code": "17000",
       "bill_id": "hr6963-119",
       "committees": null,
@@ -17493,26 +19291,6 @@
       ],
       "text": "Senate Committee on Veterans' Affairs discharged by Unanimous Consent.",
       "type": "Discharge"
-    },
-    {
-      "action_code": null,
-      "bill_id": "hr6963-119",
-      "committees": null,
-      "date": "2026-12-18",
-      "has_page": false,
-      "id": "hr6963-119--2026-12-18--9959a86ea2ba",
-      "policy_area": "Armed Forces and National Security",
-      "rollcall_id": null,
-      "source_system": "Senate",
-      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/6963",
-      "subjects": [
-        "Congressional tributes",
-        "Government buildings, facilities, and property",
-        "Louisiana",
-        "Veterans' medical care"
-      ],
-      "text": "Passed Senate without amendment by Unanimous Consent.",
-      "type": "Floor"
     },
     {
       "action_code": "14500",
@@ -17627,7 +19405,7 @@
       "committees": null,
       "date": "2026-12-18",
       "has_page": true,
-      "id": "hr7273-119--2026-12-18--9959a86ea2ba",
+      "id": "hr7273-119--2026-12-18--befce50dbcdc",
       "policy_area": "Science, Technology, Communications",
       "rollcall_id": null,
       "source_system": "Senate",
@@ -17663,7 +19441,27 @@
         "Water quality",
         "Water use and supply"
       ],
-      "text": "Passed Senate without amendment by Unanimous Consent.",
+      "text": "Passed Senate without amendment by Unanimous Consent. (consideration: CR S6724)",
+      "type": "Floor"
+    },
+    {
+      "action_code": null,
+      "bill_id": "hr7365-119",
+      "committees": null,
+      "date": "2026-12-18",
+      "has_page": false,
+      "id": "hr7365-119--2026-12-18--0ef27fef4550",
+      "policy_area": "Government Operations and Politics",
+      "rollcall_id": null,
+      "source_system": "Senate",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/7365",
+      "subjects": [
+        "Congressional tributes",
+        "Government buildings, facilities, and property",
+        "Postal service",
+        "Virginia"
+      ],
+      "text": "Passed Senate without amendment by Unanimous Consent. (consideration: CR S6762)",
       "type": "Floor"
     },
     {
@@ -17706,26 +19504,6 @@
         "Virginia"
       ],
       "text": "Passed Senate: Passed Senate without amendment by Unanimous Consent.",
-      "type": "Floor"
-    },
-    {
-      "action_code": null,
-      "bill_id": "hr7365-119",
-      "committees": null,
-      "date": "2026-12-18",
-      "has_page": false,
-      "id": "hr7365-119--2026-12-18--9959a86ea2ba",
-      "policy_area": "Government Operations and Politics",
-      "rollcall_id": null,
-      "source_system": "Senate",
-      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/7365",
-      "subjects": [
-        "Congressional tributes",
-        "Government buildings, facilities, and property",
-        "Postal service",
-        "Virginia"
-      ],
-      "text": "Passed Senate without amendment by Unanimous Consent.",
       "type": "Floor"
     },
     {
@@ -17917,6 +19695,26 @@
       "type": "Floor"
     },
     {
+      "action_code": null,
+      "bill_id": "hr8225-119",
+      "committees": null,
+      "date": "2026-12-18",
+      "has_page": false,
+      "id": "hr8225-119--2026-12-18--0ef27fef4550",
+      "policy_area": "Government Operations and Politics",
+      "rollcall_id": null,
+      "source_system": "Senate",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/8225",
+      "subjects": [
+        "Congressional tributes",
+        "Government buildings, facilities, and property",
+        "Postal service",
+        "Utah"
+      ],
+      "text": "Passed Senate without amendment by Unanimous Consent. (consideration: CR S6762)",
+      "type": "Floor"
+    },
+    {
       "action_code": "17000",
       "bill_id": "hr8225-119",
       "committees": null,
@@ -17934,26 +19732,6 @@
         "Utah"
       ],
       "text": "Passed Senate: Passed Senate without amendment by Unanimous Consent.",
-      "type": "Floor"
-    },
-    {
-      "action_code": null,
-      "bill_id": "hr8225-119",
-      "committees": null,
-      "date": "2026-12-18",
-      "has_page": false,
-      "id": "hr8225-119--2026-12-18--9959a86ea2ba",
-      "policy_area": "Government Operations and Politics",
-      "rollcall_id": null,
-      "source_system": "Senate",
-      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/8225",
-      "subjects": [
-        "Congressional tributes",
-        "Government buildings, facilities, and property",
-        "Postal service",
-        "Utah"
-      ],
-      "text": "Passed Senate without amendment by Unanimous Consent.",
       "type": "Floor"
     },
     {
@@ -17982,7 +19760,7 @@
       "committees": null,
       "date": "2026-12-18",
       "has_page": false,
-      "id": "hr8326-119--2026-12-18--9959a86ea2ba",
+      "id": "hr8326-119--2026-12-18--4e12d823e7a8",
       "policy_area": "Government Operations and Politics",
       "rollcall_id": null,
       "source_system": "Senate",
@@ -17993,7 +19771,27 @@
         "New Jersey",
         "Postal service"
       ],
-      "text": "Passed Senate without amendment by Unanimous Consent.",
+      "text": "Passed Senate without amendment by Unanimous Consent. (consideration: CR  S6762)",
+      "type": "Floor"
+    },
+    {
+      "action_code": null,
+      "bill_id": "hr8419-119",
+      "committees": null,
+      "date": "2026-12-18",
+      "has_page": false,
+      "id": "hr8419-119--2026-12-18--0ef27fef4550",
+      "policy_area": "Government Operations and Politics",
+      "rollcall_id": null,
+      "source_system": "Senate",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/8419",
+      "subjects": [
+        "Congressional tributes",
+        "Florida",
+        "Government buildings, facilities, and property",
+        "Postal service"
+      ],
+      "text": "Passed Senate without amendment by Unanimous Consent. (consideration: CR S6762)",
       "type": "Floor"
     },
     {
@@ -18014,26 +19812,6 @@
         "Postal service"
       ],
       "text": "Passed Senate: Passed Senate without amendment by Unanimous Consent.",
-      "type": "Floor"
-    },
-    {
-      "action_code": null,
-      "bill_id": "hr8419-119",
-      "committees": null,
-      "date": "2026-12-18",
-      "has_page": false,
-      "id": "hr8419-119--2026-12-18--9959a86ea2ba",
-      "policy_area": "Government Operations and Politics",
-      "rollcall_id": null,
-      "source_system": "Senate",
-      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/8419",
-      "subjects": [
-        "Congressional tributes",
-        "Florida",
-        "Government buildings, facilities, and property",
-        "Postal service"
-      ],
-      "text": "Passed Senate without amendment by Unanimous Consent.",
       "type": "Floor"
     },
     {
@@ -18116,6 +19894,25 @@
     {
       "action_code": null,
       "bill_id": "hr8481-119",
+      "committees": null,
+      "date": "2026-12-18",
+      "has_page": false,
+      "id": "hr8481-119--2026-12-18--4e85d69774aa",
+      "policy_area": "Crime and Law Enforcement",
+      "rollcall_id": null,
+      "source_system": "Senate",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/8481",
+      "subjects": [
+        "Crime victims",
+        "Criminal procedure and sentencing",
+        "Violent crime"
+      ],
+      "text": "Passed Senate without amendment by Voice Vote. (consideration: CR S6727-6728)",
+      "type": "Floor"
+    },
+    {
+      "action_code": null,
+      "bill_id": "hr8481-119",
       "committees": [
         "Judiciary Committee"
       ],
@@ -18151,25 +19948,6 @@
         "Violent crime"
       ],
       "text": "Passed Senate: Passed Senate without amendment by Voice Vote.",
-      "type": "Floor"
-    },
-    {
-      "action_code": null,
-      "bill_id": "hr8481-119",
-      "committees": null,
-      "date": "2026-12-18",
-      "has_page": false,
-      "id": "hr8481-119--2026-12-18--f29dd3a0813c",
-      "policy_area": "Crime and Law Enforcement",
-      "rollcall_id": null,
-      "source_system": "Senate",
-      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/8481",
-      "subjects": [
-        "Crime victims",
-        "Criminal procedure and sentencing",
-        "Violent crime"
-      ],
-      "text": "Passed Senate without amendment by Voice Vote.",
       "type": "Floor"
     },
     {
@@ -18215,6 +19993,26 @@
       "type": "Floor"
     },
     {
+      "action_code": null,
+      "bill_id": "hr8945-119",
+      "committees": null,
+      "date": "2026-12-18",
+      "has_page": false,
+      "id": "hr8945-119--2026-12-18--0ef27fef4550",
+      "policy_area": "Government Operations and Politics",
+      "rollcall_id": null,
+      "source_system": "Senate",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/8945",
+      "subjects": [
+        "Congressional tributes",
+        "Government buildings, facilities, and property",
+        "Hawaii",
+        "Postal service"
+      ],
+      "text": "Passed Senate without amendment by Unanimous Consent. (consideration: CR S6762)",
+      "type": "Floor"
+    },
+    {
       "action_code": "17000",
       "bill_id": "hr8945-119",
       "committees": null,
@@ -18236,22 +20034,22 @@
     },
     {
       "action_code": null,
-      "bill_id": "hr8945-119",
+      "bill_id": "hr8999-119",
       "committees": null,
       "date": "2026-12-18",
       "has_page": false,
-      "id": "hr8945-119--2026-12-18--9959a86ea2ba",
+      "id": "hr8999-119--2026-12-18--0ef27fef4550",
       "policy_area": "Government Operations and Politics",
       "rollcall_id": null,
       "source_system": "Senate",
-      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/8945",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/8999",
       "subjects": [
         "Congressional tributes",
         "Government buildings, facilities, and property",
-        "Hawaii",
+        "Michigan",
         "Postal service"
       ],
-      "text": "Passed Senate without amendment by Unanimous Consent.",
+      "text": "Passed Senate without amendment by Unanimous Consent. (consideration: CR S6762)",
       "type": "Floor"
     },
     {
@@ -18276,22 +20074,22 @@
     },
     {
       "action_code": null,
-      "bill_id": "hr8999-119",
+      "bill_id": "hr9026-119",
       "committees": null,
       "date": "2026-12-18",
       "has_page": false,
-      "id": "hr8999-119--2026-12-18--9959a86ea2ba",
+      "id": "hr9026-119--2026-12-18--0ef27fef4550",
       "policy_area": "Government Operations and Politics",
       "rollcall_id": null,
       "source_system": "Senate",
-      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/8999",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/9026",
       "subjects": [
         "Congressional tributes",
         "Government buildings, facilities, and property",
-        "Michigan",
+        "New York State",
         "Postal service"
       ],
-      "text": "Passed Senate without amendment by Unanimous Consent.",
+      "text": "Passed Senate without amendment by Unanimous Consent. (consideration: CR S6762)",
       "type": "Floor"
     },
     {
@@ -18312,26 +20110,6 @@
         "Postal service"
       ],
       "text": "Passed Senate: Passed Senate without amendment by Unanimous Consent.",
-      "type": "Floor"
-    },
-    {
-      "action_code": null,
-      "bill_id": "hr9026-119",
-      "committees": null,
-      "date": "2026-12-18",
-      "has_page": false,
-      "id": "hr9026-119--2026-12-18--9959a86ea2ba",
-      "policy_area": "Government Operations and Politics",
-      "rollcall_id": null,
-      "source_system": "Senate",
-      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/9026",
-      "subjects": [
-        "Congressional tributes",
-        "Government buildings, facilities, and property",
-        "New York State",
-        "Postal service"
-      ],
-      "text": "Passed Senate without amendment by Unanimous Consent.",
       "type": "Floor"
     },
     {
@@ -18453,6 +20231,26 @@
       "type": "Floor"
     },
     {
+      "action_code": null,
+      "bill_id": "hr9570-119",
+      "committees": null,
+      "date": "2026-12-18",
+      "has_page": false,
+      "id": "hr9570-119--2026-12-18--0ef27fef4550",
+      "policy_area": "Government Operations and Politics",
+      "rollcall_id": null,
+      "source_system": "Senate",
+      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/9570",
+      "subjects": [
+        "Congressional tributes",
+        "Government buildings, facilities, and property",
+        "Michigan",
+        "Postal service"
+      ],
+      "text": "Passed Senate without amendment by Unanimous Consent. (consideration: CR S6762)",
+      "type": "Floor"
+    },
+    {
       "action_code": "17000",
       "bill_id": "hr9570-119",
       "committees": null,
@@ -18470,26 +20268,6 @@
         "Postal service"
       ],
       "text": "Passed Senate: Passed Senate without amendment by Unanimous Consent.",
-      "type": "Floor"
-    },
-    {
-      "action_code": null,
-      "bill_id": "hr9570-119",
-      "committees": null,
-      "date": "2026-12-18",
-      "has_page": false,
-      "id": "hr9570-119--2026-12-18--9959a86ea2ba",
-      "policy_area": "Government Operations and Politics",
-      "rollcall_id": null,
-      "source_system": "Senate",
-      "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/9570",
-      "subjects": [
-        "Congressional tributes",
-        "Government buildings, facilities, and property",
-        "Michigan",
-        "Postal service"
-      ],
-      "text": "Passed Senate without amendment by Unanimous Consent.",
       "type": "Floor"
     },
     {
@@ -18579,21 +20357,6 @@
       "type": "Floor"
     },
     {
-      "action_code": null,
-      "bill_id": "s1052-119",
-      "committees": null,
-      "date": "2026-12-18",
-      "has_page": false,
-      "id": "s1052-119--2026-12-18--93450c4148f4",
-      "policy_area": "Emergency Management",
-      "rollcall_id": null,
-      "source_system": "Senate",
-      "source_url": "https://www.congress.gov/bill/119th-congress/senate-bill/1052",
-      "subjects": [],
-      "text": "Measure laid before Senate by unanimous consent.",
-      "type": "Floor"
-    },
-    {
       "action_code": "14500",
       "bill_id": "s1052-119",
       "committees": [
@@ -18623,6 +20386,21 @@
       "source_url": "https://www.congress.gov/bill/119th-congress/senate-bill/1052",
       "subjects": [],
       "text": "Passed Senate: Passed Senate with an amendment by Unanimous Consent.",
+      "type": "Floor"
+    },
+    {
+      "action_code": null,
+      "bill_id": "s1052-119",
+      "committees": null,
+      "date": "2026-12-18",
+      "has_page": false,
+      "id": "s1052-119--2026-12-18--f693be481be0",
+      "policy_area": "Emergency Management",
+      "rollcall_id": null,
+      "source_system": "Senate",
+      "source_url": "https://www.congress.gov/bill/119th-congress/senate-bill/1052",
+      "subjects": [],
+      "text": "Measure laid before Senate by unanimous consent. (consideration: CR S6759-6760; text: CR S6759-6760)",
       "type": "Floor"
     },
     {
@@ -19008,6 +20786,42 @@
       "type": "Floor"
     },
     {
+      "action_code": null,
+      "bill_id": "s1787-119",
+      "committees": null,
+      "date": "2026-12-18",
+      "has_page": false,
+      "id": "s1787-119--2026-12-18--3d3244dbf03f",
+      "policy_area": "Public Lands and Natural Resources",
+      "rollcall_id": null,
+      "source_system": "Senate",
+      "source_url": "https://www.congress.gov/bill/119th-congress/senate-bill/1787",
+      "subjects": [
+        "Advisory bodies",
+        "Colorado",
+        "Congressional oversight",
+        "Dams and canals",
+        "Forests, forestry, trees",
+        "Government information and archives",
+        "Hunting and fishing",
+        "Indian lands and resources rights",
+        "Lakes and rivers",
+        "Land transfers",
+        "Land use and conservation",
+        "Livestock",
+        "Motor vehicles",
+        "Outdoor recreation",
+        "Roads and highways",
+        "Water storage",
+        "Water use and supply",
+        "Watersheds",
+        "Wilderness and natural areas, wildlife refuges, wild rivers, habitats",
+        "Wildlife conservation and habitat protection"
+      ],
+      "text": "Passed Senate without amendment by Unanimous Consent. (consideration: CR S6734-6737; text: CR S6734-6737)",
+      "type": "Floor"
+    },
+    {
       "action_code": "17000",
       "bill_id": "s1787-119",
       "committees": null,
@@ -19041,42 +20855,6 @@
         "Wildlife conservation and habitat protection"
       ],
       "text": "Passed Senate: Passed Senate without amendment by Unanimous Consent.",
-      "type": "Floor"
-    },
-    {
-      "action_code": null,
-      "bill_id": "s1787-119",
-      "committees": null,
-      "date": "2026-12-18",
-      "has_page": false,
-      "id": "s1787-119--2026-12-18--9959a86ea2ba",
-      "policy_area": "Public Lands and Natural Resources",
-      "rollcall_id": null,
-      "source_system": "Senate",
-      "source_url": "https://www.congress.gov/bill/119th-congress/senate-bill/1787",
-      "subjects": [
-        "Advisory bodies",
-        "Colorado",
-        "Congressional oversight",
-        "Dams and canals",
-        "Forests, forestry, trees",
-        "Government information and archives",
-        "Hunting and fishing",
-        "Indian lands and resources rights",
-        "Lakes and rivers",
-        "Land transfers",
-        "Land use and conservation",
-        "Livestock",
-        "Motor vehicles",
-        "Outdoor recreation",
-        "Roads and highways",
-        "Water storage",
-        "Water use and supply",
-        "Watersheds",
-        "Wilderness and natural areas, wildlife refuges, wild rivers, habitats",
-        "Wildlife conservation and habitat protection"
-      ],
-      "text": "Passed Senate without amendment by Unanimous Consent.",
       "type": "Floor"
     },
     {
@@ -20152,6 +21930,28 @@
       "committees": null,
       "date": "2026-12-18",
       "has_page": false,
+      "id": "s4110-119--2026-12-18--2c6dd43e45cb",
+      "policy_area": "Health",
+      "rollcall_id": null,
+      "source_system": "Senate",
+      "source_url": "https://www.congress.gov/bill/119th-congress/senate-bill/4110",
+      "subjects": [
+        "Child health",
+        "Government lending and loan guarantees",
+        "Health personnel",
+        "Higher education",
+        "Medical education",
+        "Student aid and college costs"
+      ],
+      "text": "Passed Senate with an amendment by Unanimous Consent. (consideration: CR S6760-6761; text: CR S6760-6761)",
+      "type": "Floor"
+    },
+    {
+      "action_code": null,
+      "bill_id": "s4110-119",
+      "committees": null,
+      "date": "2026-12-18",
+      "has_page": false,
       "id": "s4110-119--2026-12-18--41e01f75e97a",
       "policy_area": "Health",
       "rollcall_id": null,
@@ -20166,28 +21966,6 @@
         "Student aid and college costs"
       ],
       "text": "The committee substitute withdrawn by Unanimous Consent.",
-      "type": "Floor"
-    },
-    {
-      "action_code": null,
-      "bill_id": "s4110-119",
-      "committees": null,
-      "date": "2026-12-18",
-      "has_page": false,
-      "id": "s4110-119--2026-12-18--65d86269da94",
-      "policy_area": "Health",
-      "rollcall_id": null,
-      "source_system": "Senate",
-      "source_url": "https://www.congress.gov/bill/119th-congress/senate-bill/4110",
-      "subjects": [
-        "Child health",
-        "Government lending and loan guarantees",
-        "Health personnel",
-        "Higher education",
-        "Medical education",
-        "Student aid and college costs"
-      ],
-      "text": "Passed Senate with an amendment by Unanimous Consent.",
       "type": "Floor"
     },
     {
@@ -20477,7 +22255,7 @@
       "committees": null,
       "date": "2026-12-18",
       "has_page": false,
-      "id": "s4846-119--2026-12-18--9959a86ea2ba",
+      "id": "s4846-119--2026-12-18--710f08b2f227",
       "policy_area": "Water Resources Development",
       "rollcall_id": null,
       "source_system": "Senate",
@@ -20491,7 +22269,7 @@
         "Texas",
         "Water resources funding"
       ],
-      "text": "Passed Senate without amendment by Unanimous Consent.",
+      "text": "Passed Senate without amendment by Unanimous Consent. (consideration: CR S6758; text: CR S6758)",
       "type": "Floor"
     },
     {
@@ -20577,6 +22355,21 @@
     {
       "action_code": null,
       "bill_id": "s5241-119",
+      "committees": null,
+      "date": "2026-12-18",
+      "has_page": false,
+      "id": "s5241-119--2026-12-18--22554fc414ea",
+      "policy_area": "Government Operations and Politics",
+      "rollcall_id": null,
+      "source_system": "Senate",
+      "source_url": "https://www.congress.gov/bill/119th-congress/senate-bill/5241",
+      "subjects": [],
+      "text": "Passed Senate without amendment by Unanimous Consent. (consideration: CR S6762; text: CR S6762)",
+      "type": "Floor"
+    },
+    {
+      "action_code": null,
+      "bill_id": "s5241-119",
       "committees": [
         "Homeland Security and Governmental Affairs Committee"
       ],
@@ -20604,21 +22397,6 @@
       "source_url": "https://www.congress.gov/bill/119th-congress/senate-bill/5241",
       "subjects": [],
       "text": "Passed Senate: Passed Senate without amendment by Unanimous Consent.",
-      "type": "Floor"
-    },
-    {
-      "action_code": null,
-      "bill_id": "s5241-119",
-      "committees": null,
-      "date": "2026-12-18",
-      "has_page": false,
-      "id": "s5241-119--2026-12-18--9959a86ea2ba",
-      "policy_area": "Government Operations and Politics",
-      "rollcall_id": null,
-      "source_system": "Senate",
-      "source_url": "https://www.congress.gov/bill/119th-congress/senate-bill/5241",
-      "subjects": [],
-      "text": "Passed Senate without amendment by Unanimous Consent.",
       "type": "Floor"
     },
     {
@@ -20671,7 +22449,7 @@
       "committees": null,
       "date": "2026-12-18",
       "has_page": false,
-      "id": "s527-119--2026-12-18--9959a86ea2ba",
+      "id": "s527-119--2026-12-18--7fa37f6a7c34",
       "policy_area": "Commerce",
       "rollcall_id": null,
       "source_system": "Senate",
@@ -20689,7 +22467,7 @@
         "Retail and wholesale trades",
         "Supply chain"
       ],
-      "text": "Passed Senate without amendment by Unanimous Consent.",
+      "text": "Passed Senate without amendment by Unanimous Consent. (consideration: CR S6757; text: CR S6757)",
       "type": "Floor"
     },
     {
@@ -20710,6 +22488,21 @@
       "type": "Discharge"
     },
     {
+      "action_code": null,
+      "bill_id": "s5416-119",
+      "committees": null,
+      "date": "2026-12-18",
+      "has_page": false,
+      "id": "s5416-119--2026-12-18--3cc07beba9ef",
+      "policy_area": "Government Operations and Politics",
+      "rollcall_id": null,
+      "source_system": "Senate",
+      "source_url": "https://www.congress.gov/bill/119th-congress/senate-bill/5416",
+      "subjects": [],
+      "text": "Passed Senate without amendment by Unanimous Consent. (consideration: CR S6761-6762; text: CR S6761-6762)",
+      "type": "Floor"
+    },
+    {
       "action_code": "17000",
       "bill_id": "s5416-119",
       "committees": null,
@@ -20722,21 +22515,6 @@
       "source_url": "https://www.congress.gov/bill/119th-congress/senate-bill/5416",
       "subjects": [],
       "text": "Passed Senate: Passed Senate without amendment by Unanimous Consent.",
-      "type": "Floor"
-    },
-    {
-      "action_code": null,
-      "bill_id": "s5416-119",
-      "committees": null,
-      "date": "2026-12-18",
-      "has_page": false,
-      "id": "s5416-119--2026-12-18--9959a86ea2ba",
-      "policy_area": "Government Operations and Politics",
-      "rollcall_id": null,
-      "source_system": "Senate",
-      "source_url": "https://www.congress.gov/bill/119th-congress/senate-bill/5416",
-      "subjects": [],
-      "text": "Passed Senate without amendment by Unanimous Consent.",
       "type": "Floor"
     },
     {
@@ -20755,6 +22533,21 @@
       "subjects": [],
       "text": "Senate Committee on Homeland Security and Governmental Affairs discharged by Unanimous Consent.",
       "type": "Committee"
+    },
+    {
+      "action_code": null,
+      "bill_id": "s5780-119",
+      "committees": null,
+      "date": "2026-12-18",
+      "has_page": false,
+      "id": "s5780-119--2026-12-18--22554fc414ea",
+      "policy_area": null,
+      "rollcall_id": null,
+      "source_system": "Senate",
+      "source_url": "https://www.congress.gov/bill/119th-congress/senate-bill/5780",
+      "subjects": [],
+      "text": "Passed Senate without amendment by Unanimous Consent. (consideration: CR S6762; text: CR S6762)",
+      "type": "Floor"
     },
     {
       "action_code": null,
@@ -20786,21 +22579,6 @@
       "source_url": "https://www.congress.gov/bill/119th-congress/senate-bill/5780",
       "subjects": [],
       "text": "Passed Senate: Passed Senate without amendment by Unanimous Consent.",
-      "type": "Floor"
-    },
-    {
-      "action_code": null,
-      "bill_id": "s5780-119",
-      "committees": null,
-      "date": "2026-12-18",
-      "has_page": false,
-      "id": "s5780-119--2026-12-18--9959a86ea2ba",
-      "policy_area": null,
-      "rollcall_id": null,
-      "source_system": "Senate",
-      "source_url": "https://www.congress.gov/bill/119th-congress/senate-bill/5780",
-      "subjects": [],
-      "text": "Passed Senate without amendment by Unanimous Consent.",
       "type": "Floor"
     },
     {
@@ -21201,13 +22979,13 @@
       ],
       "date": "2026-12-18",
       "has_page": false,
-      "id": "s6069-119--2026-12-18--e05c8f497aee",
+      "id": "s6069-119--2026-12-18--458414466d23",
       "policy_area": null,
       "rollcall_id": null,
       "source_system": "Senate",
       "source_url": "https://www.congress.gov/bill/119th-congress/senate-bill/6069",
       "subjects": [],
-      "text": "Read twice and referred to the Committee on Finance.",
+      "text": "Read twice and referred to the Committee on Finance. (Sponsor introductory remarks on measure: CR S6747-6748)",
       "type": "IntroReferral"
     },
     {
@@ -21694,13 +23472,13 @@
       "committees": null,
       "date": "2026-12-18",
       "has_page": false,
-      "id": "s6084-119--2026-12-18--427e6235893f",
+      "id": "s6084-119--2026-12-18--b63bf9f4e98a",
       "policy_area": null,
       "rollcall_id": null,
       "source_system": "Senate",
       "source_url": "https://www.congress.gov/bill/119th-congress/senate-bill/6084",
       "subjects": [],
-      "text": "Introduced in the Senate, read twice, considered, read the third time, and passed without amendment by Unanimous Consent.",
+      "text": "Introduced in the Senate, read twice, considered, read the third time, and passed without amendment by Unanimous Consent. (consideration: CR S6722-6723; text: CR S6722-6723)",
       "type": "Floor"
     },
     {
@@ -21739,13 +23517,13 @@
       "committees": null,
       "date": "2026-12-18",
       "has_page": false,
-      "id": "s6085-119--2026-12-18--427e6235893f",
+      "id": "s6085-119--2026-12-18--6fca94450bbd",
       "policy_area": null,
       "rollcall_id": null,
       "source_system": "Senate",
       "source_url": "https://www.congress.gov/bill/119th-congress/senate-bill/6085",
       "subjects": [],
-      "text": "Introduced in the Senate, read twice, considered, read the third time, and passed without amendment by Unanimous Consent.",
+      "text": "Introduced in the Senate, read twice, considered, read the third time, and passed without amendment by Unanimous Consent. (consideration: CR S6732-6733; text: CR S6732-6733)",
       "type": "Floor"
     },
     {
@@ -21944,13 +23722,13 @@
       ],
       "date": "2026-12-18",
       "has_page": false,
-      "id": "sres1004-119--2026-12-18--61f171499f42",
+      "id": "sres1004-119--2026-12-18--c354799a6afc",
       "policy_area": null,
       "rollcall_id": null,
       "source_system": "Senate",
       "source_url": "https://www.congress.gov/bill/119th-congress/senate-resolution/1004",
       "subjects": [],
-      "text": "Referred to the Committee on Rules and Administration.",
+      "text": "Referred to the Committee on Rules and Administration. (text: CR S6748)",
       "type": "IntroReferral"
     },
     {
@@ -21971,6 +23749,21 @@
       "type": "IntroReferral"
     },
     {
+      "action_code": null,
+      "bill_id": "sres1005-119",
+      "committees": null,
+      "date": "2026-12-18",
+      "has_page": false,
+      "id": "sres1005-119--2026-12-18--718e93d41847",
+      "policy_area": null,
+      "rollcall_id": null,
+      "source_system": "Senate",
+      "source_url": "https://www.congress.gov/bill/119th-congress/senate-resolution/1005",
+      "subjects": [],
+      "text": "Submitted in the Senate, considered, and agreed to without amendment and with a preamble by Unanimous Consent. (consideration: CR S6737-6738; text: CR S6749)",
+      "type": "Floor"
+    },
+    {
       "action_code": "17000",
       "bill_id": "sres1005-119",
       "committees": null,
@@ -21987,17 +23780,17 @@
     },
     {
       "action_code": null,
-      "bill_id": "sres1005-119",
+      "bill_id": "sres1006-119",
       "committees": null,
       "date": "2026-12-18",
       "has_page": false,
-      "id": "sres1005-119--2026-12-18--bd7aa7ee3e14",
+      "id": "sres1006-119--2026-12-18--21ef1cce573e",
       "policy_area": null,
       "rollcall_id": null,
       "source_system": "Senate",
-      "source_url": "https://www.congress.gov/bill/119th-congress/senate-resolution/1005",
+      "source_url": "https://www.congress.gov/bill/119th-congress/senate-resolution/1006",
       "subjects": [],
-      "text": "Submitted in the Senate, considered, and agreed to without amendment and with a preamble by Unanimous Consent.",
+      "text": "Submitted in the Senate, considered, and agreed to without amendment and with a preamble by Unanimous Consent. (consideration: CR S6760; text: CR S6749)",
       "type": "Floor"
     },
     {
@@ -22016,21 +23809,6 @@
       "type": "Floor"
     },
     {
-      "action_code": null,
-      "bill_id": "sres1006-119",
-      "committees": null,
-      "date": "2026-12-18",
-      "has_page": false,
-      "id": "sres1006-119--2026-12-18--bd7aa7ee3e14",
-      "policy_area": null,
-      "rollcall_id": null,
-      "source_system": "Senate",
-      "source_url": "https://www.congress.gov/bill/119th-congress/senate-resolution/1006",
-      "subjects": [],
-      "text": "Submitted in the Senate, considered, and agreed to without amendment and with a preamble by Unanimous Consent.",
-      "type": "Floor"
-    },
-    {
       "action_code": "17000",
       "bill_id": "sres983-119",
       "committees": null,
@@ -22043,6 +23821,21 @@
       "source_url": "https://www.congress.gov/bill/119th-congress/senate-resolution/983",
       "subjects": [],
       "text": "Agreed to in Senate: Resolution agreed to in Senate without amendment and with a preamble by Unanimous Consent.",
+      "type": "Floor"
+    },
+    {
+      "action_code": null,
+      "bill_id": "sres983-119",
+      "committees": null,
+      "date": "2026-12-18",
+      "has_page": false,
+      "id": "sres983-119--2026-12-18--37193cb8e55f",
+      "policy_area": null,
+      "rollcall_id": null,
+      "source_system": "Senate",
+      "source_url": "https://www.congress.gov/bill/119th-congress/senate-resolution/983",
+      "subjects": [],
+      "text": "Resolution agreed to in Senate without amendment and with a preamble by Unanimous Consent. (consideration: CR S6760)",
       "type": "Floor"
     },
     {
@@ -22078,21 +23871,6 @@
       "subjects": [],
       "text": "Senate Committee on Armed Services discharged by Unanimous Consent.",
       "type": "Discharge"
-    },
-    {
-      "action_code": null,
-      "bill_id": "sres983-119",
-      "committees": null,
-      "date": "2026-12-18",
-      "has_page": false,
-      "id": "sres983-119--2026-12-18--ee2745aab14c",
-      "policy_area": null,
-      "rollcall_id": null,
-      "source_system": "Senate",
-      "source_url": "https://www.congress.gov/bill/119th-congress/senate-resolution/983",
-      "subjects": [],
-      "text": "Resolution agreed to in Senate without amendment and with a preamble by Unanimous Consent.",
-      "type": "Floor"
     },
     {
       "action_code": null,

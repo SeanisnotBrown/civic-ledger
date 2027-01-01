@@ -1,6 +1,64 @@
 {
   "actions": [
     {
+      "action_code": "H12410",
+      "committees": null,
+      "date": "2026-12-31",
+      "rollcall_id": null,
+      "source_system": "House floor actions",
+      "text": "Placed on the Union Calendar, Calendar No. 849.",
+      "time": null,
+      "type": "Calendars"
+    },
+    {
+      "action_code": "H12300",
+      "committees": [
+        "Energy and Commerce Committee"
+      ],
+      "date": "2026-12-31",
+      "rollcall_id": null,
+      "source_system": "House floor actions",
+      "text": "Committee on Energy and Commerce discharged.",
+      "time": null,
+      "type": "Discharge"
+    },
+    {
+      "action_code": "5500",
+      "committees": [
+        "Energy and Commerce Committee"
+      ],
+      "date": "2026-12-31",
+      "rollcall_id": null,
+      "source_system": "Library of Congress",
+      "text": "Committee on Energy and Commerce discharged.",
+      "time": null,
+      "type": "Committee"
+    },
+    {
+      "action_code": "H12200",
+      "committees": [
+        "Ways and Means Committee"
+      ],
+      "date": "2026-12-31",
+      "rollcall_id": null,
+      "source_system": "House floor actions",
+      "text": "Reported (Amended) by the Committee on Ways and Means. H. Rept. 119-976, Part I.",
+      "time": null,
+      "type": "Committee"
+    },
+    {
+      "action_code": "5000",
+      "committees": [
+        "Ways and Means Committee"
+      ],
+      "date": "2026-12-31",
+      "rollcall_id": null,
+      "source_system": "Library of Congress",
+      "text": "Reported (Amended) by the Committee on Ways and Means. H. Rept. 119-976, Part I.",
+      "time": null,
+      "type": "Committee"
+    },
+    {
       "action_code": "H19000",
       "committees": [
         "Ways and Means Committee"
@@ -146,8 +204,8 @@
   ],
   "id": "hr5343-119",
   "jurisdiction": "us",
-  "latest_action": "Ordered to be Reported in the Nature of a Substitute (Amended) by the Yeas and Nays: 37 - 3.",
-  "latest_action_date": "2025-09-17",
+  "latest_action": "Placed on the Union Calendar, Calendar No. 849.",
+  "latest_action_date": "2026-12-31",
   "number": 5343,
   "policy_area": "Health",
   "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/5343",

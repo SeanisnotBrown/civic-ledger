@@ -1,6 +1,64 @@
 {
   "actions": [
     {
+      "action_code": "H12410",
+      "committees": null,
+      "date": "2026-12-31",
+      "rollcall_id": null,
+      "source_system": "House floor actions",
+      "text": "Placed on the Union Calendar, Calendar No. 859.",
+      "time": null,
+      "type": "Calendars"
+    },
+    {
+      "action_code": "H12300",
+      "committees": [
+        "Rules Committee"
+      ],
+      "date": "2026-12-31",
+      "rollcall_id": null,
+      "source_system": "House floor actions",
+      "text": "Committee on Rules discharged.",
+      "time": null,
+      "type": "Discharge"
+    },
+    {
+      "action_code": "5500",
+      "committees": [
+        "Rules Committee"
+      ],
+      "date": "2026-12-31",
+      "rollcall_id": null,
+      "source_system": "Library of Congress",
+      "text": "Committee on Rules discharged.",
+      "time": null,
+      "type": "Committee"
+    },
+    {
+      "action_code": "H12200",
+      "committees": [
+        "Oversight and Government Reform Committee"
+      ],
+      "date": "2026-12-31",
+      "rollcall_id": null,
+      "source_system": "House floor actions",
+      "text": "Reported (Amended) by the Committee on Oversight and Government Reform. H. Rept. 119-986, Part I.",
+      "time": null,
+      "type": "Committee"
+    },
+    {
+      "action_code": "5000",
+      "committees": [
+        "Oversight and Government Reform Committee"
+      ],
+      "date": "2026-12-31",
+      "rollcall_id": null,
+      "source_system": "Library of Congress",
+      "text": "Reported (Amended) by the Committee on Oversight and Government Reform. H. Rept. 119-986, Part I.",
+      "time": null,
+      "type": "Committee"
+    },
+    {
       "action_code": "H19000",
       "committees": [
         "Oversight and Government Reform Committee"
@@ -96,8 +154,8 @@
   ],
   "id": "hr9720-119",
   "jurisdiction": "us",
-  "latest_action": "Ordered to be Reported (Amended) by the Yeas and Nays: 23 - 18.",
-  "latest_action_date": "2026-07-22",
+  "latest_action": "Placed on the Union Calendar, Calendar No. 859.",
+  "latest_action_date": "2026-12-31",
   "number": 9720,
   "policy_area": "Taxation",
   "source_url": "https://www.congress.gov/bill/119th-congress/house-bill/9720",

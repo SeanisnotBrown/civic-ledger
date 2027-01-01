@@ -3,7 +3,7 @@
     "house": {
       "covered": 520,
       "excluded_delegates": [],
-      "mean": 607.48,
+      "mean": 607.57,
       "median": 523.0,
       "members": {
         "A000055": {
@@ -53,13 +53,13 @@
         },
         "A000379": {
           "percentile": 35.6,
-          "rank": 334,
+          "rank": 335,
           "value": 403
         },
         "A000380": {
-          "percentile": 68.1,
-          "rank": 165,
-          "value": 708
+          "percentile": 68.3,
+          "rank": 164,
+          "value": 709
         },
         "A000381": {
           "percentile": 59.8,
@@ -72,7 +72,7 @@
           "value": 848
         },
         "B000574": {
-          "percentile": 55.2,
+          "percentile": 55.0,
           "rank": 232,
           "value": 581
         },
@@ -162,9 +162,9 @@
           "value": 676
         },
         "B001296": {
-          "percentile": 62.1,
+          "percentile": 62.3,
           "rank": 196,
-          "value": 661
+          "value": 662
         },
         "B001297": {
           "percentile": 3.1,
@@ -179,7 +179,7 @@
         "B001300": {
           "percentile": 95.8,
           "rank": 22,
-          "value": 1371
+          "value": 1372
         },
         "B001301": {
           "percentile": 54.4,
@@ -339,7 +339,7 @@
         "C001067": {
           "percentile": 95.4,
           "rank": 24,
-          "value": 1356
+          "value": 1357
         },
         "C001068": {
           "percentile": 97.3,
@@ -434,7 +434,7 @@
         "C001118": {
           "percentile": 59.4,
           "rank": 211,
-          "value": 619
+          "value": 620
         },
         "C001119": {
           "percentile": 92.9,
@@ -459,7 +459,7 @@
         "C001125": {
           "percentile": 94.0,
           "rank": 31,
-          "value": 1307
+          "value": 1308
         },
         "C001126": {
           "percentile": 50.4,
@@ -477,8 +477,8 @@
           "value": 397
         },
         "C001130": {
-          "percentile": 86.5,
-          "rank": 69,
+          "percentile": 86.3,
+          "rank": 70,
           "value": 1033
         },
         "C001131": {
@@ -487,8 +487,8 @@
           "value": 749
         },
         "C001132": {
-          "percentile": 86.2,
-          "rank": 72,
+          "percentile": 86.0,
+          "rank": 73,
           "value": 1029
         },
         "C001133": {
@@ -539,7 +539,7 @@
         "D000230": {
           "percentile": 97.9,
           "rank": 11,
-          "value": 1604
+          "value": 1605
         },
         "D000399": {
           "percentile": 79.4,
@@ -582,7 +582,7 @@
           "value": 1107
         },
         "D000624": {
-          "percentile": 92.3,
+          "percentile": 92.1,
           "rank": 40,
           "value": 1212
         },
@@ -884,7 +884,7 @@
         "G000583": {
           "percentile": 99.2,
           "rank": 4,
-          "value": 2136
+          "value": 2137
         },
         "G000585": {
           "percentile": 65.4,
@@ -973,13 +973,13 @@
         },
         "G000603": {
           "percentile": 30.0,
-          "rank": 363,
+          "rank": 364,
           "value": 351
         },
         "G000604": {
-          "percentile": 35.6,
+          "percentile": 35.8,
           "rank": 334,
-          "value": 403
+          "value": 404
         },
         "G000605": {
           "percentile": 6.2,
@@ -988,8 +988,8 @@
         },
         "G000606": {
           "percentile": 55.0,
-          "rank": 234,
-          "value": 580
+          "rank": 232,
+          "value": 581
         },
         "G000607": {
           "percentile": 1.3,
@@ -1032,9 +1032,9 @@
           "value": 465
         },
         "H001068": {
-          "percentile": 86.0,
-          "rank": 73,
-          "value": 1025
+          "percentile": 86.7,
+          "rank": 69,
+          "value": 1036
         },
         "H001072": {
           "percentile": 28.3,
@@ -1139,7 +1139,7 @@
         "J000288": {
           "percentile": 98.5,
           "rank": 8,
-          "value": 1716
+          "value": 1717
         },
         "J000289": {
           "percentile": 2.3,
@@ -1162,9 +1162,9 @@
           "value": 342
         },
         "J000298": {
-          "percentile": 90.4,
+          "percentile": 90.6,
           "rank": 49,
-          "value": 1135
+          "value": 1136
         },
         "J000299": {
           "percentile": 4.4,
@@ -1172,7 +1172,7 @@
           "value": 129
         },
         "J000301": {
-          "percentile": 30.4,
+          "percentile": 30.2,
           "rank": 361,
           "value": 352
         },
@@ -1259,7 +1259,7 @@
         "K000389": {
           "percentile": 88.1,
           "rank": 62,
-          "value": 1080
+          "value": 1081
         },
         "K000391": {
           "percentile": 96.5,
@@ -1272,7 +1272,7 @@
           "value": 409
         },
         "K000397": {
-          "percentile": 68.5,
+          "percentile": 68.3,
           "rank": 164,
           "value": 709
         },
@@ -1298,8 +1298,8 @@
         },
         "K000402": {
           "percentile": 72.5,
-          "rank": 143,
-          "value": 765
+          "rank": 140,
+          "value": 766
         },
         "K000403": {
           "percentile": 7.3,
@@ -1322,7 +1322,7 @@
           "value": 232
         },
         "L000273": {
-          "percentile": 55.2,
+          "percentile": 55.0,
           "rank": 232,
           "value": 581
         },
@@ -1337,8 +1337,8 @@
           "value": 154
         },
         "L000551": {
-          "percentile": 86.3,
-          "rank": 71,
+          "percentile": 86.2,
+          "rank": 72,
           "value": 1030
         },
         "L000557": {
@@ -1357,7 +1357,7 @@
           "value": 1082
         },
         "L000564": {
-          "percentile": 30.4,
+          "percentile": 30.2,
           "rank": 361,
           "value": 352
         },
@@ -1379,7 +1379,7 @@
         "L000582": {
           "percentile": 96.2,
           "rank": 20,
-          "value": 1400
+          "value": 1401
         },
         "L000583": {
           "percentile": 27.7,
@@ -1433,7 +1433,7 @@
         },
         "L000600": {
           "percentile": 68.1,
-          "rank": 165,
+          "rank": 166,
           "value": 708
         },
         "L000601": {
@@ -1492,7 +1492,7 @@
           "value": 683
         },
         "M000871": {
-          "percentile": 72.7,
+          "percentile": 72.5,
           "rank": 140,
           "value": 766
         },
@@ -1668,7 +1668,7 @@
         },
         "M001223": {
           "percentile": 90.4,
-          "rank": 49,
+          "rank": 50,
           "value": 1135
         },
         "M001224": {
@@ -1678,8 +1678,8 @@
         },
         "M001225": {
           "percentile": 92.1,
-          "rank": 41,
-          "value": 1211
+          "rank": 40,
+          "value": 1212
         },
         "M001226": {
           "percentile": 59.6,
@@ -1783,7 +1783,7 @@
         },
         "N000026": {
           "percentile": 62.1,
-          "rank": 196,
+          "rank": 197,
           "value": 661
         },
         "N000147": {
@@ -1842,8 +1842,8 @@
           "value": 776
         },
         "O000173": {
-          "percentile": 86.5,
-          "rank": 69,
+          "percentile": 86.3,
+          "rank": 70,
           "value": 1033
         },
         "O000175": {
@@ -1929,7 +1929,7 @@
         "P000614": {
           "percentile": 82.5,
           "rank": 91,
-          "value": 931
+          "value": 932
         },
         "P000615": {
           "percentile": 5.4,
@@ -1947,7 +1947,7 @@
           "value": 681
         },
         "P000618": {
-          "percentile": 72.7,
+          "percentile": 72.5,
           "rank": 140,
           "value": 766
         },
@@ -1983,8 +1983,8 @@
         },
         "R000305": {
           "percentile": 93.3,
-          "rank": 35,
-          "value": 1261
+          "rank": 34,
+          "value": 1262
         },
         "R000395": {
           "percentile": 6.7,
@@ -2004,7 +2004,7 @@
         "R000579": {
           "percentile": 57.7,
           "rank": 220,
-          "value": 608
+          "value": 609
         },
         "R000599": {
           "percentile": 58.5,
@@ -2027,7 +2027,7 @@
           "value": 912
         },
         "R000609": {
-          "percentile": 72.7,
+          "percentile": 72.5,
           "rank": 140,
           "value": 766
         },
@@ -2064,7 +2064,7 @@
         "R000621": {
           "percentile": 48.3,
           "rank": 269,
-          "value": 506
+          "value": 507
         },
         "R000622": {
           "percentile": 44.2,
@@ -2208,7 +2208,7 @@
         },
         "S001200": {
           "percentile": 89.2,
-          "rank": 55,
+          "rank": 56,
           "value": 1117
         },
         "S001201": {
@@ -2262,7 +2262,7 @@
           "value": 714
         },
         "S001218": {
-          "percentile": 93.5,
+          "percentile": 93.3,
           "rank": 34,
           "value": 1262
         },
@@ -2272,9 +2272,9 @@
           "value": 228
         },
         "S001221": {
-          "percentile": 73.3,
+          "percentile": 73.5,
           "rank": 138,
-          "value": 769
+          "value": 775
         },
         "S001222": {
           "percentile": 5.6,
@@ -2299,7 +2299,7 @@
         "S001226": {
           "percentile": 95.0,
           "rank": 26,
-          "value": 1343
+          "value": 1344
         },
         "S001228": {
           "percentile": 29.8,
@@ -2349,7 +2349,7 @@
         "T000468": {
           "percentile": 97.7,
           "rank": 12,
-          "value": 1603
+          "value": 1604
         },
         "T000469": {
           "percentile": 94.4,
@@ -2383,7 +2383,7 @@
         },
         "T000482": {
           "percentile": 73.3,
-          "rank": 138,
+          "rank": 139,
           "value": 769
         },
         "T000483": {
@@ -2399,7 +2399,7 @@
         "T000487": {
           "percentile": 98.7,
           "rank": 7,
-          "value": 1773
+          "value": 1774
         },
         "T000488": {
           "percentile": 98.3,
@@ -2472,9 +2472,9 @@
           "value": 660
         },
         "V000138": {
-          "percentile": 89.2,
+          "percentile": 89.4,
           "rank": 55,
-          "value": 1117
+          "value": 1118
         },
         "V000139": {
           "percentile": 3.3,
@@ -2582,14 +2582,14 @@
           "value": 247
         },
         "W000830": {
-          "percentile": 30.0,
-          "rank": 363,
-          "value": 351
+          "percentile": 30.2,
+          "rank": 361,
+          "value": 352
         },
         "W000831": {
           "percentile": 37.1,
           "rank": 327,
-          "value": 415
+          "value": 416
         },
         "W000832": {
           "percentile": 0.2,
@@ -2608,9 +2608,9 @@
         }
       },
       "party_means": {
-        "D": 784.65,
+        "D": 784.82,
         "I": 302.0,
-        "R": 436.19
+        "R": 436.2
       }
     },
     "senate": {
